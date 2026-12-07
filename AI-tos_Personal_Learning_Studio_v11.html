@@ -5554,7 +5554,7 @@ async function gemini(prompt, opts = {}) {
       return reports.join("\n\n").slice(0,52000);
     }
 
-async function createSession() {async function createSession() {
+async function createSession() {
       const btn = $("createBtn"); if (busy) return;
       let sourceAnalysis = "";
       const title = $("newTitle").value.trim(), goal = $("goal").value.trim();
