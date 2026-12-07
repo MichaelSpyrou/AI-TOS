@@ -5489,7 +5489,7 @@ async function gemini(prompt, opts = {}) {
         const ext = (file.name.split(".").pop() || "").toLowerCase();
         if (!["pdf","txt","docx","doc"].includes(ext)) { toast("Μη υποστηριζόμενος τύπος αρχείου: " + file.name); continue; }
         if (ext === "doc") { toast("Το παλιό Word .doc δεν υποστηρίζεται απευθείας. Αποθήκευσέ το ως .docx ή PDF: " + file.name); continue; }
-        const maxBytes = ext === "pdf" ? 100*1024*1024 : ext === "docx" ? 50*1024*1024 : 20*1024*1024;
+        const maxBytes = ext === "pdf" ? 50*1024*1024 : ext === "docx" ? 50*1024*1024 : 20*1024*1024;
         if (file.size > maxBytes) { toast("Το αρχείο υπερβαίνει το όριο ασφαλείας της εφαρμογής (" + Math.round(maxBytes/1024/1024) + " MB): " + file.name); continue; }
         if (!studySourceFiles.some(x => x.name===file.name && x.size===file.size && x.lastModified===file.lastModified)) accepted.push(file);
       }
@@ -5657,7 +5657,7 @@ async function gemini(prompt, opts = {}) {
       const instructions = "Ανάλυσε το συνημμένο εκπαιδευτικό αρχείο ως πρωτογενές υλικό μελέτης. Γράψε στα ελληνικά. Εξήγαγε: (1) δομή και κύριες θεματικές, (2) σημαντικές έννοιες, ορισμούς, μηχανισμούς και δεδομένα, (3) πίνακες, γραφήματα, διαγράμματα, εικόνες και τι σημαίνουν, (4) χειρόγραφες σημειώσεις αν είναι αναγνώσιμες, σημειώνοντας αβεβαιότητα όπου υπάρχει, (5) ενδείξεις σελίδας/ενότητας όταν είναι διαθέσιμες, (6) κενά, προαπαιτούμενα και ασάφειες του υλικού, (7) σημεία που χρειάζονται επικαιροποίηση ή ανεξάρτητη επαλήθευση. Μην επινοείς περιεχόμενο ή αριθμούς σελίδων. Διαχώρισε ρητά όσα αναφέρει η πηγή από όσα συμπεραίνεις.";
       let report = "";
       if (ext === "pdf") {
-        if (file.size > GEMINI_APP_PDF_LIMIT) throw new Error("Το PDF υπερβαίνει το συντηρητικό όριο των 100 MB της εφαρμογής: " + file.name);
+        if (file.size > GEMINI_APP_PDF_LIMIT) throw new Error("Το PDF υπερβαίνει το συντηρητικό όριο των 50 MB της εφαρμογής: " + file.name);
         const promptText = "Αρχείο πηγής: " + file.name + "\n" + instructions +
           "\n\nΚάλυψε συστηματικά όλο το διαθέσιμο έγγραφο. Αν είναι εκτενές, οργάνωσε την απάντηση ανά κεφάλαιο/ενότητα. " +
           "Κατέγραψε αριθμούς σελίδων μόνο όταν τους βλέπεις καθαρά στο ίδιο το έγγραφο. Μην παραλείπεις πίνακες, σχήματα ή υποσημειώσεις.";
@@ -5680,7 +5680,7 @@ async function gemini(prompt, opts = {}) {
             const result = await gemini(promptText, { inputParts, tokens: 5200, noCache: true, button });
             report = result.text;
           } catch (uploadError) {
-            if (file.size <= 30 * 1024 * 1024 && !uploaded) {
+            if (file.size <= 50 * 1024 * 1024 && !uploaded) {
               if (status) status.textContent = "Το Files API δεν ήταν διαθέσιμο. Δοκιμάζεται ασφαλής εναλλακτική inline αποστολή για το " + file.name + ".";
               const inputParts = [
                 { type: "document", data: bytesToBase64(await file.arrayBuffer()), mime_type: "application/pdf" },
