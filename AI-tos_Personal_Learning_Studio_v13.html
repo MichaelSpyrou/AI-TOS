@@ -5829,9 +5829,13 @@ async function createSession() {
         const pendingGeneration = chapterGenerationJobs.has(chapterGenerationKey(s.id, currentChapter));
         const body = Array.isArray(c.content.chunks) && c.content.chunks.length ? chunksHTML(c.content.chunks) + (c.content.orientation ? `<div class="notice">${esc(c.content.orientation)}</div>` : "") : `<div>${renderTheory(c.content.theory || "")}</div>`;
         const sourceWarningHTML = c.content.sourceWarning ? `<div class="notice error">${esc(c.content.sourceWarning)}</div>` : "";
+        const languageWarnings = chapterLanguageWarnings(c.content.chunks || []);
+        const languageWarningHTML = languageWarnings.length
+          ? `<div class="notice error"><strong>Έλεγχος ελληνικής ορολογίας:</strong> Εντοπίστηκαν πιθανοί μικτοί χαρακτήρες σε ${languageWarnings.map(item => "κουτί " + item.chunk + " (" + item.tokens.map(esc).join(", ") + ")").join("; ")}. Έλεγξε και διόρθωσε τις λέξεις πριν από τη μελέτη.</div>`
+          : "";
         const summaryHTML = c.content.summary ? `<h3>Σύνοψη</h3><div>${renderTheory(c.content.summary)}</div>` : "";
         const reviewHTML = c.content.reviewQuestions?.length ? `<h3>Ερωτήσεις επανάληψης</h3><ol>${c.content.reviewQuestions.map(question => `<li>${esc(question)}</li>`).join("")}</ol>` : "";
-        $("chapterContent").innerHTML = `<h2>${currentChapter + 1}. ${esc(c.title)}</h2><p class="hint">Ημέρα πλάνου ${effectiveChapterDay(s, currentChapter) || "—"}${c.content.estimatedMinutes ? ` · ${Number(c.content.estimatedMinutes)} λεπτά` : ""}</p>${sourceWarningHTML}${sourceHTML(c.content.sources || [])}${body}${visualHTML(c.content.visualSuggestions || [])}${summaryHTML}<h3>Κράτα αυτά</h3><ul>${(c.content.keyPoints || []).map(x => "<li>" + esc(x) + "</li>").join("")}</ul>${reviewHTML}<div id="quizArea"></div>`;
+        $("chapterContent").innerHTML = `<h2>${currentChapter + 1}. ${esc(c.title)}</h2><p class="hint">Ημέρα πλάνου ${effectiveChapterDay(s, currentChapter) || "—"}${c.content.estimatedMinutes ? ` · ${Number(c.content.estimatedMinutes)} λεπτά` : ""}</p>${sourceWarningHTML}${languageWarningHTML}${sourceHTML(c.content.sources || [])}${body}${visualHTML(c.content.visualSuggestions || [])}${summaryHTML}<h3>Κράτα αυτά</h3><ul>${(c.content.keyPoints || []).map(x => "<li>" + esc(x) + "</li>").join("")}</ul>${reviewHTML}<div id="quizArea"></div>`;
         renderQuiz();
         $("chapterActions").innerHTML = `<button class="btn" onclick="openFlashcardsForChapter(${currentChapter})">Flashcards</button><button class="btn" onclick="openRelatedCase(${currentChapter})">Σχετικό περιστατικό</button><button class="btn" onclick="$('quizArea').scrollIntoView({block:'start'})">Quiz</button>${currentChapter < s.chapters.length - 1 ? '<button class="btn primary" onclick="openChapter(' + (currentChapter + 1) + ')">Επόμενη ενότητα →</button>' : ""}<details class="advanced-actions"><summary>Περισσότερες επιλογές</summary><button class="btn small" onclick="openMistakesForChapter(${currentChapter})">Λάθη κεφαλαίου</button><label for="chapterRefreshInstructions">Πρόσθετες οδηγίες ανανέωσης (προαιρετικό)</label><textarea id="chapterRefreshInstructions" rows="3" placeholder="π.χ. Δώσε περισσότερα κλινικά παραδείγματα"></textarea><button class="btn small" ${pendingGeneration ? "disabled" : ""} onclick="generateChapter(true, $('chapterRefreshInstructions').value)">${pendingGeneration ? "Ανανέωση σε εξέλιξη…" : "Ανανέωση ενότητας"}</button></details>`;
       }
@@ -5870,7 +5874,7 @@ async function createSession() {
 4. Σε κλινικό θέμα κάλυψε κατά περίπτωση αιτιολογία, παθοφυσιολογία, παρουσίαση, red flags, διαγνωστικά κριτήρια/περιορισμούς, διαφορική, θεραπεία με προϋποθέσεις, παρακολούθηση, επιπλοκές και παγίδες. Μην παρουσιάζεις οδηγίες ως πρόσφατα επαληθευμένες από την εφαρμογή και μην επινοείς πηγές ή ημερομηνίες.
 5. Κάθε MCQ έχει optionExplanations (μία αιτιολόγηση για κάθε επιλογή), clue (στοιχείο που οδηγεί στην απάντηση), distinction (βασική επιστημονική διάκριση) και commonMistake.
 6. Για σύγχρονες ιατρικές οδηγίες προτίμησε επίσημες οδηγίες/οργανισμούς και πρωτογενείς πηγές. Μην επινοείς πηγές, ημερομηνίες, ευρήματα ή οδηγίες και μην ισχυρίζεσαι πρόσβαση σε paywalled βάσεις.
-7. Συμπερίλαβε παραδείγματα, συγκριτικό πίνακα όπου ταιριάζει, σύνοψη και ερωτήσεις επανάληψης. Το quiz να καλύπτει ανάκληση, εφαρμογή και σύνθεση. Ρύθμισε βάθος και δυσκολία στην επίτευξη του στόχου βαθμού, χωρίς να αφαιρείς βασική γνώση. Σε κάθε chunk όπου βοηθά ουσιαστικά, πρόσθεσε visual με σύντομη περιγραφή και συγκεκριμένο query για σχετική εικόνα/διάγραμμα (ιδίως ανατομία, απεικονιστικά ευρήματα, μηχανισμούς και διαδικασίες). Τοποθέτησέ το στο αντίστοιχο chunk· μην επινοείς URL και μην προσθέτεις άσχετες εικόνες.
+7. Συμπερίλαβε παραδείγματα, συγκριτικό πίνακα όπου ταιριάζει, σύνοψη και ερωτήσεις επανάληψης. Δημιούργησε τουλάχιστον 5 έγκυρες ερωτήσεις quiz ανά κεφάλαιο, με επιλογές και αιτιολόγηση, καλύπτοντας ανάκληση, εφαρμογή και σύνθεση. Ρύθμισε βάθος και δυσκολία στην επίτευξη του στόχου βαθμού, χωρίς να αφαιρείς βασική γνώση. Σε κάθε chunk όπου βοηθά ουσιαστικά, πρόσθεσε visual με σύντομη περιγραφή και συγκεκριμένο query για σχετική εικόνα/διάγραμμα (ιδίως ανατομία, απεικονιστικά ευρήματα, μηχανισμούς και διαδικασίες). Τοποθέτησέ το στο αντίστοιχο chunk· μην επινοείς URL και μην προσθέτεις άσχετες εικόνες.
 8. Επέστρεψε μόνο έγκυρο JSON. Escape εισαγωγικά και backslashes, όχι raw newlines μέσα σε strings· χωρίς raw HTML.
 
 ΜΟΝΟ JSON:
@@ -5886,11 +5890,14 @@ async function createSession() {
           try { data = extractJSON(res.text) }
           catch (error) { if (attempt === 0) continue; throw error }
           chunks = Array.isArray(data.chunks) ? data.chunks.filter(x => x && typeof x.title === "string" && x.title.trim() && ((typeof x.teach === "string" && x.teach.trim()) || (Array.isArray(x.bullets) && x.bullets.some(bullet => String(bullet).trim())))) : [];
-          if (chunks.length) break;
-          if (attempt === 1) throw new Error("Η απάντηση του Gemini δεν είχε κουτιά γνώσης. Η προσπάθεια επαναλήφθηκε· δοκίμασε ξανά.");
+          if (!Array.isArray(data.quiz) || !data.quiz.length) data.quiz = chunks.map(x => x.check).filter(x => x && x.question);
+          if (chunks.length && Array.isArray(data.quiz) && data.quiz.length >= 5) break;
+          if (attempt === 1) throw new Error(chunks.length
+            ? "Το Gemini δεν επέστρεψε τουλάχιστον 5 ερωτήσεις quiz. Δοκίμασε ξανά τη δημιουργία του κεφαλαίου."
+            : "Η απάντηση του Gemini δεν είχε κουτιά γνώσης. Η προσπάθεια επαναλήφθηκε· δοκίμασε ξανά.");
         }
         if (!data || !chunks.length) throw new Error("Το Gemini δεν επέστρεψε έγκυρα κουτιά γνώσης.");
-        if (!Array.isArray(data.quiz) || !data.quiz.length) data.quiz = chunks.map(x => x.check).filter(x => x && x.question);
+        if (!Array.isArray(data.quiz) || data.quiz.length < 5) throw new Error("Το κεφάλαιο χρειάζεται τουλάχιστον 5 έγκυρες ερωτήσεις quiz.");
         c.content = { ...data, chunks, sources: res.sources || [], sourceAnnotations: res.annotations || [], coverageAudit: null };
         c.completed = false;
         await saveState();
@@ -5963,13 +5970,28 @@ Checklist: ${JSON.stringify(targets)}
       if (!items.length) return "";
       return `<ol class="steps">${items.map(it => `<li>${esc(typeof it === "string" ? it : (it.title || ""))}</li>`).join("")}</ol>`;
     }
+    function mixedScriptGreekTokens(value) {
+      const textValue = String(value || "");
+      const tokens = textValue.match(/[\\p{L}\\p{M}]+/gu) || [];
+      return tokens.filter(token => /[\\u0370-\\u03FF\\u1F00-\\u1FFF]/u.test(token) &&
+        /[\\u0400-\\u052F\\u0590-\\u05FF\\u0600-\\u06FF]/u.test(token));
+    }
+    function chapterLanguageWarnings(chunks) {
+      const warnings = [];
+      (chunks || []).forEach((chunk, index) => {
+        const fields = [chunk.title, chunk.hook, chunk.teach, chunk.remember, chunk.example, chunk.misconception];
+        const suspicious = fields.flatMap(value => mixedScriptGreekTokens(value));
+        if (suspicious.length) warnings.push({ chunk: index + 1, tokens: [...new Set(suspicious)].slice(0, 8) });
+      });
+      return warnings;
+    }
     function chunksHTML(chunks) {
       return chunks.map((ch, i) => {
         const check = ch.check && ch.check.question ? `<div class="question"><strong>Έλεγχος κουτιού</strong><div>${esc(ch.check.question)}</div>${(ch.check.options || []).map((o, j) => `<label class="option"><input type="radio" name="cq${i}" value="${j}">${esc(o)}</label>`).join("")}<div id="cqfb${i}"></div><button class="btn small" type="button" onclick="gradeChunk(${i})">Έλεγχος</button></div>` : "";
         const teaching = typeof ch.teach === "string" && ch.teach.trim()
           ? `<div class="chunk-teach">${renderTheory(ch.teach)}</div>`
           : (ch.bullets || []).length ? `<ul>${(ch.bullets || []).map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : "";
-        return `<article class="chunk"><div class="chunk-kicker">Κουτί ${i + 1}</div><h3>${esc(ch.title || "Κουτί γνώσης")}</h3>${ch.hook ? `<p class="hook">${esc(ch.hook)}</p>` : ""}${teaching}${ch.remember ? `<div class="callout"><b>Κράτα το.</b> ${esc(ch.remember)}</div>` : ""}${ch.example ? `<div class="callout"><b>Παράδειγμα.</b> ${esc(ch.example)}</div>` : ""}${ch.misconception ? `<div class="callout badish"><b>Συχνό λάθος.</b> ${esc(ch.misconception)}</div>` : ""}${diagramHTML(ch.diagram)}${ch.visual ? visualHTML([ch.visual], true) : ""}${check}</article>`;
+        return `<article class="chunk"><h3>${esc(ch.title || "Κουτί γνώσης")}</h3>${ch.hook ? `<p class="hook">${esc(ch.hook)}</p>` : ""}${teaching}${ch.remember ? `<div class="callout"><b>Κράτα το.</b> ${esc(ch.remember)}</div>` : ""}${ch.example ? `<div class="callout"><b>Παράδειγμα.</b> ${esc(ch.example)}</div>` : ""}${ch.misconception ? `<div class="callout badish"><b>Συχνό λάθος.</b> ${esc(ch.misconception)}</div>` : ""}${diagramHTML(ch.diagram)}${ch.visual ? visualHTML([ch.visual], true) : ""}${check}</article>`;
       }).join("");
     }
     function mcqReviewHTML(q, selected) {
