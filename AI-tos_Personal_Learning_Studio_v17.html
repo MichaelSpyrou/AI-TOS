@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11131b">
   <meta name="color-scheme" content="dark light">
-  <title>AI-tos 🦅 | Personal Learning Studio v16</title>
+  <title>AI-tos 🦅 | Personal Learning Studio v17</title>
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%A6%85%3C/text%3E%3C/svg%3E">
   <style>
@@ -575,8 +575,9 @@ label {
   content:""; display:block; width:7px; height:7px; flex:0 0 7px; border-radius:50%;
   background:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent);
 }
+.content { font-size:var(--reading-font-size,1rem); }
 .content p,.content li {
-  line-height:1.8
+  line-height:var(--reading-line-height,1.8)
 }
 .content img {
   max-width:100%;
@@ -3018,6 +3019,13 @@ h2 {
 #tutorPanel{width:min(720px,calc(100vw - 32px));height:min(820px,calc(100dvh - 92px));max-height:min(820px,calc(100dvh - 92px));}
 #tutorPanel .chat-side{min-height:0;}
 #appSearchModal[hidden]{display:none!important;}
+.quick-clinical-drawer{position:fixed;z-index:1250;right:16px;top:88px;bottom:16px;width:min(430px,calc(100vw - 32px));overflow:auto;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:0 20px 60px #0005;}
+.quick-clinical-drawer[hidden]{display:none!important;}
+.quick-clinical-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-16px;padding:4px 0 12px;background:var(--panel);z-index:1;}
+.quick-clinical-drawer details{padding:10px 0;border-top:1px solid var(--border);}
+.quick-clinical-drawer summary{cursor:pointer;font-weight:700;color:var(--accent2);}
+.quick-clinical-drawer li{margin:5px 0;line-height:1.5;}
+@media(max-width:650px){.quick-clinical-drawer{top:8px;right:8px;bottom:8px;width:calc(100vw - 16px);}}
 #appSearchModal{position:fixed;inset:0;z-index:1200;display:grid;place-items:start center;padding:min(12vh,90px) 16px 24px;background:rgba(5,8,14,.68);backdrop-filter:blur(8px);}
 .app-search-panel{width:min(760px,100%);max-height:min(78vh,760px);overflow:auto;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--panel);box-shadow:var(--shadow);}
 .app-search-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
@@ -3086,6 +3094,7 @@ h2 {
                 aria-hidden="true">📅</span><span>Ημερολόγιο</span></button>
             <button data-tab="settings" onclick="showTab('settings')"><span class="nav-icon"
                 aria-hidden="true">⚙</span><span>Settings</span></button>
+            <button type="button" onclick="toggleQuickReference()" title="Quick Clinical Reference" aria-label="Quick Clinical Reference"><span class="nav-icon" aria-hidden="true">🦅</span><span>Κλινικό λυσάρι</span></button>
             <button class="search-tab-button" type="button" onclick="openAppSearch()" title="Αναζήτηση" aria-label="Αναζήτηση"><span class="nav-icon" aria-hidden="true">⌕</span><span>Αναζήτηση</span></button>
           </nav>
           </details>
@@ -3331,6 +3340,14 @@ h2 {
         <div class="layout hidden" id="learnLayout">
           <aside id="chapterNavCard" class="card chapter-nav-card">
             <h3>📖 Πρόγραμμα ύλης</h3>
+            <div class="chapter-add-panel" style="padding:10px;margin:10px 0;border:1px solid var(--border);border-radius:12px;background:var(--panel2)">
+              <label for="newChapterTitle">Νέο κεφάλαιο</label>
+              <input id="newChapterTitle" type="text" maxlength="160" placeholder="Τίτλος κεφαλαίου">
+              <label for="newChapterFiles" class="hint">Προαιρετικά αρχεία αναφοράς (PDF, TXT, DOCX)</label>
+              <input id="newChapterFiles" type="file" multiple accept=".pdf,.txt,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="setChapterActionFiles(this.files,'new')">
+              <div id="newChapterFileList" class="hint" style="margin:6px 0"></div>
+              <button class="btn small primary" type="button" style="width:100%" onclick="createNewChapter()">＋ Προσθήκη κεφαλαίου</button>
+            </div>
             <div class="progress">
               <div id="courseProgress"></div>
             </div>
@@ -3450,7 +3467,10 @@ h2 {
         <div id="flashPaused" class="card hidden" style="margin-top:15px">
           <h3>Η προσπάθεια έχει αποθηκευτεί</h3>
           <p class="muted">Μπορείς να συνεχίσεις από την κάρτα στην οποία σταμάτησες.</p>
-          <button class="btn primary" onclick="resumeFlashcards()">▶ Συνέχεια</button>
+          <div class="actions" style="gap:8px;flex-wrap:wrap">
+            <button class="btn primary" onclick="resumeFlashcards()">▶ Συνέχεια</button>
+            <button class="btn danger" type="button" onclick="stopFlashcards()">■ Τερματισμός προσπάθειας</button>
+          </div>
         </div>
 
         <div id="flashResults" class="card hidden" style="margin-top:15px">
@@ -3600,6 +3620,12 @@ h2 {
           </p>
           <div class="actions"><button class="btn" type="button" onclick="enableNotifications()">Ενεργοποίηση
               ειδοποιήσεων</button><span id="notificationStatus" class="hint"></span></div>
+          <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+          <h3>Ξεκούραστη ανάγνωση</h3>
+          <p class="hint">Ρύθμισε μέγεθος γραμματοσειράς και διάστιχο για το περιεχόμενο των κεφαλαίων.</p>
+          <label for="readingFontScale">Μέγεθος γραμματοσειράς</label><input id="readingFontScale" type="range" min="90" max="130" step="5" value="100" oninput="applyReadingComfort()" onchange="saveReadingComfort()">
+          <label for="readingLineHeight">Διάστιχο</label><input id="readingLineHeight" type="range" min="14" max="22" step="1" value="18" oninput="applyReadingComfort()" onchange="saveReadingComfort()">
+          <div class="hint" id="readingComfortPreview">100% · 1,8 διάστιχο</div>
         </div>
         <div class="card" id="dropboxSettingsCard" style="max-width:850px;margin-top:15px">
           <h3>Συγχρονισμός Dropbox</h3>
@@ -3619,6 +3645,8 @@ h2 {
             <button class="btn" type="button" onclick="finishDropboxConnect()">Ολοκλήρωση σύνδεσης</button>
             <button class="btn" type="button" onclick="manualPull()">Λήψη από Dropbox</button>
             <button class="btn" type="button" onclick="manualPush()">Αποστολή στο Dropbox</button>
+            <button class="btn" type="button" onclick="restoreLastDropboxSnapshot()">Επαναφορά προηγούμενου Backup</button>
+            <button class="btn" type="button" onclick="restoreLastDropboxSnapshot()">Επαναφορά προηγούμενου Backup</button>
           </div>
           <p class="hint" id="dropboxStatus">Δεν έχει συνδεθεί.</p>
           <p class="hint">Μετά τη σύνδεση, κάθε αποθήκευση στέλνεται μόνη της. Στο άνοιγμα, αν το Dropbox είναι νεότερο, έρχονται αυτά τα δεδομένα. Αν διαβάζεις και στις δύο συσκευές χωρίς ίντερνετ, νικάει όποια σταλεί τελευταία.</p>
@@ -3685,6 +3713,18 @@ h2 {
       <div class="actions"><button id="confirmCancel" class="btn" type="button">Ακύρωση</button><button id="confirmAccept" class="btn danger" type="button">Συνέχεια</button></div>
     </div>
   </div>
+  <aside id="quickClinicalDrawer" class="quick-clinical-drawer" hidden aria-label="Κλινικό λυσάρι">
+    <div class="quick-clinical-head"><strong>🦅 Quick Clinical Reference</strong><button class="btn small" type="button" onclick="toggleQuickReference(false)" aria-label="Κλείσιμο">✕</button></div>
+    <p class="hint">Ενδεικτικά εύρη ενηλίκων. Τα όρια διαφέρουν ανά εργαστήριο, ηλικία, φύλο, κύηση και αρτηριακό/φλεβικό δείγμα. Δεν υποκαθιστούν το τοπικό εργαστηριακό εύρος.</p>
+    <details open><summary>Αέρια αίματος</summary><ul><li>pH: 7,35–7,45</li><li>PaCO₂: 35–45 mmHg</li><li>HCO₃⁻: 22–26 mmol/L</li><li>PaO₂: περίπου 80–100 mmHg</li><li>Lactate: συνήθως &lt;2 mmol/L</li></ul></details>
+    <details><summary>Γενική αίματος</summary><ul><li>Hb: άνδρες 13,5–17,5 · γυναίκες 12–16 g/dL</li><li>WBC: 4–11 ×10⁹/L</li><li>PLT: 150–400 ×10⁹/L</li><li>MCV: 80–100 fL</li></ul></details>
+    <details><summary>Ηλεκτρολύτες και νεφρική λειτουργία</summary><ul><li>Na⁺: 135–145 mmol/L</li><li>K⁺: 3,5–5,0 mmol/L</li><li>Cl⁻: 98–106 mmol/L</li><li>Ca²⁺ ολικό: 2,15–2,55 mmol/L</li><li>Mg²⁺: 0,70–1,00 mmol/L</li><li>Ουρία: περίπου 2,5–7,1 mmol/L</li><li>Κρεατινίνη: εξαρτάται από φύλο/μυϊκή μάζα και εργαστήριο</li></ul></details>
+    <details><summary>Ηπατική λειτουργία</summary><ul><li>ALT/AST: συχνά έως 35–40 U/L</li><li>ALP: περίπου 40–130 U/L</li><li>Χολερυθρίνη ολική: περίπου 3–21 μmol/L</li><li>Albumin: 35–50 g/L</li></ul></details>
+    <details><summary>Πήξη</summary><ul><li>PT: περίπου 11–13,5 s</li><li>INR: 0,8–1,2 χωρίς αντιπηκτικά</li><li>aPTT: περίπου 25–35 s</li></ul></details>
+    <details><summary>Καρδιακοί / φλεγμονώδεις δείκτες</summary><ul><li>Troponin: όριο 99ου εκατοστημορίου, ειδικό για assay</li><li>BNP: συνήθως &lt;100 pg/mL</li><li>CRP: συχνά &lt;5 mg/L</li><li>ESR: εξαρτάται από ηλικία και φύλο</li></ul></details>
+    <details><summary>Θυρεοειδής και ούρα</summary><ul><li>TSH: περίπου 0,4–4,0 mIU/L</li><li>Free T4: περίπου 10–22 pmol/L</li><li>Ούρα: αρνητικά γλυκόζη, κετόνες, νιτρώδη και αίμα σε φυσιολογικό δείγμα</li></ul></details>
+    <details><summary>Σπιρομέτρηση</summary><ul><li>FEV₁/FVC κάτω από LLN ή σταθερό όριο 0,70: συμβατό με απόφραξη, με κατάλληλο κλινικό πλαίσιο.</li><li>Πιθανός περιορισμός: χαμηλή FVC με φυσιολογικό/υψηλό FEV₁/FVC· απαιτούνται TLC/πνευμονικοί όγκοι για επιβεβαίωση.</li><li>Μικτή διαταραχή: χαμηλό FEV₁/FVC και χαμηλή TLC.</li></ul></details>
+  </aside>
   <div id="appSearchModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="appSearchTitle" onclick="if(event.target===this)closeAppSearch()">
     <div class="app-search-panel">
       <div class="app-search-head"><h2 id="appSearchTitle">⌕ Αναζήτηση σε όλες τις μελέτες</h2><button class="btn small" type="button" onclick="closeAppSearch()">Κλείσιμο ✕</button></div>
@@ -4289,6 +4329,18 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       return mastery.filter(item => item.assessed && (item.risk > 20 || item.value < 60)).sort((a, b) => b.risk - a.risk).slice(0, limit);
     }
     function applyTheme() { document.documentElement.dataset.theme = state.settings.theme || "obsidian" }
+    function applyReadingComfort() {
+      const font = Number($("readingFontScale")?.value || state.settings.readingFontScale || 100);
+      const line = Number($("readingLineHeight")?.value || state.settings.readingLineHeight || 18) / 10;
+      document.documentElement.style.setProperty("--reading-font-size", (font / 100) + "rem");
+      document.documentElement.style.setProperty("--reading-line-height", String(line));
+      if ($("readingComfortPreview")) $("readingComfortPreview").textContent = font + "% · " + line.toFixed(1).replace(".", ",") + " διάστιχο";
+    }
+    async function saveReadingComfort() {
+      state.settings.readingFontScale = Number($("readingFontScale")?.value || 100);
+      state.settings.readingLineHeight = Number($("readingLineHeight")?.value || 18);
+      applyReadingComfort(); await saveState();
+    }
     function togglePalette() {
       const pop = $("palettePop");
       pop.classList.toggle("hidden");
@@ -5523,6 +5575,11 @@ async function gemini(prompt, opts = {}) {
       card.hidden=!visible;
     }
     window.addEventListener("resize",syncChapterNavPlacement,{passive:true});
+    function toggleQuickReference(force) {
+      const panel = $("quickClinicalDrawer"); if (!panel) return;
+      const open = typeof force === "boolean" ? force : panel.hidden;
+      panel.hidden = !open;
+    }
     function openAppSearch(){
       const modal=$("appSearchModal"),input=$("appSearchInput");if(!modal)return;
       modal.hidden=false;modal.setAttribute("aria-hidden","false");
@@ -5954,13 +6011,33 @@ async function createSession() {
         if(!["pdf","txt","docx"].includes(ext)){toast("Υποστηρίζονται PDF, TXT και DOCX.");return false;}
         if(file.size>max){toast("Το αρχείο υπερβαίνει το όριο της εφαρμογής: "+file.name);return false;}return true;
       }).slice(0,10);
-      const host=$(mode==="add"?"addKnowledgeFileList":"chapterRefreshFileList");
+      const host=$(mode==="add"?"addKnowledgeFileList":mode==="new"?"newChapterFileList":"chapterRefreshFileList");
       if(host)host.textContent=chapterActionFiles.map(f=>f.name).join(" · ")||"Δεν έχουν επιλεγεί αρχεία.";
     }
     async function analyzeChapterActionFiles(button) {
       const reports=[];
       for(let i=0;i<chapterActionFiles.length;i++)reports.push("ΠΗΓΗ: "+chapterActionFiles[i].name+"\n"+await analyzeOneStudySource(chapterActionFiles[i],i,chapterActionFiles.length,button));
       return reports.join("\n\n").slice(0,52000);
+    }
+    async function createNewChapter() {
+      const session = activeSession(), title = String($("newChapterTitle")?.value || "").trim();
+      if (!session) { toast("Επίλεξε πρώτα μια ενεργή μελέτη."); return; }
+      if (!title) { toast("Συμπλήρωσε μόνο τον τίτλο του νέου κεφαλαίου."); $("newChapterTitle")?.focus(); return; }
+      const input = $("newChapterFiles");
+      setChapterActionFiles(input?.files || [], "new");
+      const nextDay = Math.max(0, ...(session.chapters || []).map(ch => Number(ch.day) || 0)) + 1;
+      const chapter = { title, day: nextDay, objectives: [], topics: [], coverageChecklist: [], estimatedMinutes: 60, completed: false, content: null, history: [] };
+      session.chapters.push(chapter);
+      currentChapter = session.chapters.length - 1;
+      if (input) input.value = "";
+      $("newChapterTitle").value = "";
+      await saveState();
+      renderChapterList(); renderChapter(); renderChapterTimer();
+      const filesUsed = chapterActionFiles.length;
+      toast(filesUsed ? "Το κεφάλαιο προστέθηκε. Ξεκινά η δημιουργία με τα αρχεία αναφοράς." : "Το κεφάλαιο προστέθηκε. Ξεκινά η δημιουργία ύλης.");
+      await generateChapter(true, "Δημιούργησε πλήρες νέο κεφάλαιο με βάση τον τίτλο και τα συνημμένα αρχεία. Αν δεν υπάρχει περιγραφή, καθόρισε κατάλληλους μαθησιακούς στόχους και υποενότητες.");
+      if (input) input.value = "";
+      const list = $("newChapterFileList"); if (list) list.textContent = "Δεν έχουν επιλεγεί αρχεία.";
     }
     function addKnowledgeToChapter() {
       const s = activeSession(), chapter = s?.chapters?.[currentChapter], field = $("addKnowledgePrompt"), instruction = String(field?.value || "").trim();
@@ -5973,12 +6050,16 @@ async function createSession() {
           const prompt = 'Με βάση το υπάρχον πλαίσιο και τις επισυναπτόμενες πηγές, δημιούργησε ΕΝΑ νέο κουτί γνώσης που θα προστεθεί στο τέλος, χωρίς να αντικαταστήσεις τα υπάρχοντα. Διαχώρισε SOURCE MATERIAL από ADDITIONAL KNOWLEDGE. Επέστρεψε μόνο JSON {"chunk":{...}}.\\nΚεφάλαιο: '+chapter.title+'\\nΑίτημα: '+instruction+'\\nΑνάλυση πηγών: '+sourceReport+'\\nΥπάρχουσα ύλη: '+JSON.stringify(chapter.content.chunks||[]).slice(0,16000);
           const response = await gemini(prompt, { tokens: 4500, noCache: true, button }), data = extractJSON(response.text), chunk = data.chunk;
           if (!chunk?.title || !chunk?.teach) throw new Error("Δεν δημιουργήθηκε έγκυρο νέο κουτί.");
-          if (chapterLanguageWarnings([chunk]).length) {
-            const fix = await gemini('Διόρθωσε το ακόλουθο κουτί σε φυσικά, ορθά ελληνικά χωρίς να αλλάξεις το επιστημονικό νόημα. Επέστρεψε μόνο JSON {"chunk":{...}}.\n' + JSON.stringify(chunk), { tokens: 3500, noCache: true, button });
-            const corrected = extractJSON(fix.text).chunk;
-            if (!corrected?.title || !corrected?.teach || chapterLanguageWarnings([corrected]).length) throw new Error("Δεν επιβεβαιώθηκε η γλωσσική διόρθωση. Το κουτί δεν προστέθηκε.");
-            Object.assign(chunk, corrected);
-          }
+              const flaggedBeforeRepair = chapterLanguageWarnings([chunk]);
+          Object.assign(chunk, {
+            title: normalizeGreekLookalikes(chunk.title || ""),
+            hook: normalizeGreekLookalikes(chunk.hook || ""),
+            teach: normalizeGreekLookalikes(chunk.teach || ""),
+            remember: normalizeGreekLookalikes(chunk.remember || ""),
+            example: normalizeGreekLookalikes(chunk.example || ""),
+            misconception: normalizeGreekLookalikes(chunk.misconception || "")
+          });
+          chunk.languageReview = { checkedAt: new Date().toISOString(), flagged: flaggedBeforeRepair, remaining: chapterLanguageWarnings([chunk]) };
           chapter.content.chunks = Array.isArray(chapter.content.chunks) ? chapter.content.chunks : [];
           chapter.content.chunks.push(chunk);
           if(sourceReport){chapter.content.sourceFiles=Array.isArray(chapter.content.sourceFiles)?chapter.content.sourceFiles:[];chapter.content.sourceFiles.push(...chapterActionFiles.map(f=>({name:f.name,purpose:"add-knowledge",addedAt:new Date().toISOString()})));}
@@ -7045,8 +7126,24 @@ async function startExam() {
       return {
         app: "AI-tos", version: 1, updatedAt: state.syncUpdatedAt || "", activeId: state.activeId || null,
         sessions: state.sessions || [],
+        backupPath: state.settings?.dropbox?.lastBackupPath || "",
         preferences: { model: settings.model || "", theme: settings.theme || "", mode: settings.mode || "", medicalMode: !!settings.medicalMode, notificationsEnabled: !!settings.notificationsEnabled }
       };
+    }
+    async function dropboxUploadPath(token, path, payload, signal) {
+      const arg = JSON.stringify({ path, mode: "overwrite", mute: true });
+      const url = "https://content.dropboxapi.com/2/files/upload?reject_cors_preflight=true&authorization=" + encodeURIComponent("Bearer " + token) + "&arg=" + encodeURIComponent(arg);
+      const response = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain; charset=dropbox-cors-hack" }, body: JSON.stringify(payload), signal });
+      if (!response.ok) throw new Error((await response.text()).slice(0, 240) || "Αποτυχία δημιουργίας αντιγράφου Dropbox.");
+    }
+    async function dropboxDownloadPath(token, path, signal) {
+      const arg = JSON.stringify({ path });
+      const url = "https://content.dropboxapi.com/2/files/download?reject_cors_preflight=true&authorization=" + encodeURIComponent("Bearer " + token) + "&arg=" + encodeURIComponent(arg);
+      const response = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain; charset=dropbox-cors-hack" }, signal });
+      if (!response.ok) throw new Error((await response.text()).slice(0, 240) || "Δεν ήταν δυνατή η ανάκτηση του αντιγράφου.");
+      const remote = JSON.parse(await response.text());
+      if (!remote || remote.app !== "AI-tos" || !Array.isArray(remote.sessions)) throw new Error("Το επιλεγμένο αρχείο δεν είναι έγκυρο αντίγραφο AI-tos.");
+      return remote;
     }
     async function dropboxUpload(token, payload, signal) {
       const arg = JSON.stringify({ path: DROPBOX_SYNC_PATH, mode: "overwrite", mute: true });
@@ -7074,6 +7171,7 @@ async function startExam() {
       state.sessions = remote.sessions;
       state.activeId = remote.activeId || null;
       state.syncUpdatedAt = remote.updatedAt || new Date().toISOString();
+      if (remote.backupPath) dropboxConfig().lastBackupPath = remote.backupPath;
       const prefs = remote.preferences || {};
       if (prefs.model && FREE_STANDARD_MODELS.includes(prefs.model)) state.settings.model = prefs.model;
       if (prefs.theme) state.settings.theme = prefs.theme;
@@ -7108,7 +7206,11 @@ async function startExam() {
         document.body.dataset.medicalMode = state.settings.medicalMode ? "on" : "off";
         if ($("poweredModel")) $("poweredModel").textContent = state.settings.model;
         if ($("dropboxAppKey")) $("dropboxAppKey").value = state.settings.dropbox?.appKey || "";
-        applyTheme(); renderPalette(); renderHome(); renderDashboard(); renderFlashcardsTab(); renderExamHistory();
+        applyTheme(); renderPalette();
+      if ($("readingFontScale")) $("readingFontScale").value = state.settings.readingFontScale || 100;
+      if ($("readingLineHeight")) $("readingLineHeight").value = state.settings.readingLineHeight || 18;
+      applyReadingComfort();
+      renderHome(); renderDashboard(); renderFlashcardsTab(); renderExamHistory();
         return "restored-populated-backup";
       }
       // Never replace a populated remote backup with an empty local state.
@@ -7127,23 +7229,29 @@ async function startExam() {
     }
     async function pushDropbox(force, signal) {
       const token = await dropboxAccessToken(signal);
+      let remote = null;
       if (!force) {
-        const remote = await dropboxDownload(token, signal);
+        remote = await dropboxDownload(token, signal);
         const localSessions = Array.isArray(state.sessions) ? state.sessions : [];
         const remoteSessions = Array.isArray(remote?.sessions) ? remote.sessions : [];
-        const localHasData = localSessions.length > 0;
-        const remoteHasData = remoteSessions.length > 0;
-        // Empty local state is not a valid reason to overwrite a populated backup.
+        const localHasData = localSessions.length > 0, remoteHasData = remoteSessions.length > 0;
         if (remote && !localHasData && remoteHasData) return "remote-populated";
-        if (remote && localHasData && !remoteHasData) {
-          // Local data may safely restore an empty remote file.
-        } else {
+        if (!(remote && localHasData && !remoteHasData)) {
           const remoteTime = Date.parse(remote?.updatedAt || "") || 0;
           const localTime = Date.parse(state.syncUpdatedAt || "") || 0;
           if (remote && remoteTime > localTime) return "remote-newer";
         }
+      } else {
+        remote = await dropboxDownload(token, signal);
       }
-      if (!state.syncUpdatedAt) state.syncUpdatedAt = new Date().toISOString();
+      if (remote && Array.isArray(remote.sessions) && remote.sessions.length) {
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+        const backupPath = "/sync-backup-" + stamp + ".json";
+        await dropboxUploadPath(token, backupPath, remote, signal);
+        dropboxConfig().lastBackupPath = backupPath;
+        await saveState({ skipSync: true });
+      }
+      state.syncUpdatedAt = new Date().toISOString();
       await dropboxUpload(token, syncEnvelope(), signal);
       return "uploaded";
     }
@@ -7169,6 +7277,20 @@ async function startExam() {
         ["downloaded","restored-populated-backup"].includes(result) ? "Επαναφέρθηκαν τα δεδομένα από το Dropbox" :
         result === "local-populated-remote-empty" ? "Τοπικά δεδομένα αποθηκεύτηκαν στο Dropbox" : "Συγχρονισμένο με Dropbox";
       renderDropboxStatus();
+    }
+    async function restoreLastDropboxSnapshot() {
+      const path = dropboxConfig().lastBackupPath;
+      if (!path) { toast("Δεν υπάρχει καταγεγραμμένο προηγούμενο αντίγραφο."); return; }
+      if (!await confirmAction("Θα αντικατασταθούν οι μελέτες αυτής της συσκευής με το προηγούμενο αντίγραφο Dropbox (" + path + "). Συνέχεια;", "Επαναφορά αντιγράφου")) return;
+      try {
+        const token = await dropboxAccessToken(), remote = await dropboxDownloadPath(token, path);
+        const localSafety = syncEnvelope(), localPath = "/sync-before-restore-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+        await dropboxUploadPath(token, localPath, localSafety);
+        applyRemoteSync(remote); state.syncUpdatedAt = new Date().toISOString();
+        await saveState({ skipSync: true }); await pushDropbox(true);
+        renderHome(); renderDashboard(); renderLibrary(); renderFlashcardsTab();
+        toast("Το προηγούμενο αντίγραφο επαναφέρθηκε. Το τρέχον σύνολο διατηρήθηκε ως ξεχωριστό αντίγραφο.");
+      } catch (error) { toast("Αποτυχία επαναφοράς: " + error.message); }
     }
     async function manualPull() {
       try {
