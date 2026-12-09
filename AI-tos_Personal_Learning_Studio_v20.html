@@ -3012,13 +3012,8 @@ h2 {
   }
 }
 
-/* v20: restore a usable study workspace */
-.layout{grid-template-columns:260px minmax(520px,1fr) minmax(320px,min(36vw,460px));gap:16px;}
-@media (min-width:821px) and (max-width:1180px){.layout{grid-template-columns:230px minmax(0,1fr);}.layout>.chat-side{grid-column:1 / -1;position:relative;top:auto;}}
-@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr);}}
-.chapter-nav-card{margin-top:14px;max-height:calc(100vh - 250px);overflow:auto;}
-.chapter-nav-card .chapter-list{max-height:48vh;}
-#tutorPanel{width:min(720px,calc(100vw - 32px));height:min(820px,calc(100dvh - 92px));max-height:min(820px,calc(100dvh - 92px));}
+/* v20.1: restore the v19 three-column workspace without narrowing the study pane.
+   The original responsive breakpoints above remain authoritative. */
 #tutorPanel .chat-side{min-height:0;}
 #appSearchModal[hidden]{display:none!important;}
 .quick-clinical-drawer{position:fixed;z-index:1250;right:16px;top:88px;bottom:16px;width:min(430px,calc(100vw - 32px));overflow:auto;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:0 20px 60px #0005;}
@@ -6158,7 +6153,7 @@ async function createSession() {
         let res, data, chunks;
         for (let attempt = 0; attempt < 2; attempt++) {
           const retryInstruction = attempt === 0 ? "" : "\n\nΗ προηγούμενη απάντηση δεν ήταν έγκυρο JSON ή δεν περιείχε κουτιά γνώσης. Δημιούργησε ξανά πλήρες, έγκυρο JSON με μη κενά chunks που περιέχουν title και teach.";
-          res = await gemini(requestPrompt + retryInstruction, { tokens: 8000, noCache: true, button: btn });
+          res = await gemini(requestPrompt + retryInstruction, { tokens: 12000, noCache: true, button: btn });
           try { data = extractJSON(res.text) }
           catch (error) { if (attempt === 0) continue; throw error }
           chunks = Array.isArray(data.chunks) ? data.chunks.filter(x => x && typeof x.title === "string" && x.title.trim() && ((typeof x.teach === "string" && x.teach.trim()) || (Array.isArray(x.bullets) && x.bullets.some(bullet => String(bullet).trim())))) : [];
