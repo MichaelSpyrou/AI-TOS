@@ -3012,8 +3012,10 @@ h2 {
   }
 }
 
-/* v15 layout and navigation corrections */
-.layout{grid-template-columns:minmax(0,1fr);}
+/* v20: restore a usable study workspace */
+.layout{grid-template-columns:260px minmax(520px,1fr) minmax(320px,min(36vw,460px));gap:16px;}
+@media (min-width:821px) and (max-width:1180px){.layout{grid-template-columns:230px minmax(0,1fr);}.layout>.chat-side{grid-column:1 / -1;position:relative;top:auto;}}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr);}}
 .chapter-nav-card{margin-top:14px;max-height:calc(100vh - 250px);overflow:auto;}
 .chapter-nav-card .chapter-list{max-height:48vh;}
 #tutorPanel{width:min(720px,calc(100vw - 32px));height:min(820px,calc(100dvh - 92px));max-height:min(820px,calc(100dvh - 92px));}
@@ -3713,18 +3715,18 @@ h2 {
       <div class="actions"><button id="confirmCancel" class="btn" type="button">Ακύρωση</button><button id="confirmAccept" class="btn danger" type="button">Συνέχεια</button></div>
     </div>
   </div>
-  <aside id="quickClinicalDrawer" class="quick-clinical-drawer" hidden aria-label="Κλινικό λυσάρι">
-    <div class="quick-clinical-head"><strong>🦅 Quick Clinical Reference</strong><button class="btn small" type="button" onclick="toggleQuickReference(false)" aria-label="Κλείσιμο">✕</button></div>
-    <p class="hint">Ενδεικτικά εύρη ενηλίκων. Τα όρια διαφέρουν ανά εργαστήριο, ηλικία, φύλο, κύηση και αρτηριακό/φλεβικό δείγμα. Δεν υποκαθιστούν το τοπικό εργαστηριακό εύρος.</p>
-    <details open><summary>Αέρια αίματος</summary><ul><li>pH: 7,35–7,45</li><li>PaCO₂: 35–45 mmHg</li><li>HCO₃⁻: 22–26 mmol/L</li><li>PaO₂: περίπου 80–100 mmHg</li><li>Lactate: συνήθως &lt;2 mmol/L</li></ul></details>
-    <details><summary>Γενική αίματος</summary><ul><li>Hb: άνδρες 13,5–17,5 · γυναίκες 12–16 g/dL</li><li>WBC: 4–11 ×10⁹/L</li><li>PLT: 150–400 ×10⁹/L</li><li>MCV: 80–100 fL</li></ul></details>
-    <details><summary>Ηλεκτρολύτες και νεφρική λειτουργία</summary><ul><li>Na⁺: 135–145 mmol/L</li><li>K⁺: 3,5–5,0 mmol/L</li><li>Cl⁻: 98–106 mmol/L</li><li>Ca²⁺ ολικό: 2,15–2,55 mmol/L</li><li>Mg²⁺: 0,70–1,00 mmol/L</li><li>Ουρία: περίπου 2,5–7,1 mmol/L</li><li>Κρεατινίνη: εξαρτάται από φύλο/μυϊκή μάζα και εργαστήριο</li></ul></details>
-    <details><summary>Ηπατική λειτουργία</summary><ul><li>ALT/AST: συχνά έως 35–40 U/L</li><li>ALP: περίπου 40–130 U/L</li><li>Χολερυθρίνη ολική: περίπου 3–21 μmol/L</li><li>Albumin: 35–50 g/L</li></ul></details>
-    <details><summary>Πήξη</summary><ul><li>PT: περίπου 11–13,5 s</li><li>INR: 0,8–1,2 χωρίς αντιπηκτικά</li><li>aPTT: περίπου 25–35 s</li></ul></details>
-    <details><summary>Καρδιακοί / φλεγμονώδεις δείκτες</summary><ul><li>Troponin: όριο 99ου εκατοστημορίου, ειδικό για assay</li><li>BNP: συνήθως &lt;100 pg/mL</li><li>CRP: συχνά &lt;5 mg/L</li><li>ESR: εξαρτάται από ηλικία και φύλο</li></ul></details>
-    <details><summary>Θυρεοειδής και ούρα</summary><ul><li>TSH: περίπου 0,4–4,0 mIU/L</li><li>Free T4: περίπου 10–22 pmol/L</li><li>Ούρα: αρνητικά γλυκόζη, κετόνες, νιτρώδη και αίμα σε φυσιολογικό δείγμα</li></ul></details>
-    <details><summary>Σπιρομέτρηση</summary><ul><li>FEV₁/FVC κάτω από LLN ή σταθερό όριο 0,70: συμβατό με απόφραξη, με κατάλληλο κλινικό πλαίσιο.</li><li>Πιθανός περιορισμός: χαμηλή FVC με φυσιολογικό/υψηλό FEV₁/FVC· απαιτούνται TLC/πνευμονικοί όγκοι για επιβεβαίωση.</li><li>Μικτή διαταραχή: χαμηλό FEV₁/FVC και χαμηλή TLC.</li></ul></details>
-  </aside>
+  <aside id="quickClinicalDrawer" class="quick-clinical-drawer" hidden aria-label="Γρήγορο κλινικό λυσάρι">
+<div class="quick-clinical-head"><strong>🦅 Γρήγορο κλινικό λυσάρι</strong><button class="btn small" type="button" onclick="toggleQuickReference(false)" aria-label="Κλείσιμο">✕</button></div>
+<p class="hint">Σύντομη υπενθύμιση ενηλίκων. Για παιδιά και κύηση χρησιμοποίησε ειδικά όρια. Οι τιμές διαφέρουν ελαφρά ανά εργαστήριο και μέθοδο.</p>
+<details open><summary>Αέρια αίματος</summary><ul><li>pH 7,35–7,45</li><li>PaCO₂ 35–45 mmHg</li><li>HCO₃⁻ 22–26 mmol/L</li><li>PaO₂ 80–100 mmHg (αέρας δωματίου, επίπεδο θάλασσας)</li><li>Γαλακτικό &lt;2 mmol/L</li></ul></details>
+<details><summary>Γενική αίματος</summary><ul><li>Hb: άνδρες 13,5–17,5 · γυναίκες 12,0–16,0 g/dL</li><li>WBC 4–11 ×10⁹/L</li><li>PLT 150–400 ×10⁹/L</li><li>MCV 80–100 fL</li></ul></details>
+<details><summary>Ηλεκτρολύτες και νεφρά</summary><ul><li>Na⁺ 135–145 mmol/L</li><li>K⁺ 3,5–5,0 mmol/L</li><li>Ca²⁺ ολικό 2,15–2,55 mmol/L</li><li>Mg²⁺ 0,70–1,00 mmol/L</li><li>Ουρία 2,5–7,1 mmol/L</li><li>Κρεατινίνη: αξιολόγηση με ηλικία, φύλο και eGFR — όχι με ενιαίο όριο.</li></ul></details>
+<details><summary>Γλυκόζη</summary><ul><li>Γλυκόζη νηστείας 3,9–5,5 mmol/L</li></ul></details>
+<details><summary>Ηπατικά</summary><ul><li>ALT/AST περίπου έως 35–40 U/L</li><li>ALP περίπου 40–130 U/L</li><li>Χολερυθρίνη 3–21 μmol/L</li><li>Λευκωματίνη 35–50 g/L</li></ul></details>
+<details><summary>Πήξη και φλεγμονή</summary><ul><li>INR 0,8–1,2 (χωρίς αντιπηκτικά)</li><li>aPTT περίπου 25–35 s</li><li>CRP συνήθως &lt;5 mg/L</li><li>Τροπονίνη: 99ο εκατοστημόριο του συγκεκριμένου assay.</li></ul></details>
+<details><summary>Θυρεοειδής</summary><ul><li>TSH περίπου 0,4–4,0 mIU/L</li><li>FT4 περίπου 10–22 pmol/L</li></ul></details>
+<details><summary>Σπιρομέτρηση</summary><ul><li>Απόφραξη: FEV₁/FVC κάτω από LLN.</li><li>Πιθανός περιορισμός: χαμηλή FVC με φυσιολογικό/υψηλό FEV₁/FVC· επιβεβαίωση με TLC.</li><li>Μικτή διαταραχή: χαμηλό FEV₁/FVC και χαμηλή TLC.</li></ul></details>
+</aside>
   <div id="appSearchModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="appSearchTitle" onclick="if(event.target===this)closeAppSearch()">
     <div class="app-search-panel">
       <div class="app-search-head"><h2 id="appSearchTitle">⌕ Αναζήτηση σε όλες τις μελέτες</h2><button class="btn small" type="button" onclick="closeAppSearch()">Κλείσιμο ✕</button></div>
@@ -5370,7 +5372,7 @@ async function gemini(prompt, opts = {}) {
           if (controller.signal.aborted) { const error = new Error("Το αίτημα ακυρώθηκε."); error.name = "AbortError"; throw error }
           attempt++;
           try { response = await fetch(API_BASE + "/interactions", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body), signal: controller.signal }); data = await response.json().catch(() => ({})); if (controller.signal.aborted) { const error = new Error("Το αίτημα ακυρώθηκε."); error.name = "AbortError"; throw error } }
-          catch (e) { if (e.name === "AbortError") throw e; throw new Error("Αποτυχία επικοινωνίας με το Gemini. Έλεγξε τη σύνδεση στο διαδίκτυο.") }
+          catch (e) { if (e.name === "AbortError") throw e; throw new Error("Αποτυχία κλήσης Gemini: " + (e.message || "άγνωστο σφάλμα δικτύου") + ". Ελέγξτε CORS, μέγεθος αιτήματος και διαθεσιμότητα endpoint.") }
           if (response.ok) break;
           if (opts.responseSchema && !structuredFallback && response.status === 400) { delete body.response_format; structuredFallback = true; continue }
           if (response.status === 429 && attempt < maxAttempts && shouldRetryRateLimit(data)) { await wait(rateLimitRetryDelay(response, data, attempt), controller.signal); continue }
@@ -6156,18 +6158,23 @@ async function createSession() {
         let res, data, chunks;
         for (let attempt = 0; attempt < 2; attempt++) {
           const retryInstruction = attempt === 0 ? "" : "\n\nΗ προηγούμενη απάντηση δεν ήταν έγκυρο JSON ή δεν περιείχε κουτιά γνώσης. Δημιούργησε ξανά πλήρες, έγκυρο JSON με μη κενά chunks που περιέχουν title και teach.";
-          res = await gemini(requestPrompt + retryInstruction, { tokens: 12000, noCache: true, button: btn });
+          res = await gemini(requestPrompt + retryInstruction, { tokens: 8000, noCache: true, button: btn });
           try { data = extractJSON(res.text) }
           catch (error) { if (attempt === 0) continue; throw error }
           chunks = Array.isArray(data.chunks) ? data.chunks.filter(x => x && typeof x.title === "string" && x.title.trim() && ((typeof x.teach === "string" && x.teach.trim()) || (Array.isArray(x.bullets) && x.bullets.some(bullet => String(bullet).trim())))) : [];
-          if (!Array.isArray(data.quiz) || !data.quiz.length) data.quiz = chunks.map(x => x.check).filter(x => x && x.question);
-          if (chunks.length && Array.isArray(data.quiz) && data.quiz.length >= 5) break;
+          if (chunks.length) break;
           if (attempt === 1) throw new Error(chunks.length
             ? "Το Gemini δεν επέστρεψε τουλάχιστον 5 ερωτήσεις quiz. Δοκίμασε ξανά τη δημιουργία του κεφαλαίου."
             : "Η απάντηση του Gemini δεν είχε κουτιά γνώσης. Η προσπάθεια επαναλήφθηκε· δοκίμασε ξανά.");
         }
         if (!data || !chunks.length) throw new Error("Το Gemini δεν επέστρεψε έγκυρα κουτιά γνώσης.");
-        if (!Array.isArray(data.quiz) || data.quiz.length < 5) throw new Error("Το κεφάλαιο χρειάζεται τουλάχιστον 5 έγκυρες ερωτήσεις quiz.");
+        if (!Array.isArray(data.quiz) || data.quiz.length < 5) {
+          const quizPrompt = "Δημιούργησε 5 έως 8 ερωτήσεις πολλαπλής επιλογής στα ελληνικά για το κεφάλαιο " + c.title + " του αντικειμένου " + s.title + ". Κάθε ερώτηση να έχει 4 επιλογές, μία σωστή απάντηση (answer: 0–3) και σύντομη αιτιολόγηση. Βασίσου μόνο στο μάθημα. Επέστρεψε ΜΟΝΟ JSON: {\"quiz\":[{\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"answer\":0,\"explanation\":\"...\"}]}.\nΜΑΘΗΜΑ:\n" + JSON.stringify(chunks.map(x => ({title:x.title,teach:x.teach,remember:x.remember,example:x.example})));
+          const quizResult = await gemini(quizPrompt, { tokens: 2200, noCache: true, button: btn });
+          const quizData = extractJSON(quizResult.text);
+          if (Array.isArray(quizData.quiz)) data.quiz = quizData.quiz;
+        }
+        if (!Array.isArray(data.quiz) || data.quiz.length < 5) throw new Error("Δημιουργήθηκε το μάθημα, αλλά απέτυχε η ξεχωριστή δημιουργία του quiz. Δοκίμασε ξανά.");
         const languageWarnings = chapterLanguageWarnings(chunks);
         // Keep the lesson available; the deterministic local review never blocks saving
         // and never triggers a second paid Gemini request.
