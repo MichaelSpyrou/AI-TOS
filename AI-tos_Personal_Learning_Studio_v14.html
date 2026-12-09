@@ -4388,7 +4388,7 @@ function confirmAction(message, title = "Επιβεβαίωση") {
     }
     function renderTheory(value) {
       const text = String(value || "");
-      if (/<\/?(h[1-6]|p|ul|ol|li|strong|em|table|blockquote|div|span|br|pre|code)\b/i.test(text)) return sanitizeHTML(text);
+      if (/<\/?(h[1-6]|p|ul|ol|li|strong|em|table|blockquote|div|span|br|pre|code)\b/i.test(text)) return sanitizeHTML(renderInlineMath(text));
       return md(text);
     }
     /* ============================================================
@@ -6745,7 +6745,8 @@ async function startExam() {
       const host = $("examChapterChoices"), s = activeSession();
       if (!host || !s) return;
       const previous = new Set([...host.querySelectorAll("input:checked")].map(input => Number(input.value)));
-      const preserve = previous.size > 0;
+      const preserve = host.dataset.sessionId === s.id;
+      host.dataset.sessionId = s.id;
       host.innerHTML = (s.chapters || []).map((chapter, index) => {
         const checked = preserve ? previous.has(index) : true;
         return '<label class="exam-chapter-choice"><input type="checkbox" value="' + index + '"' + (checked ? ' checked' : '') + '><span>' + (index + 1) + '. ' + esc(chapter.title) + '</span></label>';
