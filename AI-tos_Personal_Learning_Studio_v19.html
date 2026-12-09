@@ -3095,6 +3095,9 @@ h2 {
 .logic-node b{color:var(--accent2);}.logic-node span{color:var(--muted);font-size:12px;}.logic-arrow{align-self:center;color:var(--accent);font-size:20px;font-weight:900;}
 .logic-diagram.mindmap .logic-nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));}.logic-diagram.mindmap .logic-node:first-child{grid-column:1/-1;max-width:360px;justify-self:center;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));}
 @media(max-width:600px){.logic-nodes{flex-direction:column;}.logic-arrow{transform:rotate(90deg);}.logic-node{min-width:0;width:100%;}}
+
+/* Desktop learning workspace: the chapter rail lives in the outer sidebar, so the inner grid has only lesson + tutor. */
+@media(min-width:821px){#learnLayout.layout{grid-template-columns:minmax(0,1fr) minmax(320px,min(42vw,520px))!important;gap:16px!important;}#learnLayout>.content{grid-column:1;min-width:0;}#learnLayout>.chat-side{grid-column:2;min-width:0;}}
 </style>
 </head>
 
@@ -3775,8 +3778,8 @@ h2 {
     <div class="quick-clinical-head"><strong>🦅 Quick Clinical Reference</strong><button class="btn small" type="button" onclick="toggleQuickReference(false)" aria-label="Κλείσιμο">✕</button></div>
     <p class="hint">Οι αριθμητικές τιμές παρακάτω προέρχονται από δημοσιευμένα εργαστηριακά εγχειρίδια NHS και δηλώνουν ρητά ηλικιακές/φυλετικές ομάδες όπου υπάρχουν. Δεν χρησιμοποιούνται γενικές φράσεις «ανάλογα με ηλικία». Τα όρια είναι μέθοδο-ειδικά· σε πραγματικό περιστατικό υπερισχύει το εύρος του εργαστηρίου που εκτέλεσε την εξέταση.</p>
     <details open><summary>Αέρια αίματος — ενήλικες</summary><ul>
-      <li>pH αρτηριακού: 7,35–7,45</li><li>Αρτηριακό PaCO₂ ενηλίκων: γυναίκες 4,3–6,0 kPa (32–45 mmHg)· άνδρες 4,7–6,4 kPa (35–48 mmHg).</li><li>Αρτηριακό PaCO₂ παιδιών: 3,6–5,5 kPa (27–41 mmHg).</li><li>HCO₃⁻: 22–26 mmol/L</li><li>Αρτηριακό PaO₂: 11,0–14,4 kPa (83–108 mmHg). Φλεβικό pO₂: νεογνά 4,3–8,2 kPa· 29 ημερών–5 ετών 3,3–6,5 kPa· 5–16 ετών 2,0–6,9 kPa· το φλεβικό pO₂ δεν αξιολογεί αρτηριακή οξυγόνωση.</li>
-      <li>Φλεβικό pH: ενήλικες 7,32–7,43· παιδιά 7,31–7,41. Φλεβικό pCO₂: νεογνά 3,8–6,5 kPa· 28 ημερών–5 ετών 5,3–6,8 kPa· 5–16 ετών 5,5–8,1 kPa.</li><li>Lactate: 0,5–2,2 mmol/L για ηλικία ≥16 ετών· 0,6–2,5 mmol/L για ηλικία 0–&lt;14 ετών (NHS Northern Trust)</li></ul></details>
+      <li>pH αρτηριακού: 7,35–7,45· φλεβικού: ενήλικες 7,32–7,43· παιδιά 7,31–7,41.</li><li>Αρτηριακό PaCO₂ ενηλίκων: γυναίκες 4,3–6,0 kPa (32–45 mmHg)· άνδρες 4,7–6,4 kPa (35–48 mmHg).</li><li>Αρτηριακό PaCO₂ παιδιών: 3,6–5,5 kPa (27–41 mmHg).</li><li>HCO₃⁻ αρτηριακό: 19–24 mmol/L· φλεβικό: ενήλικες 22–29 mmol/L, παιδιά 19–28 mmol/L.</li><li>Αρτηριακό PaO₂: 11,0–14,4 kPa (83–108 mmHg). Φλεβικό pO₂: νεογνά 4,3–8,2 kPa· 29 ημερών–5 ετών 3,3–6,5 kPa· 5–16 ετών 2,0–6,9 kPa· το φλεβικό pO₂ δεν αξιολογεί αρτηριακή οξυγόνωση.</li>
+      <li>Φλεβικό pH: ενήλικες 7,32–7,43· παιδιά 7,31–7,41. Φλεβικό pCO₂: νεογνά 3,8–6,5 kPa· 28 ημερών–5 ετών 5,3–6,8 kPa· 5–16 ετών 5,5–8,1 kPa.</li><li>Lactate: ≤2,0 mmol/L σε αρτηριακό και φλεβικό/τριχοειδικό δείγμα (WUTH NHS handbook, σελ. 58).</li></ul></details>
     <details><summary>Γενική αίματος — νεογνά, παιδιά και ενήλικες</summary>
       <p class="hint"><b>Νεογνά/βρέφη — University Hospitals Dorset NHS:</b> οι τιμές είναι ίδιες για αγόρια/κορίτσια στις συγκεκριμένες ηλικίες.</p>
       <ul>
@@ -5946,7 +5949,7 @@ async function gemini(prompt, opts = {}) {
         }
       } else if (["mp3","m4a","wav","ogg","webm"].includes(ext)) {
         if(file.size>20*1024*1024)throw new Error("Οι ηχογραφήσεις έχουν όριο 20 MB ανά αρχείο: "+file.name);
-        const mime=({mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",ogg:"audio/ogg",webm:"audio/webm"})[ext];
+        const mime=({mp3:"audio/mpeg",m4a:"audio/m4a",wav:"audio/wav",ogg:"audio/ogg",webm:"audio/webm"})[ext];
         const audioPrompt="Απομαγνητοφώνησε με ακρίβεια την ηχογράφηση στη γλώσσα που ακούγεται. Έπειτα δημιούργησε δομημένες σημειώσεις στα ελληνικά: κύρια θέματα, ορισμούς, κλινικά δεδομένα, αριθμητικές τιμές, φάρμακα, διαγνωστικά κριτήρια, παραδείγματα και σημεία που δεν ακούγονται καθαρά. Μην επινοήσεις λέξεις ή στοιχεία. Διαχώρισε απομαγνητοφώνηση από σύνοψη. Αρχείο: "+file.name+"\\n"+instructions;
         const parts=[{type:"audio",data:bytesToBase64(await file.arrayBuffer()),mime_type:mime},{type:"text",text:audioPrompt}];
         report=(await gemini(audioPrompt,{inputParts:parts,tokens:5000,noCache:true,button})).text;
@@ -6250,7 +6253,7 @@ async function createSession() {
 8. Επέστρεψε μόνο έγκυρο JSON. Escape εισαγωγικά και backslashes, όχι raw newlines μέσα σε strings· χωρίς raw HTML.
 
 ΜΟΝΟ JSON:
-{"orientation":"...","estimatedMinutes":45,"coverageChecklist":["Βασική υποενότητα","Προχωρημένη υποενότητα"],"keyPoints":["..."],"summary":"Συνοπτική σύνοψη","reviewQuestions":["Ερώτηση επανάληψης"],"chunks":[{"title":"...","hook":"...","teach":"Πλήρης εξήγηση με **σημαντικούς όρους** και συγκριτικό πίνακα Markdown όπου χρειάζεται.","remember":"...","example":"...","misconception":"...","diagram":{"type":"steps","items":["...","..."]},"visual":{"description":"Σχετική εικόνα ή διάγραμμα","query":"Συγκεκριμένοι όροι αναζήτησης για το οπτικό βοήθημα"},"check":{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"...","optionExplanations":["...","...","...","..."],"clue":"...","distinction":"...","commonMistake":"..."}}],"quiz":[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"...","optionExplanations":["...","...","...","..."],"clue":"...","distinction":"...","commonMistake":"..."}]}`;
+{"orientation":"...","estimatedMinutes":45,"coverageChecklist":["Βασική υποενότητα","Προχωρημένη υποενότητα"],"keyPoints":["..."],"summary":"Συνοπτική σύνοψη","reviewQuestions":["Ερώτηση επανάληψης"],"chunks":[{"title":"...","hook":"...","teach":"Πλήρης εξήγηση με **σημαντικούς όρους** και συγκριτικό πίνακα Markdown όπου χρειάζεται.","remember":"...","example":"...","misconception":"...","diagram":{"type":"flow","title":"...","nodes":[{"title":"...","description":"..."},{"title":"...","description":"..."}]},"visuals":[{"description":"Σχετική εικόνα ή διάγραμμα 1","query":"Συγκεκριμένοι όροι αναζήτησης για το οπτικό βοήθημα 1"},{"description":"Σχετική εικόνα ή διάγραμμα 2","query":"Συγκεκριμένοι όροι αναζήτησης για το οπτικό βοήθημα 2"}],"check":{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"...","optionExplanations":["...","...","...","..."],"clue":"...","distinction":"...","commonMistake":"..."}}],"quiz":[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"...","optionExplanations":["...","...","...","..."],"clue":"...","distinction":"...","commonMistake":"..."}]}`;
       let sourceReport="";
       try { sourceReport=await analyzeChapterActionFiles(btn); }
       catch(error){chapterGenerationJobs.delete(jobKey);setBusy(btn,false);toast("Δεν αναλύθηκαν τα αρχεία: "+error.message);return;}
