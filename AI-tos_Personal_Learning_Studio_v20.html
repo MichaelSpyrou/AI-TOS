@@ -357,8 +357,9 @@ header {
   color:var(--accent2)
 }
 main {
-  max-width:1450px;
-  margin:auto;
+  width:100%;
+  max-width:none;
+  margin:0;
   padding:22px
 }
 .nav {
@@ -483,7 +484,9 @@ label {
 }
 .layout {
   display:grid;
-  grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(330px,min(42vw,520px));
+  /* The AI Tutor is mounted in the floating tutor panel, not in this grid.
+     Keep only the chapter navigation and let the study pane use all remaining width. */
+  grid-template-columns:minmax(0,220px) minmax(0,1fr);
   gap:15px;
   align-items:start
 }
