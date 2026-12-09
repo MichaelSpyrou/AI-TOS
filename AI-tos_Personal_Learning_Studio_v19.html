@@ -3044,26 +3044,33 @@ h2 {
 @media (min-width:821px){
   .workspace-shell{grid-template-columns:280px minmax(0,1fr);gap:20px;}
   .sidebar{height:calc(100dvh - 118px);max-height:calc(100dvh - 118px);overflow-y:auto;overflow-x:hidden;position:sticky;top:96px;padding:12px;}
-  .chapter-nav-card{display:block;width:100%;max-height:none!important;height:auto;overflow:visible!important;margin:16px 0 0;padding:12px;border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--panel) 88%,transparent);box-shadow:none;flex:0 0 auto;}
-  .chapter-nav-card h3{margin:2px 0 10px;font-size:14px;letter-spacing:.01em;}
-  .chapter-nav-card .chapter-list{max-height:none!important;height:auto;overflow:visible!important;display:flex;flex-direction:column;gap:4px;}
+  .chapter-nav-card{display:block;width:100%;max-width:100%;box-sizing:border-box;max-height:none!important;height:auto;overflow:visible!important;margin:14px 0 0;padding:12px;border:1px solid var(--border);border-radius:15px;background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:none;flex:0 0 auto;}
+  .chapter-nav-card h3{position:sticky;top:-12px;z-index:2;margin:0 -4px 10px;padding:8px 4px 10px;font-size:14px;background:var(--panel);border-bottom:1px solid var(--border);}
+  .chapter-nav-card .chapter-list{max-height:none!important;height:auto;overflow:visible!important;display:flex;flex-direction:column;gap:3px;padding:0;margin:0;}
   .chapter-nav-card .progress{height:5px;margin:8px 0;}
   .chapter-nav-card #courseProgressText{margin:0 0 10px;font-size:11px;}
   .chapter-nav-card .chapter-add-panel{margin:0 0 10px!important;padding:0!important;border:0!important;background:transparent!important;}
-  .chapter-nav-card .chapter-add-panel>summary{cursor:pointer;list-style:none;padding:9px 10px;border:1px dashed var(--border);border-radius:9px;color:var(--accent2);font-size:12px;font-weight:700;}
+  .chapter-nav-card .chapter-add-panel>summary{cursor:pointer;list-style:none;padding:9px 10px;border:1px dashed var(--border);border-radius:10px;color:var(--accent2);font-size:12px;font-weight:750;}
   .chapter-nav-card .chapter-add-panel>summary::-webkit-details-marker{display:none;}
   .chapter-add-fields{display:grid;gap:7px;padding:10px 0 2px;}
   .chapter-add-fields label{margin:0;font-size:11px;}
   .chapter-add-fields input{width:100%;min-width:0;font-size:12px;padding:8px;}
   .chapter-add-fields .btn{width:100%;}
-  .chapter-nav-card .chapter-item{display:grid;grid-template-columns:24px minmax(0,1fr) 34px;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 8px;border:1px solid transparent;border-radius:9px;background:transparent;text-align:left;}
+  .chapter-nav-card .chapter-item{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;min-height:50px;padding:7px 8px;border:1px solid transparent;border-radius:10px;background:transparent;text-align:left;}
   .chapter-nav-card .chapter-item:hover{background:var(--panel2);}
-  .chapter-nav-card .chapter-item.active{background:color-mix(in srgb,var(--accent) 12%,var(--panel));border-color:color-mix(in srgb,var(--accent) 45%,var(--border));}
-  .chapter-nav-card .chapter-index{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--panel2);font-size:10px;font-weight:800;color:var(--muted);}
-  .chapter-nav-card .chapter-title-text{font-size:12px;line-height:1.3;font-weight:650;overflow-wrap:anywhere;}
-  .chapter-nav-card .chapter-row-status{font-size:10px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;}
-  .chapter-nav-card .chapter-item.done .chapter-row-status{color:var(--success,var(--accent2));font-weight:800;}
+  .chapter-nav-card .chapter-item.active{background:color-mix(in srgb,var(--accent) 13%,var(--panel));border-color:color-mix(in srgb,var(--accent) 48%,var(--border));box-shadow:inset 3px 0 0 var(--accent);}
+  .chapter-nav-card .chapter-index{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--panel2);font-size:11px;font-weight:850;color:var(--muted);}
+  .chapter-nav-card .chapter-item.active .chapter-index{background:var(--accent);color:var(--bg);}
+  .chapter-nav-card .chapter-title-text{display:block;min-width:0;font-size:12px;line-height:1.35;font-weight:700;overflow-wrap:anywhere;color:var(--text);}
+  .chapter-day-label{display:block;margin-top:3px;color:var(--muted);font-size:10px;font-weight:550;}
+  .chapter-nav-card .chapter-row-status{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:4px 6px;border-radius:8px;background:var(--panel2);font-size:10px;text-align:center;color:var(--muted);font-weight:750;white-space:nowrap;}
+  .chapter-nav-card .chapter-item.done .chapter-row-status{background:color-mix(in srgb,var(--good) 14%,var(--panel));color:var(--good);font-weight:900;}
   .chapter-nav-card .chapter-item-meta,.chapter-nav-card .chapter-mastery-track{display:none!important;}
+  .sidebar .primary-nav-details,.sidebar .study-tools{flex:0 0 auto;}
+  .sidebar .study-tools{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+  .sidebar .study-tools>summary{padding:9px 10px;border-radius:10px;font-size:12px;font-weight:750;cursor:pointer;}
+  .sidebar .study-tools .tool-nav{display:grid;gap:3px;padding-top:5px;}
+  .sidebar .study-tools .tool-nav button{min-height:36px;padding:7px 10px 7px 42px;font-size:12px;border-radius:9px;}
 }
 @media (max-width:820px){
   .chapter-nav-card{max-height:none!important;overflow:visible!important;}
@@ -3072,9 +3079,22 @@ h2 {
 }
 #tutorPanel{width:min(48vw,900px);min-width:min(480px,calc(100vw - 32px));height:min(88dvh,1000px);max-height:calc(100dvh - 80px);}
 @media(max-width:820px){#tutorPanel{width:calc(100vw - 20px);min-width:0;height:min(78dvh,760px);max-height:calc(100dvh - 90px);}}
-/* Keep the chapter selector as part of the one scrolling sidebar, never a nested scroller. */
-.sidebar,.chapter-nav-card,.chapter-nav-card .chapter-list{overscroll-behavior:contain;}
+/* One scroll surface: the sidebar on desktop; the page on mobile. */
+.sidebar{overscroll-behavior:contain;scrollbar-width:thin;}
+.chapter-nav-card,.chapter-nav-card .chapter-list{overscroll-behavior:auto;overflow:visible!important;max-height:none!important;}
+@media(min-width:821px){.sidebar{overflow-y:auto!important;overflow-x:hidden!important;}.chapter-nav-card{flex:0 0 auto;}}
+@media(max-width:820px){.sidebar{height:auto;max-height:none;overflow:visible;}.chapter-nav-card{width:100%;}}
 
+
+[data-theme="sepia"]{--bg:#eee2cc;--panel:#f6eddd;--panel2:#e8dbc4;--text:#3d3328;--muted:#756858;--border:#d4c2a8;--accent:#8b623b;--accent2:#75502f;--surface-glass:#f6eddded;}
+[data-theme="warm-cream"]{--bg:#f4ead6;--panel:#fbf2df;--panel2:#eee2c9;--text:#40382b;--muted:#756b5a;--border:#d9c9ad;--accent:#9b713b;--accent2:#805d32;--surface-glass:#fbf2dfed;}
+.logic-diagram{margin:16px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--panel2);overflow:hidden;}
+.logic-diagram h4{margin:0 0 12px;color:var(--accent2);font-size:14px;}
+.logic-nodes{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;}
+.logic-node{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:120px;max-width:100%;flex:1 1 130px;padding:11px 12px;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--border));border-radius:11px;background:var(--panel);color:var(--text);font-size:13px;line-height:1.4;}
+.logic-node b{color:var(--accent2);}.logic-node span{color:var(--muted);font-size:12px;}.logic-arrow{align-self:center;color:var(--accent);font-size:20px;font-weight:900;}
+.logic-diagram.mindmap .logic-nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));}.logic-diagram.mindmap .logic-node:first-child{grid-column:1/-1;max-width:360px;justify-self:center;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));}
+@media(max-width:600px){.logic-nodes{flex-direction:column;}.logic-arrow{transform:rotate(90deg);}.logic-node{min-width:0;width:100%;}}
 </style>
 </head>
 
@@ -3354,8 +3374,8 @@ h2 {
             placeholder="π.χ. επιστημονικές εταιρείες, κατευθυντήριες οδηγίες, συστηματικές ανασκοπήσεις">
           <div class="source-upload-panel" style="margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--panel2)">
             <label for="studySourceFiles"><strong>📚 Εκπαιδευτικό υλικό αναφοράς</strong></label>
-            <p class="hint">Πρόσθεσε PDF, TXT ή Word (.docx). Η εφαρμογή επιλέγει αυτόματα inline αποστολή ή Gemini Files API για μεγαλύτερα PDF. Τα μεγάλα κείμενα αναλύονται σε διαδοχικά τμήματα. Τα προσωρινά αρχεία Gemini διαγράφονται μετά την ανάλυση, εφόσον το API επιτρέψει τη διαγραφή.</p>
-            <input id="studySourceFiles" type="file" multiple accept=".pdf,.txt,.docx,.doc,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" onchange="handleStudyFiles(this.files)">
+            <p class="hint">Πρόσθεσε PDF, TXT, Word (.docx) ή ηχογραφήσεις MP3, M4A, WAV, OGG και WebM. Οι ηχογραφήσεις αποστέλλονται στο Gemini για απομαγνητοφώνηση και εκπαιδευτική σύνοψη· όριο 20 MB ανά αρχείο.</p>
+            <input id="studySourceFiles" type="file" multiple accept=".pdf,.txt,.docx,.doc,.mp3,.m4a,.wav,.ogg,.webm,audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" onchange="handleStudyFiles(this.files)">
             <div id="studySourceFileList" class="hint" style="margin-top:10px">Δεν έχουν επιλεγεί αρχεία.</div>
             <div id="studySourceStatus" class="notice" style="margin-top:10px" aria-live="polite">Τα αρχεία αναλύονται κατά τη δημιουργία του προγράμματος. Τα περιεχόμενα δεν αποθηκεύονται στη βάση δεδομένων της εφαρμογής.</div>
           </div>
@@ -3382,7 +3402,7 @@ h2 {
                 <label for="newChapterTitle">Τίτλος κεφαλαίου</label>
                 <input id="newChapterTitle" type="text" maxlength="160" placeholder="π.χ. Οξεία καρδιακή ανεπάρκεια">
                 <label for="newChapterFiles" class="hint">Αρχεία αναφοράς (προαιρετικά)</label>
-                <input id="newChapterFiles" type="file" multiple accept=".pdf,.txt,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="setChapterActionFiles(this.files,'new')">
+                <input id="newChapterFiles" type="file" multiple accept=".pdf,.txt,.docx,.mp3,.m4a,.wav,.ogg,.webm,application/pdf,text/plain,audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="setChapterActionFiles(this.files,'new')">
                 <div id="newChapterFileList" class="hint" style="margin:6px 0"></div>
                 <button class="btn small primary" type="button" onclick="createNewChapter()">Δημιουργία κεφαλαίου</button>
               </div>
@@ -3755,7 +3775,8 @@ h2 {
     <div class="quick-clinical-head"><strong>🦅 Quick Clinical Reference</strong><button class="btn small" type="button" onclick="toggleQuickReference(false)" aria-label="Κλείσιμο">✕</button></div>
     <p class="hint">Οι αριθμητικές τιμές παρακάτω προέρχονται από δημοσιευμένα εργαστηριακά εγχειρίδια NHS και δηλώνουν ρητά ηλικιακές/φυλετικές ομάδες όπου υπάρχουν. Δεν χρησιμοποιούνται γενικές φράσεις «ανάλογα με ηλικία». Τα όρια είναι μέθοδο-ειδικά· σε πραγματικό περιστατικό υπερισχύει το εύρος του εργαστηρίου που εκτέλεσε την εξέταση.</p>
     <details open><summary>Αέρια αίματος — ενήλικες</summary><ul>
-      <li>pH αρτηριακού: 7,35–7,45</li><li>PaCO₂: 4,7–6,0 kPa (35–45 mmHg)</li><li>HCO₃⁻: 22–26 mmol/L</li><li>PaO₂: 10,7–13,3 kPa (80–100 mmHg), σε αέρα δωματίου και κοντά στη στάθμη της θάλασσας</li><li>Lactate: 0,5–2,2 mmol/L για ηλικία ≥16 ετών· 0,6–2,5 mmol/L για ηλικία 0–&lt;14 ετών (NHS Northern Trust)</li></ul></details>
+      <li>pH αρτηριακού: 7,35–7,45</li><li>Αρτηριακό PaCO₂ ενηλίκων: γυναίκες 4,3–6,0 kPa (32–45 mmHg)· άνδρες 4,7–6,4 kPa (35–48 mmHg).</li><li>Αρτηριακό PaCO₂ παιδιών: 3,6–5,5 kPa (27–41 mmHg).</li><li>HCO₃⁻: 22–26 mmol/L</li><li>Αρτηριακό PaO₂: 11,0–14,4 kPa (83–108 mmHg). Φλεβικό pO₂: νεογνά 4,3–8,2 kPa· 29 ημερών–5 ετών 3,3–6,5 kPa· 5–16 ετών 2,0–6,9 kPa· το φλεβικό pO₂ δεν αξιολογεί αρτηριακή οξυγόνωση.</li>
+      <li>Φλεβικό pH: ενήλικες 7,32–7,43· παιδιά 7,31–7,41. Φλεβικό pCO₂: νεογνά 3,8–6,5 kPa· 28 ημερών–5 ετών 5,3–6,8 kPa· 5–16 ετών 5,5–8,1 kPa.</li><li>Lactate: 0,5–2,2 mmol/L για ηλικία ≥16 ετών· 0,6–2,5 mmol/L για ηλικία 0–&lt;14 ετών (NHS Northern Trust)</li></ul></details>
     <details><summary>Γενική αίματος — νεογνά, παιδιά και ενήλικες</summary>
       <p class="hint"><b>Νεογνά/βρέφη — University Hospitals Dorset NHS:</b> οι τιμές είναι ίδιες για αγόρια/κορίτσια στις συγκεκριμένες ηλικίες.</p>
       <ul>
@@ -3789,7 +3810,7 @@ h2 {
     <details><summary>Καρδιακοί / φλεγμονώδεις δείκτες</summary><ul><li>hs-Troponin T: χρησιμοποιείται assay-specific 99ο εκατοστημόριο· στο NHS Northern Trust αναφέρεται διαφορετικό όριο αναφοράς για γυναίκες/άνδρες στο GP pathway (≥10 ng/L γυναίκες, ≥18 ng/L άνδρες) και διαφορετικό όριο νοσοκομειακού pathway. Δεν μεταφέρεται σε άλλο assay.</li><li>BNP: &lt;100 pg/mL ως συχνό κλινικό όριο αποκλεισμού σε μη οξεία αξιολόγηση, όχι καθολικό reference interval.</li><li>CRP: &lt;5 mg/L (συνήθης ενήλικη αναφορά)</li><li>ESR (University Hospitals Dorset, Starrsed EDTA): άνδρες 0–50 ετών 1–10· γυναίκες 0–50 ετών 1–12· άνδρες 51–60 1–12· γυναίκες 51–60 1–19· άνδρες 61–70 1–14· γυναίκες 61–70 1–20· άνδρες &gt;70 1–30· γυναίκες &gt;70 1–35 mm/1h</li></ul></details>
     <details><summary>Ούρα</summary><ul><li>ACR: &lt;3 mg/mmol</li><li>PCR: &lt;15 mg/mmol</li><li>Dipstick: αρνητικά γλυκόζη, κετόνες, νιτρώδη, λευκοκυτταρική εστεράση και αίμα σε φυσιολογικό δείγμα· πρωτεΐνη αρνητική/ίχνη</li></ul></details>
     <details><summary>Σπιρομέτρηση — ερμηνεία</summary><ul><li>Απόφραξη: FEV₁/FVC κάτω από το LLN (z-score &lt;−1,645), με έλεγχο ποιότητας και κατάλληλη αναφορά GLI· το σταθερό 0,70 δεν είναι κατάλληλο για όλες τις ηλικίες.</li><li>Πιθανός περιορισμός: χαμηλή FVC με FEV₁/FVC φυσιολογικό/αυξημένο· επιβεβαίωση μόνο με TLC κάτω από LLN.</li><li>Μικτή διαταραχή: FEV₁/FVC κάτω από LLN και TLC κάτω από LLN.</li><li>Οι προβλεπόμενες τιμές υπολογίζονται με ηλικία, ύψος και φύλο. Προτιμώνται οι κατάλληλες εξισώσεις GLI και z-scores, όχι ένας ενιαίος αριθμητικός κανόνας.</li></ul></details>
-    <p class="hint">Πηγές: <a href="https://www.northerntrust.hscni.net/wp-content/uploads/2026/02/Northern-Health-and-Social-Care-Trust-Laboratory-Handbook.pdf" target="_blank" rel="noopener noreferrer">Northern Health & Social Care Trust — Laboratory Handbook</a> (ηλικιακά/φυλετικά διαστήματα για ALT, ALP, albumin, Ca²⁺, K⁺, κρεατινίνη, TSH, lactate) · <a href="https://www.uhd.nhs.uk/services/pathology/haematology/test-repertoire-and-reference-ranges" target="_blank" rel="noopener noreferrer">University Hospitals Dorset NHS — Haematology Reference Ranges</a> (νεογνά, παιδιά, ενήλικες και ESR ανά ηλικία/φύλο) · <a href="https://www.nwangliaft.nhs.uk/pathology-requesting-and-reporting-updates/" target="_blank" rel="noopener noreferrer">North West Anglia NHS — Updated Reference Ranges</a> (ALT/AST/GGT, TSH, FT4 και άλλα) · <a href="https://mft.nhs.uk/the-trust/other-departments/laboratory-medicine/biochemistry/reference-ranges/" target="_blank" rel="noopener noreferrer">Manchester University NHS Foundation Trust</a> (περιορισμοί και μέθοδος) · <a href="https://www.ersnet.org/science-and-research/ongoing-clinical-research-collaborations/the-global-lung-function-initiative/gli-tools/" target="_blank" rel="noopener noreferrer">ERS / GLI</a> (εξισώσεις σπιρομέτρησης).</p>
+    <p class="hint">Πηγές: <a href="https://www.wuth.nhs.uk/media/33449/clinical-biochemistry-handbook-2025v24.pdf" target="_blank" rel="noopener noreferrer">Wirral University Teaching Hospital NHS Foundation Trust — Clinical Biochemistry Handbook, rev. 24, December 2025</a> (επίσημα εργαστηριακά όρια ενηλίκων/παιδιών και αέρια αίματος) · <a href="https://www.northerntrust.hscni.net/wp-content/uploads/2026/02/Northern-Health-and-Social-Care-Trust-Laboratory-Handbook.pdf" target="_blank" rel="noopener noreferrer">Northern Health & Social Care Trust — Laboratory Handbook</a> (ηλικιακά/φυλετικά διαστήματα για ALT, ALP, albumin, Ca²⁺, K⁺, κρεατινίνη, TSH, lactate) · <a href="https://www.uhd.nhs.uk/services/pathology/haematology/test-repertoire-and-reference-ranges" target="_blank" rel="noopener noreferrer">University Hospitals Dorset NHS — Haematology Reference Ranges</a> (νεογνά, παιδιά, ενήλικες και ESR ανά ηλικία/φύλο) · <a href="https://www.nwangliaft.nhs.uk/pathology-requesting-and-reporting-updates/" target="_blank" rel="noopener noreferrer">North West Anglia NHS — Updated Reference Ranges</a> (ALT/AST/GGT, TSH, FT4 και άλλα) · <a href="https://mft.nhs.uk/the-trust/other-departments/laboratory-medicine/biochemistry/reference-ranges/" target="_blank" rel="noopener noreferrer">Manchester University NHS Foundation Trust</a> (περιορισμοί και μέθοδος) · <a href="https://www.ersnet.org/science-and-research/ongoing-clinical-research-collaborations/the-global-lung-function-initiative/gli-tools/" target="_blank" rel="noopener noreferrer">ERS / GLI</a> (εξισώσεις σπιρομέτρησης).</p>
   </aside>
   <div id="appSearchModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="appSearchTitle" onclick="if(event.target===this)closeAppSearch()">
     <div class="app-search-panel">
@@ -3890,7 +3911,9 @@ h2 {
       { id: "arctic", name: "Arctic Glass", mode: "light", swatch: "#2f6fed" },
       { id: "pearl", name: "Pearl Rosé", mode: "light", swatch: "#b85c7a" },
       { id: "linen", name: "Linen Ink", mode: "light", swatch: "#1f6f6a" },
-      { id: "mist", name: "Mist Garden", mode: "light", swatch: "#3d7a62" }
+      { id: "mist", name: "Mist Garden", mode: "light", swatch: "#3d7a62" },
+      { id: "sepia", name: "Sepia Paper", mode: "light", swatch: "#8a6945" },
+      { id: "warm-cream", name: "Warm Cream", mode: "light", swatch: "#a17b42" }
     ];
     let db = null;
     let state = { settings: { apiKey: "", model: DEFAULT_MODEL, theme: "obsidian" }, sessions: [], activeId: null };
@@ -5712,7 +5735,8 @@ async function gemini(prompt, opts = {}) {
       const incoming = Array.from(fileList || []), accepted = [];
       for (const file of incoming) {
         const ext = (file.name.split(".").pop() || "").toLowerCase();
-        if (!["pdf","txt","docx","doc"].includes(ext)) { toast("Μη υποστηριζόμενος τύπος αρχείου: " + file.name); continue; }
+        const audioExts=["mp3","m4a","wav","ogg","webm"];
+        if (!["pdf","txt","docx","doc",...audioExts].includes(ext)) { toast("Μη υποστηριζόμενος τύπος αρχείου: " + file.name); continue; }
         if (ext === "doc") { toast("Το παλιό Word .doc δεν υποστηρίζεται απευθείας. Αποθήκευσέ το ως .docx ή PDF: " + file.name); continue; }
         const maxBytes = ext === "pdf" ? 50*1024*1024 : ext === "docx" ? 50*1024*1024 : 20*1024*1024;
         if (file.size > maxBytes) { toast("Το αρχείο υπερβαίνει το όριο ασφαλείας της εφαρμογής (" + Math.round(maxBytes/1024/1024) + " MB): " + file.name); continue; }
@@ -5920,6 +5944,12 @@ async function gemini(prompt, opts = {}) {
             if (uploaded?.name) await deleteGeminiFile(uploaded);
           }
         }
+      } else if (["mp3","m4a","wav","ogg","webm"].includes(ext)) {
+        if(file.size>20*1024*1024)throw new Error("Οι ηχογραφήσεις έχουν όριο 20 MB ανά αρχείο: "+file.name);
+        const mime=({mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",ogg:"audio/ogg",webm:"audio/webm"})[ext];
+        const audioPrompt="Απομαγνητοφώνησε με ακρίβεια την ηχογράφηση στη γλώσσα που ακούγεται. Έπειτα δημιούργησε δομημένες σημειώσεις στα ελληνικά: κύρια θέματα, ορισμούς, κλινικά δεδομένα, αριθμητικές τιμές, φάρμακα, διαγνωστικά κριτήρια, παραδείγματα και σημεία που δεν ακούγονται καθαρά. Μην επινοήσεις λέξεις ή στοιχεία. Διαχώρισε απομαγνητοφώνηση από σύνοψη. Αρχείο: "+file.name+"\\n"+instructions;
+        const parts=[{type:"audio",data:bytesToBase64(await file.arrayBuffer()),mime_type:mime},{type:"text",text:audioPrompt}];
+        report=(await gemini(audioPrompt,{inputParts:parts,tokens:5000,noCache:true,button})).text;
       } else if (ext === "txt") {
         const textContent = await file.text();
         report = await analyzeTextSourceChunks(file.name, textContent, instructions, button);
@@ -6074,8 +6104,9 @@ async function createSession() {
     function setChapterActionFiles(fileList,mode) {
       chapterActionFiles=Array.from(fileList||[]).filter(file=>{
         const ext=(file.name.split(".").pop()||"").toLowerCase(),max=(ext==="pdf"||ext==="docx")?50*1024*1024:20*1024*1024;
-        if(!["pdf","txt","docx"].includes(ext)){toast("Υποστηρίζονται PDF, TXT και DOCX.");return false;}
-        if(file.size>max){toast("Το αρχείο υπερβαίνει το όριο της εφαρμογής: "+file.name);return false;}return true;
+        if(!["pdf","txt","docx","mp3","m4a","wav","ogg","webm"].includes(ext)){toast("Υποστηρίζονται PDF, TXT, DOCX και ηχογραφήσεις MP3/M4A/WAV/OGG/WebM.");return false;}
+        const limit=["mp3","m4a","wav","ogg","webm"].includes(ext)?20*1024*1024:max;
+        if(file.size>limit){toast("Το αρχείο υπερβαίνει το όριο της εφαρμογής: "+file.name);return false;}return true;
       }).slice(0,10);
       const host=$(mode==="add"?"addKnowledgeFileList":mode==="new"?"newChapterFileList":"chapterRefreshFileList");
       if(host)host.textContent=chapterActionFiles.map(f=>f.name).join(" · ")||"Δεν έχουν επιλεγεί αρχεία.";
@@ -6141,10 +6172,16 @@ async function createSession() {
       $("chapterList").innerHTML = s.chapters.map((c, i) => {
         const day = effectiveChapterDay(s, i), originalDay = Number(s.originalPlanDays?.[i]) || Number(c.day) || 1;
         const late = !c.completed && originalDay < sch.calendarDay;
-        const mastery = calculateMastery(s, i, c.title);
-          return `<button class="chapter-item ${i === currentChapter ? "active" : ""} ${c.completed ? "done" : ""}" onclick="openChapter(${i})" title="Ημέρα ${day}${day !== originalDay ? ` · μεταφέρθηκε από ${originalDay}` : late ? " · overdue" : ""}"><span class="chapter-index">${i + 1}</span><span class="chapter-title-text">${esc(c.title)}</span><span class="chapter-row-status">${c.completed ? "✓" : mastery + "%"}</span></button>`;
+        const mastery = calculateMastery(s, i, c.title), moved = day !== originalDay;
+        const status = c.completed ? "✓" : `Ημ. ${day}`;
+        const details = `Κεφάλαιο ${i + 1} · Ημέρα ${day}${moved ? " · μεταφέρθηκε" : ""}${late ? " · Εκπρόθεσμο" : ""} · Κατάκτηση ${mastery}%`;
+        return `<button class="chapter-item ${i === currentChapter ? "active" : ""} ${c.completed ? "done" : ""}" onclick="openChapter(${i})" title="${esc(details)}" aria-current="${i === currentChapter ? "step" : "false"}"><span class="chapter-index">${i + 1}</span><span class="chapter-title-text">${esc(c.title)}<small class="chapter-day-label">${late ? "Εκκρεμεί" : moved ? "Μεταφέρθηκε" : "Ημέρα"} · ${day}</small></span><span class="chapter-row-status">${status}</span></button>`;
       }).join("");
-      const done = s.chapters.filter(c => c.completed).length; $("courseProgress").style.width = (done / s.chapters.length * 100) + "%"; $("courseProgressText").textContent = `${done}/${s.chapters.length} ολοκληρωμένα`;
+      const done = s.chapters.filter(c => c.completed).length, total = s.chapters.length || 1, percent = Math.round(done / total * 100);
+      $("courseProgress").style.width = percent + "%";
+      $("courseProgressText").textContent = `${done} από ${s.chapters.length} ολοκληρωμένα · ${percent}%`;
+      const active = $("chapterList").querySelector(".chapter-item.active"), sidebar = document.querySelector(".sidebar");
+      if (active && sidebar) { const a=active.getBoundingClientRect(), b=sidebar.getBoundingClientRect(); if(a.top<b.top+8||a.bottom>b.bottom-8) sidebar.scrollTop += a.top<b.top+8 ? a.top-b.top-8 : a.bottom-b.bottom+8; }
     }
     function openChapter(i) {
       if(Number(i)!==currentChapter&&currentTab==="learn"){stopChapterStudyTimer();currentChapter=Number(i);startChapterStudyTimer();}
@@ -6200,7 +6237,9 @@ async function createSession() {
 0. Αν το κεφάλαιο διδάσκει συγκεκριμένη νόσο, ξεκίνα υποχρεωτικά με τρεις σαφείς ενότητες: WHEN TO THINK OF THIS DISEASE, HOW TO FIND OUT IF THIS IS PRESENT, HOW TO MANAGE, με ελληνικούς τίτλους και αγγλικούς όρους σε παρένθεση. Ακολούθησε τις ενότητες Summary, Definitions, Epidemiology, Etiology, Classification, Pathophysiology, Clinical features, Subtypes and variants, Diagnosis, Differential diagnoses, Management, Pharmacological treatment, Management of advanced disease, Complications, Prognosis, Related One-Minute Telegram, Tips and links, με ακριβή ελληνική απόδοση τίτλων. Αν ενότητα δεν εφαρμόζεται, δήλωσέ το.
 0a. Στο Diagnosis γράψε ακριβές διαγνωστικό σύστημα/κριτήρια, αριθμό απαιτούμενων κριτηρίων, υποχρεωτικά στοιχεία και επιτρεπόμενους συνδυασμούς. Μην επινοείς πρωτόκολλο, όριο ή συνδυασμό· δήλωσε αβεβαιότητα και εναλλακτικές οδηγίες όπου χρειάζεται.
 0b. Κάθε chunk/κουτί πρέπει να έχει σαφή τίτλο και ξεχωριστό πεδίο μνημονικού. Κάθε μνημονικό να σημειώνει αν είναι καθιερωμένο ή εκπαιδευτικό που δημιουργήθηκε από το AI.
+0b1. Για κάθε chunk επέστρεψε visuals ως array 2–4 στοιχείων όταν η έννοια ωφελείται από εικόνα· κάθε στοιχείο {description, query}. Μην επαναλαμβάνεις την ίδια εικόνα. Προτίμησε ανατομικές εικόνες, ακτινολογικά παραδείγματα, καμπύλες, ιστολογικές εικόνες ή κλινικά διαγράμματα με σαφή λεζάντα.
 0c. Ελληνικά: χρησιμοποίησε φυσική, ορθή ιατρική ελληνική γλώσσα, χωρίς μικτά αλφάβητα. Εξήγησε κάθε ακρωνύμιο στην πρώτη εμφάνιση με πλήρη αγγλική ονομασία και ελληνική απόδοση. Απόφυγε ακατέργαστα $...$ όταν δεν πρόκειται για πραγματική μαθηματική έκφραση.
+0c1. Όπου υπάρχει λογική ακολουθία, επέστρεψε diagram:{type:"flow",title:"...",nodes:[{title:"...",description:"..."},...]}. Για έννοιες με κεντρική ιδέα και κλάδους, επέστρεψε diagram:{type:"mindmap",title:"...",nodes:[...]}.
 1. ΠΡΙΝ γράψεις, σχεδίασε εσωτερικά checklist βασικών βασικών, προχωρημένων, κλινικών και εξεταστικών υποενοτήτων. Επέστρεψε το ως coverageChecklist ώστε να ελεγχθεί μετά. Μην ισχυριστείς πληρότητα.
 2. Κράτησε τη γνώση σε διακριτά κουτιά, όχι σε έναν τεράστιο τοίχο κειμένου. Χρησιμοποίησε όσα chunks χρειάζεται το κεφάλαιο· κάθε chunk διδάσκει ΜΙΑ έννοια με δική της λογική σειρά. Δεν υπάρχει σταθερός αριθμός chunks ανά κεφάλαιο ή ημέρα: μην επιβάλλεις 5, 10 ή άλλο όριο και μην παραλείπεις έννοιες για να χωρέσεις σε προκαθορισμένο πλήθος.
 3. Κάθε chunk περιλαμβάνει υποχρεωτικά title, hook, teach, remember, example, misconception και mini check. Το πεδίο remember πρέπει να περιέχει ευδιάκριτο ΜΝΗΜΟΝΙΚΟ (καθιερωμένο ή ρητά χαρακτηρισμένο ως εκπαιδευτικό που δημιουργήθηκε για το μάθημα), όχι απλή γενική επανάληψη. Όπου σχετίζεται με τις πηγές, διαχώρισε ρητά το περιεχόμενο σε SOURCE MATERIAL (με όνομα αρχείου και σελίδα/ενότητα όταν είναι διαθέσιμη), ADDITIONAL KNOWLEDGE (συμπληρωματική γνώση που προσθέτεις εσύ) και EXAM-RELEVANT (εξεταστική σημασία). Μην επινοείς παραπομπές ή αριθμούς σελίδων. Teach: κατανοητή, αναλυτική εξήγηση μηχανισμών, εφαρμογών και κλινικής σημασίας· όχι επιφανειακά bullets.
@@ -6302,6 +6341,10 @@ Checklist: ${JSON.stringify(targets)}
     }
     function diagramHTML(d) {
       if (!d) return "";
+      if ((d.type === "flow" || d.type === "mindmap") && Array.isArray(d.nodes) && d.nodes.length) {
+        const nodes=d.nodes.slice(0,12).map((node,i)=>{const title=typeof node==="string"?node:(node.title||node.label||"Βήμα "+(i+1));const desc=typeof node==="string"?"":(node.description||node.detail||"");return `<div class="logic-node"><b>${esc(title)}</b>${desc?`<span>${esc(desc)}</span>`:""}</div>`;});
+        return `<section class="logic-diagram ${d.type==="mindmap"?"mindmap":"flowchart"}" aria-label="${d.type==="mindmap"?"Εννοιολογικός χάρτης":"Διάγραμμα ροής"}">${d.title?`<h4>${esc(d.title)}</h4>`:""}<div class="logic-nodes">${nodes.join(d.type==="flow"?'<span class="logic-arrow" aria-hidden="true">→</span>':"")}</div></section>`;
+      }
       if (d.type === "compare" && Array.isArray(d.items)) {
         return `<div class="cmp">${d.items.slice(0, 2).map(it => {
           if (typeof it === "string") return `<div class="cmp-col">${esc(it)}</div>`;
@@ -6338,7 +6381,7 @@ Checklist: ${JSON.stringify(targets)}
         const teaching = typeof ch.teach === "string" && ch.teach.trim()
           ? `<div class="chunk-teach">${renderTheory(ch.teach)}</div>`
           : (ch.bullets || []).length ? `<ul>${(ch.bullets || []).map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : "";
-        return `<article class="chunk"><h3>${esc(ch.title || "Κουτί γνώσης")}</h3>${ch.hook ? `<p class="hook">${esc(ch.hook)}</p>` : ""}${teaching}${ch.remember ? `<div class="callout"><b>Κράτα το.</b> ${esc(ch.remember)}</div>` : ""}${ch.example ? `<div class="callout"><b>Παράδειγμα.</b> ${esc(ch.example)}</div>` : ""}${ch.misconception ? `<div class="callout badish"><b>Συχνό λάθος.</b> ${esc(ch.misconception)}</div>` : ""}${diagramHTML(ch.diagram)}${ch.visual ? visualHTML([ch.visual], true) : ""}${check}</article>`;
+        return `<article class="chunk"><h3>${esc(ch.title || "Κουτί γνώσης")}</h3>${ch.hook ? `<p class="hook">${esc(ch.hook)}</p>` : ""}${teaching}${ch.remember ? `<div class="callout"><b>Κράτα το.</b> ${esc(ch.remember)}</div>` : ""}${ch.example ? `<div class="callout"><b>Παράδειγμα.</b> ${esc(ch.example)}</div>` : ""}${ch.misconception ? `<div class="callout badish"><b>Συχνό λάθος.</b> ${esc(ch.misconception)}</div>` : ""}${diagramHTML(ch.diagram)}${visualHTML(Array.isArray(ch.visuals) ? ch.visuals : (ch.visual ? [ch.visual] : []), true)}${check}</article>`;
       }).join("");
     }
     function mcqReviewHTML(q, selected) {
