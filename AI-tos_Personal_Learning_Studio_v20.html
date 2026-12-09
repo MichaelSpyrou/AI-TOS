@@ -484,11 +484,11 @@ label {
 }
 .layout {
   display:grid;
-  /* The AI Tutor is mounted in the floating tutor panel, not in this grid.
-     Keep only the chapter navigation and let the study pane use all remaining width. */
-  grid-template-columns:minmax(0,220px) minmax(0,1fr);
+  /* Desktop chapter navigation is moved into the app sidebar by syncChapterNavPlacement().
+     The reading article is therefore the only grid child and must span the full workspace. */
+  grid-template-columns:minmax(0,1fr);
   gap:15px;
-  align-items:start
+  align-items:start;
 }
 .layout > * {
   min-width:0
@@ -1796,8 +1796,8 @@ select:focus-visible,
 }
 
 @media (max-width: 1100px) {
-  .layout { grid-template-columns:minmax(0,210px) minmax(0,1fr); }
-  .layout > #chat-side { grid-column:2; position:static; width:100%; }
+  .layout { grid-template-columns:minmax(0,1fr); }
+  .layout > #chat-side { grid-column:1; position:static; width:100%; }
   .layout {
     gap: 12px;
   }
@@ -6078,7 +6078,7 @@ async function createSession() {
         const mastery = calculateMastery(s, i, c.title);
           return `<button class="chapter-item ${i === currentChapter ? "active" : ""} ${c.completed ? "done" : ""}" onclick="openChapter(${i})"><span class="chapter-item-title"><span class="chapter-title-text">${i + 1}. ${esc(c.title)}</span>${c.completed ? '<span class="chapter-complete-indicator" role="img" aria-label="Ολοκληρωμένο">✓</span>' : ""}</span><div class="chapter-item-meta"><span class="hint">Ημέρα ${day}${day !== originalDay ? ` · μεταφέρθηκε από ${originalDay}` : late ? " · overdue" : ""}</span><span class="chapter-mastery">${mastery}% mastery</span></div><div class="chapter-mastery-track"><i style="width:${mastery}%"></i></div></button>`;
       }).join("");
-      const done = s.chapters.filter(c => c.completed).length; $("courseProgress").style.width = (done / s.chapters.length * 100) + "%"; $("courseProgressText").textContent = `${done}/${s.chapters.length} ολοκληρωμένα`;
+      const done = s.chapters.filter(c => c.completed).length; $("courseProgress").style.width = (s.chapters.length ? done / s.chapters.length * 100 : 0) + "%"; $("courseProgressText").textContent = `${done}/${s.chapters.length} ολοκληρωμένα`;
     }
     function openChapter(i) {
       if(Number(i)!==currentChapter&&currentTab==="learn"){stopChapterStudyTimer();currentChapter=Number(i);startChapterStudyTimer();}
@@ -6086,8 +6086,68 @@ async function createSession() {
       renderChapterList();renderChapter();
     }
     function chapterGenerationKey(sessionId, chapterIndex) { return `${sessionId}:${chapterIndex}` }
+    async function removeChapterFromStudy(index) {
+      const s = activeSession(), chapter = s?.chapters?.[Number(index)];
+      if (!s || !chapter) { toast("Δεν βρέθηκε το κεφάλαιο."); return; }
+      index = Number(index);
+      if (chapterGenerationJobs.has(chapterGenerationKey(s.id, index))) {
+        toast("Περίμενε να ολοκληρωθεί η δημιουργία του κεφαλαίου πριν το αφαιρέσεις."); return;
+      }
+      const confirmed = await confirmAction(`Να αφαιρεθεί οριστικά το κεφάλαιο «${chapter.title}» από τη μελέτη; Θα αφαιρεθούν και οι flashcards, τα ανοιχτά λάθη και τα δεδομένα mastery που ανήκουν αποκλειστικά σε αυτό.`, "Αφαίρεση κεφαλαίου");
+      if (!confirmed) return;
+      try {
+        if (currentTab === "learn" && currentChapter === index) await stopChapterStudyTimer();
+        const snapshot = JSON.parse(JSON.stringify(state));
+        const target = snapshot.sessions.find(item => item.id === s.id);
+        if (!target || !target.chapters?.[index]) throw new Error("Το κεφάλαιο δεν υπάρχει πλέον στη μελέτη.");
+        target.chapters.splice(index, 1);
+        const shiftRecords = (items, removeExact = true) => (items || []).filter(item => !(removeExact && Number(item.chapterIndex) === index)).map(item => {
+          if (Number.isInteger(Number(item.chapterIndex)) && Number(item.chapterIndex) > index) item.chapterIndex = Number(item.chapterIndex) - 1;
+          return item;
+        });
+        target.flashcards = shiftRecords(target.flashcards);
+        target.mistakes = shiftRecords(target.mistakes);
+        target.clinicalCases = shiftRecords(target.clinicalCases);
+        target.masteryHistory = shiftRecords(target.masteryHistory);
+        target.flashcardHistory = shiftRecords(target.flashcardHistory, false);
+        target.flashcardHistory.forEach(item => { if (Number(item.chapterIndex) === index && item.mode !== "mission") item.chapterIndex = -1; });
+        if (target.flashcardProgress && Number(target.flashcardProgress.chapterIndex) === index) target.flashcardProgress = null;
+        else if (target.flashcardProgress && Number(target.flashcardProgress.chapterIndex) > index) target.flashcardProgress.chapterIndex = Number(target.flashcardProgress.chapterIndex) - 1;
+        const remappedMastery = {};
+        Object.entries(target.topicMastery || {}).forEach(([key, value]) => {
+          const chapterIndex = Number(value?.chapterIndex);
+          if (chapterIndex === index) return;
+          const nextIndex = Number.isFinite(chapterIndex) && chapterIndex > index ? chapterIndex - 1 : chapterIndex;
+          const nextKey = Number.isFinite(chapterIndex) ? key.replace(`:${chapterIndex}:`, `:${nextIndex}:`) : key;
+          remappedMastery[nextKey] = { ...value, ...(Number.isFinite(chapterIndex) ? { chapterIndex: nextIndex } : {}) };
+        });
+        target.topicMastery = remappedMastery;
+        target.originalPlanDays?.splice(index, 1);
+        if (target.scheduleOverrides && typeof target.scheduleOverrides === "object") {
+          const remapped = {};
+          Object.entries(target.scheduleOverrides).forEach(([key, value]) => { const n = Number(key); if (!Number.isInteger(n) || n === index) return; remapped[n > index ? String(n - 1) : key] = value; });
+          target.scheduleOverrides = remapped;
+        }
+        target.scheduleAdjustments = (target.scheduleAdjustments || []).filter(item => Number(item.chapterIndex) !== index).map(item => ({ ...item, ...(Number(item.chapterIndex) > index ? { chapterIndex: Number(item.chapterIndex) - 1 } : {}) }));
+        if (target.chapterStudyTimer) {
+          if (Number(target.chapterStudyTimer.chapterIndex) === index) target.chapterStudyTimer = { accumulatedMs: 0, startedAt: null, chapterIndex: Math.min(index, target.chapters.length - 1), loggedMinutes: 0 };
+          else if (Number(target.chapterStudyTimer.chapterIndex) > index) target.chapterStudyTimer.chapterIndex = Number(target.chapterStudyTimer.chapterIndex) - 1;
+        }
+        if (target.studyFlow && Number.isInteger(Number(target.studyFlow.chapterIndex))) {
+          if (Number(target.studyFlow.chapterIndex) === index) target.studyFlow.status = "paused";
+          else if (Number(target.studyFlow.chapterIndex) > index) target.studyFlow.chapterIndex = Number(target.studyFlow.chapterIndex) - 1;
+        }
+        await persistStateSnapshot(snapshot);
+        state = snapshot;
+        if (flashRun?.sessionId === s.id && Number(flashRun.chapterIndex) === index) { if (flashTimer) clearInterval(flashTimer); flashRun = null; }
+        if (state.activeId === s.id) currentChapter = Math.max(0, Math.min(index > 0 ? index - 1 : 0, target.chapters.length - 1));
+        renderHome(); renderLearning(); renderDashboard(); renderCalendar(); renderFlashHistory();
+        toast(`Το κεφάλαιο «${chapter.title}» αφαιρέθηκε από τη μελέτη.`);
+      } catch (error) { toast("Δεν αφαιρέθηκε το κεφάλαιο: " + error.message); }
+    }
     function renderChapter() {
-      const s = activeSession(); if (!s) return; const c = s.chapters[currentChapter]; if (!c) return;
+      const s = activeSession(); if (!s) return; const c = s.chapters[currentChapter];
+      if (!c) { $("chapterContent").innerHTML = '<p class="muted">Δεν υπάρχουν κεφάλαια σε αυτή τη μελέτη. Μπορείς να προσθέσεις νέο από την αριστερή στήλη.</p>'; $("chapterActions").innerHTML = ""; renderChat(); renderChapterTimer(); return; }
       if (!c.content) {
         $("chapterContent").innerHTML = `<h2>${currentChapter + 1}. ${esc(c.title)}</h2><p class="muted">Η ενότητα δεν έχει δημιουργηθεί ακόμη.</p><p>${esc(c.objectives?.join(" · ") || "")}</p>${c.estimatedMinutes ? `<p class="hint">Εκτιμώμενος χρόνος: ${Number(c.estimatedMinutes)} λεπτά</p>` : ""}`;
         const pendingGeneration = chapterGenerationJobs.has(chapterGenerationKey(s.id, currentChapter));
@@ -6105,6 +6165,7 @@ async function createSession() {
         renderQuiz();
         $("chapterActions").innerHTML = `<div class="study-timer-inline" aria-live="off"><span class="hint">Χρόνος ενεργής μελέτης</span> <strong id="chapterStudyClock">00:00:00</strong></div><button class="btn" onclick="openFlashcardsForChapter(${currentChapter})">Flashcards</button><button class="btn" onclick="openRelatedCase(${currentChapter})">Σχετικό περιστατικό</button><button class="btn" onclick="$('quizArea').scrollIntoView({block:'start'})">Quiz</button>${currentChapter < s.chapters.length - 1 ? '<button class="btn primary" onclick="openChapter(' + (currentChapter + 1) + ')">Επόμενη ενότητα →</button>' : ""}<details class="advanced-actions"><summary>Περισσότερες επιλογές</summary><button class="btn small" onclick="openMistakesForChapter(${currentChapter})">Λάθη κεφαλαίου</button><div class="add-knowledge-panel"><h4>Προσθήκη γνώσης στο κεφάλαιο</h4><label for="addKnowledgePrompt">Τι θέλεις να προστεθεί;</label><textarea id="addKnowledgePrompt" rows="3" placeholder="π.χ. Πρόσθεσε αναλυτική εξήγηση για τα διαγνωστικά κριτήρια και ένα κλινικό παράδειγμα."></textarea><label for="addKnowledgeFiles">Αρχεία αναφοράς (PDF, TXT, DOCX)</label><input id="addKnowledgeFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'add')"><div id="addKnowledgeFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small primary" type="button" onclick="addKnowledgeToChapter()">Προσθήκη νέου κουτιού γνώσης</button></div><label for="chapterRefreshInstructions">Πρόσθετες οδηγίες ανανέωσης (προαιρετικό)</label><textarea id="chapterRefreshInstructions" rows="3" placeholder="π.χ. Δώσε περισσότερα κλινικά παραδείγματα"></textarea><label for="chapterRefreshFiles">Αρχεία για την ανανέωση (PDF, TXT, DOCX)</label><input id="chapterRefreshFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'refresh')"><div id="chapterRefreshFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small" ${pendingGeneration ? "disabled" : ""} onclick="generateChapter(true, $('chapterRefreshInstructions').value)">${pendingGeneration ? "Ανανέωση σε εξέλιξη…" : "Ανανέωση ενότητας"}</button></details>`;
       }
+      $("chapterActions").insertAdjacentHTML("beforeend", `<details class="advanced-actions"><summary>Διαχείριση κεφαλαίου</summary><button class="btn small danger" type="button" onclick="removeChapterFromStudy(${currentChapter})">Αφαίρεση κεφαλαίου από τη μελέτη</button></details>`);
       renderChat();
       renderChapterTimer();
     }
