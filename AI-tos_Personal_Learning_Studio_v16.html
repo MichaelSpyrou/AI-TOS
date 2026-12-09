@@ -5950,14 +5950,29 @@ async function createSession() {
       if(chunkIndex>=0)setTimeout(()=>document.querySelectorAll("#chapterContent .chunk")[chunkIndex]?.scrollIntoView({behavior:"smooth",block:"start"}),120);
       else setTimeout(()=>$("chapterContent")?.scrollIntoView({behavior:"smooth",block:"start"}),120);
     }
+    function setChapterActionFiles(fileList,mode) {
+      chapterActionFiles=Array.from(fileList||[]).filter(file=>{
+        const ext=(file.name.split(".").pop()||"").toLowerCase(),max=(ext==="pdf"||ext==="docx")?50*1024*1024:20*1024*1024;
+        if(!["pdf","txt","docx"].includes(ext)){toast("Υποστηρίζονται PDF, TXT και DOCX.");return false;}
+        if(file.size>max){toast("Το αρχείο υπερβαίνει το όριο της εφαρμογής: "+file.name);return false;}return true;
+      }).slice(0,10);
+      const host=$(mode==="add"?"addKnowledgeFileList":"chapterRefreshFileList");
+      if(host)host.textContent=chapterActionFiles.map(f=>f.name).join(" · ")||"Δεν έχουν επιλεγεί αρχεία.";
+    }
+    async function analyzeChapterActionFiles(button) {
+      const reports=[];
+      for(let i=0;i<chapterActionFiles.length;i++)reports.push("ΠΗΓΗ: "+chapterActionFiles[i].name+"\n"+await analyzeOneStudySource(chapterActionFiles[i],i,chapterActionFiles.length,button));
+      return reports.join("\n\n").slice(0,52000);
+    }
     function addKnowledgeToChapter() {
       const s = activeSession(), chapter = s?.chapters?.[currentChapter], field = $("addKnowledgePrompt"), instruction = String(field?.value || "").trim();
-      if (!chapter?.content || !instruction) { toast("Γράψε τι θέλεις να προστεθεί."); return; }
+      if (!chapter?.content || (!instruction&&!chapterActionFiles.length)) { toast("Γράψε τι θέλεις να προστεθεί ή επίλεξε αρχεία."); return; }
       const button = document.activeElement?.closest?.("button"), originalLabel = button?.textContent;
       if (button) { button.disabled = true; button.textContent = "Δημιουργία κουτιού…"; }
       (async () => {
         try {
-          const prompt = 'Με βάση ΜΟΝΟ το παρακάτω εκπαιδευτικό πλαίσιο, δημιούργησε ΕΝΑ νέο αυτοτελές κουτί γνώσης που θα ΠΡΟΣΤΕΘΕΙ στο τέλος. Μην αντικαταστήσεις υπάρχοντα κουτιά. Να έχει title, hook, teach, remember (μνημονικό με σήμανση καθιερωμένο ή AI-created), example, misconception και προαιρετικό diagram. Χρησιμοποίησε φυσική ιατρική ελληνική γλώσσα και διόρθωσε μικτούς χαρακτήρες. Επέστρεψε μόνο JSON {"chunk":{...}}.\nΚεφάλαιο: ' + chapter.title + '\nΑίτημα: ' + instruction + '\nΥπάρχουσα ύλη: ' + JSON.stringify(chapter.content.chunks || []).slice(0, 16000);
+          const sourceReport=await analyzeChapterActionFiles(button);
+          const prompt = 'Με βάση το υπάρχον πλαίσιο και τις επισυναπτόμενες πηγές, δημιούργησε ΕΝΑ νέο κουτί γνώσης που θα προστεθεί στο τέλος, χωρίς να αντικαταστήσεις τα υπάρχοντα. Διαχώρισε SOURCE MATERIAL από ADDITIONAL KNOWLEDGE. Επέστρεψε μόνο JSON {"chunk":{...}}.\\nΚεφάλαιο: '+chapter.title+'\\nΑίτημα: '+instruction+'\\nΑνάλυση πηγών: '+sourceReport+'\\nΥπάρχουσα ύλη: '+JSON.stringify(chapter.content.chunks||[]).slice(0,16000);
           const response = await gemini(prompt, { tokens: 4500, noCache: true, button }), data = extractJSON(response.text), chunk = data.chunk;
           if (!chunk?.title || !chunk?.teach) throw new Error("Δεν δημιουργήθηκε έγκυρο νέο κουτί.");
           if (chapterLanguageWarnings([chunk]).length) {
@@ -5967,7 +5982,9 @@ async function createSession() {
             Object.assign(chunk, corrected);
           }
           chapter.content.chunks = Array.isArray(chapter.content.chunks) ? chapter.content.chunks : [];
-          chapter.content.chunks.push(chunk); await saveState(); renderChapter();
+          chapter.content.chunks.push(chunk);
+          if(sourceReport){chapter.content.sourceFiles=Array.isArray(chapter.content.sourceFiles)?chapter.content.sourceFiles:[];chapter.content.sourceFiles.push(...chapterActionFiles.map(f=>({name:f.name,purpose:"add-knowledge",addedAt:new Date().toISOString()})));}
+          chapterActionFiles=[];await saveState();renderChapter();
           toast("Το νέο κουτί γνώσης προστέθηκε χωρίς να αντικατασταθεί η υπάρχουσα ύλη.");
         } catch (error) { toast("Δεν προστέθηκε νέο κουτί: " + error.message); }
         finally { if (button) { button.disabled = false; button.textContent = originalLabel || "Προσθήκη νέου κουτιού γνώσης"; } }
@@ -6007,7 +6024,7 @@ async function createSession() {
         const reviewHTML = c.content.reviewQuestions?.length ? `<h3>Ερωτήσεις επανάληψης</h3><ol>${c.content.reviewQuestions.map(question => `<li>${esc(question)}</li>`).join("")}</ol>` : "";
         $("chapterContent").innerHTML = `<h2>${currentChapter + 1}. ${esc(c.title)}</h2><p class="hint">Ημέρα πλάνου ${effectiveChapterDay(s, currentChapter) || "—"}${c.content.estimatedMinutes ? ` · ${Number(c.content.estimatedMinutes)} λεπτά` : ""}</p>${sourceWarningHTML}${languageWarningHTML}${sourceHTML(c.content.sources || [])}${body}${visualHTML(c.content.visualSuggestions || [])}${summaryHTML}<h3>Κράτα αυτά</h3><ul>${(c.content.keyPoints || []).map(x => "<li>" + esc(x) + "</li>").join("")}</ul>${reviewHTML}<div id="quizArea"></div>`;
         renderQuiz();
-        $("chapterActions").innerHTML = `<div class="study-timer-inline" aria-live="off"><span class="hint">Χρόνος ενεργής μελέτης</span> <strong id="chapterStudyClock">00:00:00</strong></div><button class="btn" onclick="openFlashcardsForChapter(${currentChapter})">Flashcards</button><button class="btn" onclick="openRelatedCase(${currentChapter})">Σχετικό περιστατικό</button><button class="btn" onclick="$('quizArea').scrollIntoView({block:'start'})">Quiz</button>${currentChapter < s.chapters.length - 1 ? '<button class="btn primary" onclick="openChapter(' + (currentChapter + 1) + ')">Επόμενη ενότητα →</button>' : ""}<details class="advanced-actions"><summary>Περισσότερες επιλογές</summary><button class="btn small" onclick="openMistakesForChapter(${currentChapter})">Λάθη κεφαλαίου</button><div class="add-knowledge-panel"><h4>Προσθήκη γνώσης στο κεφάλαιο</h4><label for="addKnowledgePrompt">Τι θέλεις να προστεθεί;</label><textarea id="addKnowledgePrompt" rows="3" placeholder="π.χ. Πρόσθεσε αναλυτική εξήγηση για τα διαγνωστικά κριτήρια και ένα κλινικό παράδειγμα."></textarea><button class="btn small primary" type="button" onclick="addKnowledgeToChapter()">Προσθήκη νέου κουτιού γνώσης</button></div><label for="chapterRefreshInstructions">Πρόσθετες οδηγίες ανανέωσης (προαιρετικό)</label><textarea id="chapterRefreshInstructions" rows="3" placeholder="π.χ. Δώσε περισσότερα κλινικά παραδείγματα"></textarea><button class="btn small" ${pendingGeneration ? "disabled" : ""} onclick="generateChapter(true, $('chapterRefreshInstructions').value)">${pendingGeneration ? "Ανανέωση σε εξέλιξη…" : "Ανανέωση ενότητας"}</button></details>`;
+        $("chapterActions").innerHTML = `<div class="study-timer-inline" aria-live="off"><span class="hint">Χρόνος ενεργής μελέτης</span> <strong id="chapterStudyClock">00:00:00</strong></div><button class="btn" onclick="openFlashcardsForChapter(${currentChapter})">Flashcards</button><button class="btn" onclick="openRelatedCase(${currentChapter})">Σχετικό περιστατικό</button><button class="btn" onclick="$('quizArea').scrollIntoView({block:'start'})">Quiz</button>${currentChapter < s.chapters.length - 1 ? '<button class="btn primary" onclick="openChapter(' + (currentChapter + 1) + ')">Επόμενη ενότητα →</button>' : ""}<details class="advanced-actions"><summary>Περισσότερες επιλογές</summary><button class="btn small" onclick="openMistakesForChapter(${currentChapter})">Λάθη κεφαλαίου</button><div class="add-knowledge-panel"><h4>Προσθήκη γνώσης στο κεφάλαιο</h4><label for="addKnowledgePrompt">Τι θέλεις να προστεθεί;</label><textarea id="addKnowledgePrompt" rows="3" placeholder="π.χ. Πρόσθεσε αναλυτική εξήγηση για τα διαγνωστικά κριτήρια και ένα κλινικό παράδειγμα."></textarea><label for="addKnowledgeFiles">Αρχεία αναφοράς (PDF, TXT, DOCX)</label><input id="addKnowledgeFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'add')"><div id="addKnowledgeFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small primary" type="button" onclick="addKnowledgeToChapter()">Προσθήκη νέου κουτιού γνώσης</button></div><label for="chapterRefreshInstructions">Πρόσθετες οδηγίες ανανέωσης (προαιρετικό)</label><textarea id="chapterRefreshInstructions" rows="3" placeholder="π.χ. Δώσε περισσότερα κλινικά παραδείγματα"></textarea><label for="chapterRefreshFiles">Αρχεία για την ανανέωση (PDF, TXT, DOCX)</label><input id="chapterRefreshFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'refresh')"><div id="chapterRefreshFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small" ${pendingGeneration ? "disabled" : ""} onclick="generateChapter(true, $('chapterRefreshInstructions').value)">${pendingGeneration ? "Ανανέωση σε εξέλιξη…" : "Ανανέωση ενότητας"}</button></details>`;
       }
       renderChat();
       renderChapterTimer();
@@ -6050,9 +6067,12 @@ async function createSession() {
 
 ΜΟΝΟ JSON:
 {"orientation":"...","estimatedMinutes":45,"coverageChecklist":["Βασική υποενότητα","Προχωρημένη υποενότητα"],"keyPoints":["..."],"summary":"Συνοπτική σύνοψη","reviewQuestions":["Ερώτηση επανάληψης"],"chunks":[{"title":"...","hook":"...","teach":"Πλήρης εξήγηση με **σημαντικούς όρους** και συγκριτικό πίνακα Markdown όπου χρειάζεται.","remember":"...","example":"...","misconception":"...","diagram":{"type":"steps","items":["...","..."]},"visual":{"description":"Σχετική εικόνα ή διάγραμμα","query":"Συγκεκριμένοι όροι αναζήτησης για το οπτικό βοήθημα"},"check":{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"...","optionExplanations":["...","...","...","..."],"clue":"...","distinction":"...","commonMistake":"..."}}],"quiz":[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"...","optionExplanations":["...","...","...","..."],"clue":"...","distinction":"...","commonMistake":"..."}]}`;
-      const requestPrompt = extraInstructions.trim()
-        ? `${prompt}\n\nΠΡΟΣΘΕΤΕΣ ΟΔΗΓΙΕΣ ΑΝΑΝΕΩΣΗΣ ΑΠΟ ΤΟΝ ΜΑΘΗΤΗ:\n${extraInstructions.trim()}`
-        : prompt;
+      let sourceReport="";
+      try { sourceReport=await analyzeChapterActionFiles(btn); }
+      catch(error){chapterGenerationJobs.delete(jobKey);setBusy(btn,false);toast("Δεν αναλύθηκαν τα αρχεία: "+error.message);return;}
+      const requestPrompt = (extraInstructions.trim()
+        ? prompt+"\\n\\nΠΡΟΣΘΕΤΕΣ ΟΔΗΓΙΕΣ ΑΝΑΝΕΩΣΗΣ ΑΠΟ ΤΟΝ ΜΑΘΗΤΗ:\\n"+extraInstructions.trim()
+        : prompt) + (sourceReport ? "\\n\\nΣΥΝΗΜΜΕΝΕΣ ΠΗΓΕΣ ΓΙΑ ΤΟ ΚΕΦΑΛΑΙΟ:\\n"+sourceReport+"\\nΔιαχώρισε SOURCE MATERIAL από ADDITIONAL KNOWLEDGE." : "");
       try {
         let res, data, chunks;
         for (let attempt = 0; attempt < 2; attempt++) {
@@ -6076,7 +6096,9 @@ async function createSession() {
           if (repairedChunks.length !== chunks.length || repairedChunks.some(x => !x?.title || !x?.teach) || chapterLanguageWarnings(repairedChunks).length) throw new Error("Η αυτόματη γλωσσική επιμέλεια δεν επιβεβαιώθηκε. Το προβληματικό περιεχόμενο δεν εμφανίστηκε· δοκίμασε ξανά τη δημιουργία.");
           chunks = repairedChunks;
         }
-        c.content = { ...data, chunks, sources: res.sources || [], sourceAnnotations: res.annotations || [], coverageAudit: null };
+        if(c.content){c.history=Array.isArray(c.history)?c.history:[];c.history.push({savedAt:new Date().toISOString(),content:c.content});if(c.history.length>10)c.history.splice(0,c.history.length-10);}
+        c.content = { ...data, chunks, sources: res.sources || [], sourceAnnotations: res.annotations || [], sourceFiles:chapterActionFiles.map(f=>({name:f.name,addedAt:new Date().toISOString()})), coverageAudit: null };
+        chapterActionFiles=[];
         c.completed = false;
         await saveState();
         if (state.activeId === s.id && currentChapter === chapterIndex && currentTab === "learn") {
