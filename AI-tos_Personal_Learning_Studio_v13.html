@@ -6057,7 +6057,7 @@ Checklist: ${JSON.stringify(targets)}
         $("fb" + i).innerHTML = mcqReviewHTML(x, val);
         if (!ok) addMistake(s, {
           chapterIndex: currentChapter, topic: x.topic || c.topics?.[0] || c.title,
-          question: x.question, userAnswer: chosen ? x.options?.[val] : "Δεν απαντήθηκε",
+          question: x.question, userAnswer: chosen ? (x.options?.[val] || "Δεν απαντήθηκε") : "Δεν απαντήθηκε",
           correctAnswer: x.options?.[Number(x.answer)] || "", explanation: x.explanation || "",
           severity: chosen ? "medium" : "low", source: "quiz"
         });
