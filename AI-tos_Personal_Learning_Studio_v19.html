@@ -5444,6 +5444,13 @@ async function gemini(prompt, opts = {}) {
 - Προτίμησε πηγές επίσημων επιστημονικών εταιρειών, κατευθυντήριες οδηγίες και πρωτογενείς δημοσιεύσεις. Ξεχώριζε όσα προέρχονται από τις παρεχόμενες πηγές από τη συμπληρωματική γνώση. Μην ισχυρίζεσαι πρόσβαση σε συνδρομητικές βάσεις και μην αντιγράφεις προστατευμένο περιεχόμενο.`);
       if (opts.system) systemParts.push(String(opts.system));
       const body = { model: getModel(), input: Array.isArray(opts.inputParts) ? opts.inputParts : String(prompt), store: false, generation_config: { temperature: opts.temperature ?? 0.3, max_output_tokens: opts.tokens || 4500 } };
+      if (Array.isArray(opts.inputParts)) {
+        const hasAudio = opts.inputParts.some(part => part && part.type === "audio");
+        if (hasAudio) {
+          const audioPart = opts.inputParts.find(part => part && part.type === "audio");
+          if (audioPart) audioPart.type = "input_audio";
+        }
+      }
       if (systemParts.length) body.system_instruction = systemParts.join("\n\n");
       if (opts.responseSchema) body.response_format = { type: "text", mime_type: "application/json", schema: opts.responseSchema };
       const controller = new AbortController();
