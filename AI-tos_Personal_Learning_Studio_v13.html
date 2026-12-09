@@ -5144,7 +5144,7 @@ function renderDashboard() {
       return [1800, 4000, 8000][Math.min(attempt - 1, 2)];
     }
     function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) }
-    function cacheKey(prompt, opts = {}) { return "v9:" + getModel() + ":" + (state.settings.medicalMode ? "med" : "gen") + ":" + hash(JSON.stringify(opts.responseSchema || null) + "|" + (state.settings.medicalMode ? MEDICAL_TUTOR_PROMPT : "") + "|" + (opts.system || "") + "|" + prompt) }
+    function cacheKey(prompt, opts = {}) { return "v13:" + getModel() + ":" + (state.settings.medicalMode ? "med" : "gen") + ":" + hash(JSON.stringify(opts.responseSchema || null) + "|" + (state.settings.medicalMode ? MEDICAL_TUTOR_PROMPT : "") + "|" + (opts.system || "") + "|" + prompt) }
     function wait(ms, signal) {
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => { signal?.removeEventListener("abort", abort); resolve() }, ms);
@@ -5866,7 +5866,7 @@ async function createSession() {
 0c. Ελληνικά: χρησιμοποίησε φυσική, ορθή ιατρική ελληνική γλώσσα, χωρίς μικτά αλφάβητα. Εξήγησε κάθε ακρωνύμιο στην πρώτη εμφάνιση με πλήρη αγγλική ονομασία και ελληνική απόδοση. Απόφυγε ακατέργαστα $...$ όταν δεν πρόκειται για πραγματική μαθηματική έκφραση.
 1. ΠΡΙΝ γράψεις, σχεδίασε εσωτερικά checklist βασικών βασικών, προχωρημένων, κλινικών και εξεταστικών υποενοτήτων. Επέστρεψε το ως coverageChecklist ώστε να ελεγχθεί μετά. Μην ισχυριστείς πληρότητα.
 2. Κράτησε τη γνώση σε διακριτά κουτιά, όχι σε έναν τεράστιο τοίχο κειμένου. Χρησιμοποίησε όσα chunks χρειάζεται το κεφάλαιο· κάθε chunk διδάσκει ΜΙΑ έννοια με δική της λογική σειρά. Δεν υπάρχει σταθερός αριθμός chunks ανά κεφάλαιο ή ημέρα: μην επιβάλλεις 5, 10 ή άλλο όριο και μην παραλείπεις έννοιες για να χωρέσεις σε προκαθορισμένο πλήθος.
-3. Κάθε chunk περιλαμβάνει υποχρεωτικά title, hook, teach, remember, example, misconception και mini check. Όπου σχετίζεται με τις πηγές, διαχώρισε ρητά το περιεχόμενο σε SOURCE MATERIAL (με όνομα αρχείου και σελίδα/ενότητα όταν είναι διαθέσιμη), ADDITIONAL KNOWLEDGE (συμπληρωματική γνώση που προσθέτεις εσύ) και EXAM-RELEVANT (εξεταστική σημασία). Μην επινοείς παραπομπές ή αριθμούς σελίδων. Teach: κατανοητή, αναλυτική εξήγηση μηχανισμών, εφαρμογών και κλινικής σημασίας· όχι επιφανειακά bullets.
+3. Κάθε chunk περιλαμβάνει υποχρεωτικά title, hook, teach, remember, example, misconception και mini check. Το πεδίο remember πρέπει να περιέχει ευδιάκριτο ΜΝΗΜΟΝΙΚΟ (καθιερωμένο ή ρητά χαρακτηρισμένο ως εκπαιδευτικό που δημιουργήθηκε για το μάθημα), όχι απλή γενική επανάληψη. Όπου σχετίζεται με τις πηγές, διαχώρισε ρητά το περιεχόμενο σε SOURCE MATERIAL (με όνομα αρχείου και σελίδα/ενότητα όταν είναι διαθέσιμη), ADDITIONAL KNOWLEDGE (συμπληρωματική γνώση που προσθέτεις εσύ) και EXAM-RELEVANT (εξεταστική σημασία). Μην επινοείς παραπομπές ή αριθμούς σελίδων. Teach: κατανοητή, αναλυτική εξήγηση μηχανισμών, εφαρμογών και κλινικής σημασίας· όχι επιφανειακά bullets.
 4. Σε κλινικό θέμα κάλυψε κατά περίπτωση αιτιολογία, παθοφυσιολογία, παρουσίαση, red flags, διαγνωστικά κριτήρια/περιορισμούς, διαφορική, θεραπεία με προϋποθέσεις, παρακολούθηση, επιπλοκές και παγίδες. Μην παρουσιάζεις οδηγίες ως πρόσφατα επαληθευμένες από την εφαρμογή και μην επινοείς πηγές ή ημερομηνίες.
 5. Κάθε MCQ έχει optionExplanations (μία αιτιολόγηση για κάθε επιλογή), clue (στοιχείο που οδηγεί στην απάντηση), distinction (βασική επιστημονική διάκριση) και commonMistake.
 6. Για σύγχρονες ιατρικές οδηγίες προτίμησε επίσημες οδηγίες/οργανισμούς και πρωτογενείς πηγές. Μην επινοείς πηγές, ημερομηνίες, ευρήματα ή οδηγίες και μην ισχυρίζεσαι πρόσβαση σε paywalled βάσεις.
@@ -6014,7 +6014,9 @@ Checklist: ${JSON.stringify(targets)}
     }
     function renderQuiz() {
       const s = activeSession(), c = s?.chapters[currentChapter]; if (!c?.content) return;
-      const q = c.content.quiz || [], progress = c.quizProgress || null;
+      const q = c.content.quiz || [];
+      const fingerprint = hash(JSON.stringify(q.map(item => ({ question: item.question, options: item.options, answer: item.answer }))));
+      const progress = c.quizProgress?.fingerprint === fingerprint ? c.quizProgress : null;
       const answers = progress?.answers || {};
       $("quizArea").innerHTML = "<h3>Έλεγχος κατανόησης</h3>" + q.map((x, i) => {
         const selected = answers[i] === undefined ? -1 : Number(answers[i]);
@@ -6024,7 +6026,9 @@ Checklist: ${JSON.stringify(targets)}
       (progress?.graded ? `<p class="hint">Αποθηκευμένη προσπάθεια: ${progress.score}% · ${new Date(progress.gradedAt).toLocaleString("el-GR")}</p>` : '<p class="hint">Οι επιλογές σου αποθηκεύονται αυτόματα καθώς απαντάς.</p>');
       if (!progress?.graded) {
         $("quizArea").querySelectorAll('input[type="radio"]').forEach(input => input.addEventListener("change", () => {
-          const latest = c.quizProgress || (c.quizProgress = { answers: {}, graded: false });
+          const latest = c.quizProgress?.fingerprint === fingerprint
+            ? c.quizProgress
+            : (c.quizProgress = { answers: {}, graded: false, fingerprint });
           latest.answers = latest.answers || {};
           latest.answers[Number(input.name.slice(1))] = Number(input.value);
           latest.updatedAt = new Date().toISOString();
@@ -6037,7 +6041,8 @@ Checklist: ${JSON.stringify(targets)}
       if (c.quizProgress?.graded) { toast("Αυτό το Quiz έχει ήδη αποθηκευτεί."); return; }
       const answers = {};
       q.forEach((x, i) => { const chosen = document.querySelector(`input[name="q${i}"]:checked`); if (chosen) answers[i] = Number(chosen.value); });
-      c.quizProgress = { answers, graded: false, updatedAt: new Date().toISOString() };
+      const fingerprint = hash(JSON.stringify(q.map(item => ({ question: item.question, options: item.options, answer: item.answer }))));
+      c.quizProgress = { answers, graded: false, fingerprint, updatedAt: new Date().toISOString() };
       await saveState();
       const button = $("quizArea").querySelector(".btn.primary");
       button.disabled = true;
@@ -6058,7 +6063,7 @@ Checklist: ${JSON.stringify(targets)}
         });
       });
       const score = q.length ? Math.round(correct / q.length * 100) : 0;
-      c.quizProgress = { answers, graded: true, score, correct, total: q.length, gradedAt: new Date().toISOString() };
+      c.quizProgress = { answers, graded: true, fingerprint, score, correct, total: q.length, gradedAt: new Date().toISOString() };
       c.quizScores = c.quizScores || []; c.quizScores.push(score);
       trackStudyActivity(s, "quiz", Math.max(2, q.length * .6), { chapterIndex: currentChapter, score });
       (c.topics || [c.title]).forEach(topic => calculateMastery(s, currentChapter, topic));
