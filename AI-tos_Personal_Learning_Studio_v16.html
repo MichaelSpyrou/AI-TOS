@@ -4333,8 +4333,8 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       document.querySelectorAll(".workspace-content > section").forEach(el => el.classList.add("hidden"));
       const target = $("tab-" + tab); if (target) target.classList.remove("hidden");
       if(previousTab==="learn"&&tab!=="learn")stopChapterStudyTimer();
-      if(previousTab!=="learn"&&tab==="learn")startChapterStudyTimer();
       currentTab = tab; syncNavigationForViewport(tab);
+      if(previousTab!=="learn"&&tab==="learn")startChapterStudyTimer();
       if(tab==="learn"&&window.matchMedia("(min-width: 821px)").matches)$("studyTools").open=true;
       syncChapterNavPlacement();
       const studyTabs = ["dashboard", "learn", "flashcards", "exam", "mistakes", "cases", "coach"];
