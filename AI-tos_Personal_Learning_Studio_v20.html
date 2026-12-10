@@ -3062,7 +3062,7 @@ h2 {
             <button class="mobile-nav-button" data-tab="exam" onclick="showTab('exam')" title="Quiz και εξετάσεις" aria-label="Quiz και εξετάσεις">📝</button>
             <button class="mobile-nav-button" data-tab="mistakes" onclick="showTab('mistakes')" title="Λάθη" aria-label="Λάθη">⚠️</button>
             <button class="mobile-nav-button" data-tab="cases" onclick="showTab('cases')" title="Κλινικά περιστατικά" aria-label="Κλινικά περιστατικά">🩺</button>
-            <button class="mobile-nav-button" data-tab="coach" onclick="showTab('coach')" title="AI Coach" aria-label="AI Coach">🏋️</button>
+            <button class="mobile-nav-button" data-tab="coach" onclick="showTab('coach')" title="AI Coach" aria-label="AI Coach">🏋️</button><button class="mobile-nav-button" data-tab="diseasecards" onclick="showTab('diseasecards')" title="100 βασικές ασθένειες" aria-label="100 βασικές ασθένειες">🧠</button><button class="mobile-nav-button" type="button" onclick="toggleQuickReference(true)" title="Κλινικό λυσάρι" aria-label="Κλινικό λυσάρι">🦅</button>
           </nav>
         </details>
       </nav>
@@ -3105,7 +3105,7 @@ h2 {
               <button data-tab="exam" onclick="showTab('exam')">Quiz & εξετάσεις</button>
               <button data-tab="mistakes" onclick="showTab('mistakes')">Λάθη</button>
               <button data-tab="cases" onclick="showTab('cases')">Κλινικά περιστατικά</button>
-              <button data-tab="coach" onclick="showTab('coach')">AI Coach</button>
+              <button data-tab="coach" onclick="showTab('coach')">AI Coach</button><button data-tab="diseasecards" onclick="showTab('diseasecards')">🧠 100 βασικές ασθένειες</button>
             </nav>
           </details>
         </aside>
@@ -3565,7 +3565,14 @@ h2 {
         </div>
       </section>
 
-      <section id="tab-analytics" class="hidden">
+      <section id="tab-diseasecards" class="hidden">
+<div class="page-heading"><span class="page-eyebrow">Independent clinical recall</span><h1>🧠 100 βασικές ασθένειες</h1><p class="muted">Αυτόνομη συλλογή επανάληψης. Δεν συνδέεται με κεφάλαια, πρόοδο, flashcards ή στατιστικά της μελέτης.</p></div>
+<div class="card"><div class="toolbar" style="justify-content:space-between"><div><strong id="diseaseDeckCount">Δεν έχει δημιουργηθεί συλλογή</strong><p id="diseaseDeckStatus" class="hint">Η αρχική συλλογή δημιουργείται μία φορά από το Gemini και αποθηκεύεται.</p></div><button class="btn primary" id="diseaseGenerateBtn" onclick="generateCoreDiseaseDeck()">✨ Δημιουργία 100 ασθενειών</button></div><div class="actions"><input id="diseaseSpecialtyInput" placeholder="Προσθήκη ειδικότητας/πεδίου, π.χ. Καρδιολογία" style="flex:1;min-width:220px"><button class="btn" id="diseaseAddBtn" onclick="addDiseaseSpecialtyBatch()">＋ Προσθήκη 20 καρτών</button><button class="btn" onclick="shuffleDiseaseDeck()">Ανακάτεμα</button></div><p id="diseaseDeckFilter" class="hint"></p></div>
+<div id="diseaseGameEmpty" class="notice" style="margin-top:14px">Δεν υπάρχουν ακόμη κάρτες. Πάτησε «Δημιουργία 100 ασθενειών» για την αρχική εφάπαξ φόρτωση.</div>
+<div id="diseaseGame" class="card hidden" style="margin-top:14px"><div class="toolbar" style="justify-content:space-between"><strong id="diseaseCardCounter"></strong><span id="diseaseCardSpecialty" class="session-tag"></span></div><div class="progress" style="margin:12px 0"><div id="diseaseCardProgress"></div></div><div id="diseaseFlashcard" class="flash-card" role="button" tabindex="0" onclick="flipDiseaseCard()"><div class="flash-card-inner"><div class="flash-front"><span class="page-eyebrow">ΠΟΙΑ ΕΙΝΑΙ Η ΔΙΑΓΝΩΣΗ;</span><div id="diseaseQuestion" class="flash-question"></div><span class="hint">Πάτησε για αποκάλυψη</span></div><div class="flash-back"><span class="page-eyebrow">ΔΙΑΓΝΩΣΗ</span><div id="diseaseAnswer" class="flash-answer"></div></div></div></div><div class="actions" style="justify-content:space-between"><button class="btn" onclick="moveDiseaseCard(-1)">← Προηγούμενη</button><button class="btn" onclick="moveDiseaseCard(1)">Επόμενη →</button></div><div class="actions" style="justify-content:center"><button class="btn danger" onclick="rateDiseaseCard(false)">↻ Επανάληψη</button><button class="btn primary" onclick="rateDiseaseCard(true)">✓ Το ήξερα</button></div></div>
+<div class="card" style="margin-top:14px"><h3>Η ανεξάρτητη συλλογή σου</h3><div id="diseaseDeckList" class="flashcard-manager-list"></div></div>
+</section>
+<section id="tab-analytics" class="hidden">
         <div class="page-heading"><span class="page-eyebrow">Learning intelligence</span><h1>Learning Analytics</h1><p class="muted">Mastery, ανάκληση και συνέπεια — τα δεδομένα σου μετατρέπονται σε επόμενα βήματα.</p></div>
         <div class="analytics-metrics" id="analyticsMetrics"></div>
         <div class="analytics-grid"><div class="card"><h3>Topic mastery</h3><div id="analyticsMastery"></div></div><div class="card"><h3>Συνέπεια 28 ημερών</h3><div id="analyticsConsistency"></div></div></div>
@@ -3716,9 +3723,9 @@ h2 {
   <aside id="quickClinicalDrawer" class="quick-clinical-drawer" hidden aria-label="Γρήγορο κλινικό λυσάρι">
 <div class="quick-clinical-head"><strong>🦅 Γρήγορο κλινικό λυσάρι</strong><button class="btn small" type="button" onclick="toggleQuickReference(false)" aria-label="Κλείσιμο">✕</button></div>
 <p class="hint">Σύντομη υπενθύμιση ενηλίκων. Για παιδιά και κύηση χρησιμοποίησε ειδικά όρια. Οι τιμές διαφέρουν ελαφρά ανά εργαστήριο και μέθοδο.</p>
-<details open><summary>Αέρια αίματος</summary><ul><li>pH 7,35–7,45</li><li>PaCO₂ 35–45 mmHg</li><li>HCO₃⁻ 22–26 mmol/L</li><li>PaO₂ 80–100 mmHg (αέρας δωματίου, επίπεδο θάλασσας)</li><li>Γαλακτικό &lt;2 mmol/L</li></ul></details>
-<details><summary>Γενική αίματος</summary><ul><li>Hb: άνδρες 13,5–17,5 · γυναίκες 12,0–16,0 g/dL</li><li>WBC 4–11 ×10⁹/L</li><li>PLT 150–400 ×10⁹/L</li><li>MCV 80–100 fL</li></ul></details>
-<details><summary>Ηλεκτρολύτες και νεφρά</summary><ul><li>Na⁺ 135–145 mmol/L</li><li>K⁺ 3,5–5,0 mmol/L</li><li>Ca²⁺ ολικό 2,15–2,55 mmol/L</li><li>Mg²⁺ 0,70–1,00 mmol/L</li><li>Ουρία 2,5–7,1 mmol/L</li><li>Κρεατινίνη: αξιολόγηση με ηλικία, φύλο και eGFR — όχι με ενιαίο όριο.</li></ul></details>
+<details open><summary>Αέρια αίματος (ABG)</summary><ul><li>pH 7,35–7,45 · PaCO₂ 35–45 mmHg · HCO₃⁻ 22–26 mmol/L</li><li>PaO₂ περίπου 80–100 mmHg σε αέρα δωματίου στο επίπεδο θάλασσας · SaO₂ 95–100%</li><li>Γαλακτικό &lt;2 mmol/L · base excess περίπου −2 έως +2 mmol/L</li><li>Ερμηνεία: οξυαιμία/αλκαλιαιμία → πρωτοπαθής διαταραχή → αναμενόμενη αντιρρόπηση → χάσμα ανιόντων και μικτές διαταραχές.</li></ul></details>
+<details><summary>Γενική αίματος (CBC)</summary><ul><li>Hb: άνδρες 13,5–17,5 · γυναίκες 12,0–16,0 g/dL · Hct: άνδρες 41–53% · γυναίκες 36–46%</li><li>RBC: άνδρες 4,5–5,9 · γυναίκες 4,1–5,1 ×10¹²/L</li><li>WBC 4–11 ×10⁹/L · ουδετερόφιλα 40–70% · λεμφοκύτταρα 20–40%</li><li>PLT 150–400 ×10⁹/L · MCV 80–100 fL · MCH 27–33 pg · RDW περίπου 11,5–14,5%</li></ul></details><details><summary>Γενική ούρων</summary><ul><li>Ειδικό βάρος 1,005–1,030 · pH περίπου 4,5–8,0</li><li>Πρωτεΐνη, γλυκόζη, κετόνες, αίμα, νιτρώδη και λευκοκυτταρική εστεράση: συνήθως αρνητικά.</li><li>Μικροσκόπηση: RBC 0–2/HPF · WBC 0–5/HPF · λίγοι υαλώδεις κύλινδροι μπορεί να είναι φυσιολογικοί.</li><li>Ευρήματα ερμηνεύονται μαζί με συμπτώματα, σωστή λήψη δείγματος και καλλιέργεια.</li></ul></details>
+<details><summary>Ηλεκτρολύτες και νεφρική λειτουργία</summary><ul><li>Na⁺ 135–145 · K⁺ 3,5–5,0 · Cl⁻ 98–106 · HCO₃⁻ 22–29 mmol/L</li><li>Ca²⁺ ολικό 2,15–2,55 · φωσφορικά 0,8–1,5 · Mg²⁺ 0,70–1,00 mmol/L</li><li>Ουρία 2,5–7,1 mmol/L · κρεατινίνη με ηλικία/φύλο/eGFR.</li><li>ACR ούρων: A1 &lt;3, A2 3–30, A3 &gt;30 mg/mmol.</li></ul></details>
 <details><summary>Γλυκόζη</summary><ul><li>Γλυκόζη νηστείας 3,9–5,5 mmol/L</li></ul></details>
 <details><summary>Ηπατικά</summary><ul><li>ALT/AST περίπου έως 35–40 U/L</li><li>ALP περίπου 40–130 U/L</li><li>Χολερυθρίνη 3–21 μmol/L</li><li>Λευκωματίνη 35–50 g/L</li></ul></details>
 <details><summary>Πήξη και φλεγμονή</summary><ul><li>INR 0,8–1,2 (χωρίς αντιπηκτικά)</li><li>aPTT περίπου 25–35 s</li><li>CRP συνήθως &lt;5 mg/L</li><li>Τροπονίνη: 99ο εκατοστημόριο του συγκεκριμένου assay.</li></ul></details>
@@ -3827,7 +3834,7 @@ h2 {
       { id: "mist", name: "Mist Garden", mode: "light", swatch: "#3d7a62" }
     ];
     let db = null;
-    let state = { settings: { apiKey: "", model: DEFAULT_MODEL, theme: "obsidian" }, sessions: [], activeId: null };
+    let state = { settings: { apiKey: "", model: DEFAULT_MODEL, theme: "obsidian" }, sessions: [], activeId: null, diseaseDeck: { cards: [], generatedAt: null, batches: [] } };
     let currentChapter = 0, currentTab = "home", examTimer = null, activeExam = null, busy = false;
     const chapterGenerationJobs = new Map();
     let studySourceFiles = [];
@@ -3906,6 +3913,7 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       try { await openDB(); const saved = await getRecord("data", "app"); if (saved) state = { ...state, ...saved }; }
       catch (e) { toast("Δεν ήταν δυνατή η πρόσβαση στην τοπική βάση δεδομένων."); }
       if (!state.settings) state.settings = {};
+      ensureDiseaseDeck();
       if (!state.settings.model || !FREE_STANDARD_MODELS.includes(state.settings.model)) state.settings.model = DEFAULT_MODEL;
       ensureMedicalModePreference();
       if (typeof state.settings.notificationsEnabled !== "boolean") state.settings.notificationsEnabled = false;
@@ -4380,7 +4388,7 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       const previousTab=currentTab;
       if (tab !== "flashcards" && flashRun?.running) pauseFlashcards(true);
       if (window.matchMedia("(max-width: 820px)").matches) $("mobileStudyTools").open = false;
-      const globalTabs = ["home", "library", "calendar", "settings", "create", "analytics"];
+      const globalTabs = ["home", "library", "calendar", "settings", "create", "analytics", "diseasecards"];
       if (!globalTabs.includes(tab) && !activeSession()) tab = "home";
       document.querySelectorAll(".workspace-content > section").forEach(el => el.classList.add("hidden"));
       const target = $("tab-" + tab); if (target) target.classList.remove("hidden");
@@ -4411,6 +4419,7 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       if (tab === "mistakes") renderMistakeJournal();
       if (tab === "cases") renderClinicalCases();
       if (tab === "coach") renderCoachPage();
+      if (tab === "diseasecards") renderDiseaseCards();
       if (tab === "analytics") renderAnalytics();
       if (tab === "calendar") renderCalendar();
       renderStudyFlowDock();
@@ -6495,6 +6504,20 @@ Checklist: ${JSON.stringify(targets)}
       } finally { button.disabled = false; }
     }
 
+    /* ---------------- INDEPENDENT CORE DISEASE FLASHCARDS ---------------- */
+let diseaseCardIndex=0,diseaseCardOrder=[];
+function ensureDiseaseDeck(){if(!state.diseaseDeck||!Array.isArray(state.diseaseDeck.cards))state.diseaseDeck={cards:[],generatedAt:null,batches:[]};if(!Array.isArray(state.diseaseDeck.batches))state.diseaseDeck.batches=[];}
+function renderDiseaseCards(){ensureDiseaseDeck();const a=state.diseaseDeck.cards;$("diseaseDeckCount").textContent=a.length+" ανεξάρτητες κάρτες";$("diseaseDeckStatus").textContent=state.diseaseDeck.generatedAt?"Αρχική συλλογή: "+new Date(state.diseaseDeck.generatedAt).toLocaleString("el-GR")+". Δεν ξαναφορτώνεται κατά το άνοιγμα.":"Δεν έχει δημιουργηθεί ακόμη η αρχική συλλογή.";$("diseaseGameEmpty").classList.toggle("hidden",a.length>0);$("diseaseGame").classList.toggle("hidden",!a.length);$("diseaseGenerateBtn").disabled=a.length>0;$("diseaseGenerateBtn").textContent=a.length?"✓ Η αρχική συλλογή δημιουργήθηκε":"✨ Δημιουργία 100 ασθενειών";if(!a.length){$("diseaseDeckList").innerHTML="<p class=hint>Δεν υπάρχουν ακόμη κάρτες.</p>";return;}if(!diseaseCardOrder.length||diseaseCardOrder.length!==a.length)diseaseCardOrder=a.map((_,i)=>i);diseaseCardIndex=Math.min(diseaseCardIndex,diseaseCardOrder.length-1);const c=a[diseaseCardOrder[diseaseCardIndex]];$("diseaseCardCounter").textContent="Κάρτα "+(diseaseCardIndex+1)+"/"+diseaseCardOrder.length;$("diseaseCardSpecialty").textContent=c.specialty||"Γενική Ιατρική";$("diseaseCardProgress").style.width=((diseaseCardIndex+1)/diseaseCardOrder.length*100)+"%";$("diseaseQuestion").innerHTML="<h4>WHEN TO THINK OF IT</h4><p>"+esc(c.whenToThink)+"</p><h4>HOW TO FIND OUT</h4><p>"+esc(c.howToFindOut)+"</p><h4>HOW TO MANAGE</h4><p>"+esc(c.howToManage)+"</p>";$("diseaseAnswer").textContent=c.disease;$("diseaseFlashcard").classList.remove("flipped");$("diseaseDeckFilter").textContent="Το ήξερα: "+a.filter(x=>x.known).length+" · Για επανάληψη: "+a.filter(x=>x.needsReview).length;$("diseaseDeckList").innerHTML=a.map((x,i)=>"<div class=flashcard-manager-item><div><strong>"+esc(x.disease)+"</strong><p class=hint>"+esc(x.specialty||"")+" · "+(x.known?"Το ήξερα":x.needsReview?"Για επανάληψη":"Δεν αξιολογήθηκε")+"</p></div><button class='btn small' onclick='goToDiseaseCard("+i+")'>Άνοιγμα</button></div>").join("");}
+function flipDiseaseCard(){$("diseaseFlashcard").classList.toggle("flipped");}
+function goToDiseaseCard(i){diseaseCardOrder=state.diseaseDeck.cards.map((_,j)=>j);diseaseCardIndex=i;renderDiseaseCards();}
+function moveDiseaseCard(d){if(!diseaseCardOrder.length)return;diseaseCardIndex=(diseaseCardIndex+d+diseaseCardOrder.length)%diseaseCardOrder.length;renderDiseaseCards();}
+async function rateDiseaseCard(known){const c=state.diseaseDeck.cards[diseaseCardOrder[diseaseCardIndex]];if(!c)return;c.known=!!known;c.needsReview=!known;c.reviewedAt=new Date().toISOString();c.reviewCount=(Number(c.reviewCount)||0)+1;await saveState();moveDiseaseCard(1);}
+function shuffleDiseaseDeck(){diseaseCardOrder=state.diseaseDeck.cards.map((_,i)=>i).sort(()=>Math.random()-.5);diseaseCardIndex=0;renderDiseaseCards();}
+const DISEASE_SCHEMA={type:"object",properties:{cards:{type:"array",items:{type:"object",properties:{disease:{type:"string"},specialty:{type:"string"},whenToThink:{type:"string"},howToFindOut:{type:"string"},howToManage:{type:"string"}},required:["disease","specialty","whenToThink","howToFindOut","howToManage"]}}},required:["cards"]};
+async function requestDiseaseBatch(topic,count,exclude){const prompt="Δημιούργησε ακριβώς "+count+" υψηλής προτεραιότητας κλινικές ασθένειες για τελειόφοιτο 6ου έτους Ιατρικής. Πεδίο: "+topic+". Ελληνικά με καθιερωμένη ιατρική ορολογία. Απέκλεισε διπλότυπα: "+(exclude.join(", ")||"κανένα")+". Κάθε κάρτα είναι μία συγκεκριμένη διάγνωση και το όνομά της δεν πρέπει να εμφανίζεται στα πεδία ερώτησης. whenToThink: ιστορικό, συμπτώματα, σημεία, red flags και παράγοντες κινδύνου. howToFindOut: πρακτική διερεύνηση, αρχικές/επιβεβαιωτικές εξετάσεις, βασικά ευρήματα και κριτήρια χωρίς επινόηση thresholds. howToManage: αρχική σταθεροποίηση, πρώτης γραμμής και ειδική θεραπεία, επείγουσες ενέργειες και παρακολούθηση. Κάλυψε συχνές, επικίνδυνες και κλινικά σημαντικές παθήσεις ισορροπημένα στις ειδικότητες. Κάθε πεδίο 35-65 λέξεις, ουσιαστικό. Δήλωσε όπου τοπικά πρωτόκολλα/αντιβιογράμματα υπερισχύουν.";const r=await gemini(prompt,{tokens:count===100?12000:5000,noCache:true,responseSchema:DISEASE_SCHEMA,button:document.activeElement?.closest?.("button")});const d=extractJSON(r.text);const a=Array.isArray(d.cards)?d.cards:[];const clean=a.filter(x=>x&&x.disease&&x.whenToThink&&x.howToFindOut&&x.howToManage).map(x=>({id:newId(),disease:String(x.disease).trim(),specialty:String(x.specialty||topic),whenToThink:String(x.whenToThink).trim(),howToFindOut:String(x.howToFindOut).trim(),howToManage:String(x.howToManage).trim(),known:false,needsReview:false,reviewCount:0}));if(clean.length!==count)throw Error("Ελήφθησαν "+clean.length+" έγκυρες κάρτες αντί "+count+". Δεν αποθηκεύτηκε μερική συλλογή.");return clean;}
+async function generateCoreDiseaseDeck(){ensureDiseaseDeck();if(state.diseaseDeck.cards.length){toast("Η αρχική συλλογή υπάρχει ήδη.");return;}const b=$("diseaseGenerateBtn");setBusy(b,true,"Δημιουργία 100 καρτών…");try{const cards=await requestDiseaseBatch("Όλες οι βασικές κλινικές ειδικότητες",100,[]);state.diseaseDeck={cards:cards,generatedAt:new Date().toISOString(),batches:[{topic:"Βασικές ασθένειες",count:100,createdAt:new Date().toISOString()}]};await saveState();diseaseCardOrder=cards.map((_,i)=>i);diseaseCardIndex=0;renderDiseaseCards();toast("Οι 100 κάρτες αποθηκεύτηκαν.");}catch(e){toast("Αποτυχία δημιουργίας: "+e.message);}finally{setBusy(b,false);}}
+async function addDiseaseSpecialtyBatch(){ensureDiseaseDeck();const topic=$("diseaseSpecialtyInput").value.trim();if(!topic){toast("Γράψε ειδικότητα ή πεδίο.");return;}const b=$("diseaseAddBtn");setBusy(b,true,"Δημιουργία 20 καρτών…");try{const a=await requestDiseaseBatch(topic,20,state.diseaseDeck.cards.map(x=>x.disease));state.diseaseDeck.cards.push(...a);state.diseaseDeck.batches.push({topic:topic,count:a.length,createdAt:new Date().toISOString()});await saveState();$("diseaseSpecialtyInput").value="";diseaseCardOrder=state.diseaseDeck.cards.map((_,i)=>i);diseaseCardIndex=state.diseaseDeck.cards.length-a.length;renderDiseaseCards();}catch(e){toast("Αποτυχία προσθήκης: "+e.message);}finally{setBusy(b,false);}}
+
     /* ---------------- FLASHCARDS ---------------- */
 
     /* ============================================================
@@ -7191,7 +7214,7 @@ async function startExam() {
       const settings = state.settings || {};
       return {
         app: "AI-tos", version: 1, updatedAt: state.syncUpdatedAt || "", activeId: state.activeId || null,
-        sessions: state.sessions || [],
+        sessions: state.sessions || [], diseaseDeck: state.diseaseDeck || { cards: [], generatedAt: null, batches: [] },
         backupPath: state.settings?.dropbox?.lastBackupPath || "",
         preferences: { model: settings.model || "", theme: settings.theme || "", mode: settings.mode || "", medicalMode: !!settings.medicalMode, notificationsEnabled: !!settings.notificationsEnabled }
       };
@@ -7235,6 +7258,7 @@ async function startExam() {
       const apiKey = state.settings.apiKey || "";
       const dropbox = state.settings.dropbox;
       state.sessions = remote.sessions;
+      state.diseaseDeck = remote.diseaseDeck && Array.isArray(remote.diseaseDeck.cards) ? remote.diseaseDeck : { cards: [], generatedAt: null, batches: [] };
       state.activeId = remote.activeId || null;
       state.syncUpdatedAt = remote.updatedAt || new Date().toISOString();
       if (remote.backupPath) dropboxConfig().lastBackupPath = remote.backupPath;
