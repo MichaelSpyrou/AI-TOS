@@ -3420,7 +3420,7 @@ html[data-theme^="avengers-"]{--hero-symbol:none;--hero-art-text:none}
 /* v20.24 — full-surface disease card flipping + Hundred Acre Wood themes */
 html[data-theme="pooh-winnie"]{--bg:#21180e;--panel:#352515;--panel2:#49321b;--text:#fff3d4;--muted:#e3c58d;--accent:#E8A317;--accent2:#F6D36B;--border:#765022;--hero-font:"Trebuchet MS",sans-serif}
 html[data-theme="pooh-piglet"]{--bg:#2b1822;--panel:#402433;--panel2:#583246;--text:#fff0f5;--muted:#e9b9cb;--accent:#E88BAA;--accent2:#F7C6D8;--border:#87516a;--hero-font:"Trebuchet MS",sans-serif}
-html[data-theme="pooh-tigger"]{--bg:#17100c;--panel:#24170f;--panel2:#332014;--text:#fff5e9;--muted:#d9b99a;--accent:#F58220;--accent2:#FFC15A;--border:#75401f;--hero-font:"Trebuchet MS",sans-serif}
+html[data-theme="pooh-tigger"]{--bg:#120d09;--panel:#21160f;--panel2:#302014;--text:#fff5e9;--muted:#d9b99a;--accent:#F58220;--accent2:#FFC15A;--border:#75401f;--hero-font:"Manrope",sans-serif}
 html[data-theme="pooh-rabbit"]{--bg:#172019;--panel:#243326;--panel2:#314633;--text:#f2f6e8;--muted:#c0d0ad;--accent:#8BA66A;--accent2:#D7C27A;--border:#526b48;--hero-font:"Trebuchet MS",sans-serif}
 html[data-theme^="pooh-"] body{font-family:var(--hero-font),system-ui,sans-serif!important;background-image:radial-gradient(ellipse at 85% 12%,color-mix(in srgb,var(--accent) 23%,transparent),transparent 36%),linear-gradient(140deg,var(--bg),var(--panel) 62%,var(--bg))!important}
 html[data-theme^="pooh-"] h1,html[data-theme^="pooh-"] h2,html[data-theme^="pooh-"] h3,html[data-theme^="pooh-"] .brand,html[data-theme^="pooh-"] .page-heading h1{font-family:var(--hero-font),system-ui,sans-serif!important}
@@ -3429,88 +3429,65 @@ body.honey-decor-active #holidaySnowHeader,body.honey-decor-active #holidaySnow,
 body.honey-decor-active #holidaySnowHeader:before,body.honey-decor-active #holidaySnowHeader:after,body.honey-decor-active #holidaySnow:before,body.honey-decor-active #holidaySnow:after,body.honey-decor-active #holidaySnowMobile:before,body.honey-decor-active #holidaySnowMobile:after{inset:-120% 0 0!important;background-repeat:repeat!important;background-size:170px 190px,250px 270px,330px 350px!important;background-image:radial-gradient(ellipse 4px 7px at 22px 35px,#F6B51B 95%,transparent),radial-gradient(ellipse 3px 6px at 90px 110px,#D98A08 95%,transparent),radial-gradient(ellipse 5px 8px at 155px 75px,#F9D15A 95%,transparent)!important;animation:honeyRainFall 8s linear infinite!important}
 body.honey-decor-active #holidaySnowHeader:after,body.honey-decor-active #holidaySnow:after,body.honey-decor-active #holidaySnowMobile:after{background-size:230px 250px,310px 330px,390px 410px!important;opacity:.68!important;animation-duration:12s!important;animation-delay:-5s!important}
 @keyframes honeyRainFall{from{transform:translate3d(-12px,-12%,0)}to{transform:translate3d(20px,58%,0)}}
-body.honey-decor-active #holidayMistletoe .holiday-sprig{font-size:0!important;filter:drop-shadow(0 4px 5px #0008)}
-body.honey-decor-active #holidayMistletoe .holiday-sprig:before{content:"🍯"!important;position:absolute;left:0;top:0;font-size:clamp(30px,3.2vw,40px);line-height:1}
+body.honey-decor-active #holidayMistletoe .holiday-sprig{font-size:clamp(30px,3vw,40px)!important;filter:drop-shadow(0 4px 6px #6b3b0a99)}
+body.honey-decor-active #holidayMistletoe .holiday-sprig:before{content:none!important;display:none!important}
 body.honey-decor-active #holidayMistletoe .holiday-sprig:after{content:none!important;display:none!important}
 @media(prefers-reduced-motion:reduce){body.honey-decor-active #holidaySnowHeader:before,body.honey-decor-active #holidaySnowHeader:after,body.honey-decor-active #holidaySnow:before,body.honey-decor-active #holidaySnow:after,body.honey-decor-active #holidaySnowMobile:before,body.honey-decor-active #holidaySnowMobile:after{animation:none!important}}
 /* Clicks inside the scrollable clinical text now bubble to the entire card; scrolling remains native. */
 #diseaseGame #diseaseFlashcard .flash-text-scroll{cursor:pointer}
 
-/* v20.25 — polished honey glaze + premium Tigger tiger-stripe finish */
+/* v20.25 — premium honey glaze, Tiger Noir and full-card tap targets */
 html[data-theme="pooh-tigger"] body{
  background-image:
-  repeating-linear-gradient(112deg,transparent 0 46px,#08070624 47px 52px,transparent 54px 91px),
-  repeating-linear-gradient(112deg,transparent 0 118px,#f9a34a12 120px 123px,transparent 126px 176px),
-  radial-gradient(ellipse at 86% 12%,#f5822033,transparent 34%),
-  linear-gradient(145deg,#120d09,#29180f 58%,#100c09)!important;
+  repeating-linear-gradient(112deg,transparent 0 58px,#05040338 59px 66px,transparent 68px 116px),
+  repeating-linear-gradient(112deg,transparent 0 154px,#f9a34a12 156px 160px,transparent 163px 230px),
+  radial-gradient(ellipse at 86% 9%,#f5822038,transparent 34%),
+  linear-gradient(145deg,#100b08 0%,#26170e 56%,#0d0907 100%)!important;
 }
-html[data-theme="pooh-tigger"] .card,
-html[data-theme="pooh-tigger"] .academy-panel{
- border-color:#75401f!important;
- box-shadow:inset 0 1px #ffc15a14,0 12px 30px #0005!important;
+html[data-theme="pooh-tigger"] .card,html[data-theme="pooh-tigger"] .academy-panel{
+ border-color:#75401f!important;box-shadow:inset 0 1px #ffc15a18,0 14px 32px #0006!important;
 }
-html[data-theme="pooh-tigger"] button.primary{
- background:linear-gradient(145deg,#f58220,#a94813)!important;
- border-color:#ffbd66!important;color:#fff8ee!important;
+html[data-theme="pooh-tigger"] .btn.primary,html[data-theme="pooh-tigger"] button.primary{
+ background:linear-gradient(145deg,#f58220 0%,#c45b16 55%,#8d3b10 100%)!important;
+ border:1px solid #ffbd66!important;color:#fff8ee!important;
+ box-shadow:inset 0 1px #fff4d044,0 5px 16px #a84a1b30!important;
 }
-html[data-theme="pooh-tigger"] .brand,
-html[data-theme="pooh-tigger"] .page-heading h1{
- text-shadow:0 2px 18px #f5822033;
-}
-/* Layered amber-gold streams: rounded ends, warm depth and narrow specular highlights. */
-body.honey-decor-active #holidaySnowHeader,
-body.honey-decor-active #holidaySnow,
-body.honey-decor-active #holidaySnowMobile{
+html[data-theme="pooh-tigger"] .brand,html[data-theme="pooh-tigger"] .page-heading h1{text-shadow:0 2px 20px #f5822038}
+/* Amber droplets and glossy, irregular top-edge glaze. */
+body.honey-decor-active #holidaySnowHeader,body.honey-decor-active #holidaySnow,body.honey-decor-active #holidaySnowMobile{display:block!important;opacity:1!important;overflow:hidden!important}
+body.honey-decor-active #holidaySnowHeader:before,body.honey-decor-active #holidaySnow:before,body.honey-decor-active #holidaySnowMobile:before{
+ inset:-125% 0 0!important;background-repeat:repeat!important;background-size:170px 190px,250px 270px,330px 350px!important;
  background-image:
-  linear-gradient(90deg,transparent 0 7%,#f5ad25 7.2% 7.8%,#fff0a0 8% 8.25%,#bd710b 8.7% 9.1%,transparent 9.5% 100%),
-  linear-gradient(180deg,#f5b52b 0%,#d9850c 72%,#f6c94e 100%);
- background-size:190px 74px,100% 5px;
- background-position:0 0,0 0;
- background-repeat:repeat-x,no-repeat;
- filter:drop-shadow(0 2px 5px #8d510a66);
+ radial-gradient(ellipse 4px 8px at 22px 35px,#fff0a0 0 24%,#f4b52b 48%,#bd710b 82%,transparent 100%),
+ radial-gradient(ellipse 3px 7px at 90px 110px,#ffe58b 0 22%,#e99a16 52%,#a85b08 85%,transparent 100%),
+ radial-gradient(ellipse 5px 9px at 155px 75px,#fff2b0 0 20%,#f5bd38 52%,#b86a09 86%,transparent 100%)!important;
+ animation:honeyRainFall 7.5s linear infinite!important;filter:drop-shadow(0 2px 3px #8b500b88);
 }
-body.honey-decor-active #holidaySnowHeader:before,
-body.honey-decor-active #holidaySnow:before,
-body.honey-decor-active #holidaySnowMobile:before{
- inset:-120% 0 0!important;
- background-repeat:repeat!important;
- background-size:170px 190px,250px 270px,330px 350px!important;
- background-image:
-  radial-gradient(ellipse 4px 7px at 22px 35px,#ffe18a 0 35%,#e99a16 72%,transparent 100%),
-  radial-gradient(ellipse 3px 6px at 90px 110px,#ffd15b 0 30%,#c77b0b 76%,transparent 100%),
-  radial-gradient(ellipse 5px 8px at 155px 75px,#fff0a0 0 26%,#e49a17 74%,transparent 100%)!important;
- animation:honeyRainFall 8s linear infinite!important;
- filter:drop-shadow(0 2px 3px #8b500b88);
+body.honey-decor-active #holidaySnowHeader:after,body.honey-decor-active #holidaySnow:after,body.honey-decor-active #holidaySnowMobile:after{
+ content:""!important;position:absolute!important;inset:0 0 auto!important;height:38px!important;
+ background:
+ radial-gradient(ellipse 11px 18px at 9% 100%,#e99a18 0 66%,transparent 73%),
+ radial-gradient(ellipse 8px 14px at 24% 100%,#f3b52d 0 65%,transparent 73%),
+ radial-gradient(ellipse 13px 22px at 43% 100%,#d9850c 0 65%,transparent 73%),
+ radial-gradient(ellipse 9px 16px at 62% 100%,#f6c94e 0 65%,transparent 73%),
+ radial-gradient(ellipse 12px 20px at 81% 100%,#d9850c 0 65%,transparent 73%),
+ linear-gradient(180deg,#fff0a0 0%,#f7c64a 13%,#e99a18 46%,#a85b08 88%,#f2b52b 100%)!important;
+ background-size:100% 100%!important;box-shadow:0 3px 6px #75400666,inset 0 2px 2px #fff4bb99!important;
+ border-radius:0 0 46% 38% / 0 0 20% 18%!important;opacity:.98!important;
+ animation:honeyGlazeFlow 6.5s ease-in-out infinite alternate!important;filter:drop-shadow(0 2px 4px #8a4c0a99);
 }
-body.honey-decor-active #holidaySnowHeader:after,
-body.honey-decor-active #holidaySnow:after,
-body.honey-decor-active #holidaySnowMobile:after{
- inset:0!important;
- background-repeat:repeat-x!important;
- background-size:210px 118px,310px 152px,390px 132px!important;
- background-position:18px 0,92px 0,168px 0!important;
- background-image:
-  radial-gradient(ellipse 9px 13px at 50% 100%,#e18b10 0 62%,transparent 70%),
-  linear-gradient(180deg,#ffe68a 0%,#f7bd36 16%,#c97808 78%,#f4b52d 100%),
-  linear-gradient(90deg,transparent 0 23%,#fff1a7 27%,#fff1a7 30%,transparent 36%)!important;
- animation:honeyGlazeFlow 7s ease-in-out infinite alternate!important;
- filter:drop-shadow(0 3px 5px #7a430b99);
- opacity:.96!important;
-}
-@keyframes honeyGlazeFlow{
- 0%{background-position:18px 0,92px 0,168px 0;transform:translateY(-2px)}
- 100%{background-position:34px 3px,78px 2px,190px 1px;transform:translateY(3px)}
-}
-body.honey-decor-active #holidayMistletoe .holiday-sprig:before{
- filter:drop-shadow(0 3px 4px #6f3b0a88);
-}
+@keyframes honeyRainFall{from{transform:translate3d(-10px,-10%,0)}to{transform:translate3d(18px,58%,0)}}
+@keyframes honeyGlazeFlow{0%{transform:translateY(-1px);filter:drop-shadow(0 2px 3px #8a4c0a88) brightness(1)}100%{transform:translateY(3px);filter:drop-shadow(0 4px 6px #8a4c0aaa) brightness(1.07)}}
+body.honey-decor-active #holidayMistletoe .holiday-sprig{text-shadow:0 1px 1px #fff0a0,0 4px 7px #713d0a99}
+/* Click anywhere on either flashcard face; keep vertical scrolling usable. */
+#flashCard,#diseaseGame #diseaseFlashcard{cursor:pointer;touch-action:pan-y}
+#flashCard .flash-face,#diseaseGame #diseaseFlashcard .flash-face,
+#flashCard .flash-text-scroll,#diseaseGame #diseaseFlashcard .flash-text-scroll{cursor:pointer;touch-action:pan-y}
+#flashCard .flash-text-scroll *,#diseaseGame #diseaseFlashcard .flash-text-scroll *{cursor:pointer}
 @media(prefers-reduced-motion:reduce){
- body.honey-decor-active #holidaySnowHeader:before,
- body.honey-decor-active #holidaySnowHeader:after,
- body.honey-decor-active #holidaySnow:before,
- body.honey-decor-active #holidaySnow:after,
- body.honey-decor-active #holidaySnowMobile:before,
- body.honey-decor-active #holidaySnowMobile:after{animation:none!important}
+ body.honey-decor-active #holidaySnowHeader:before,body.honey-decor-active #holidaySnowHeader:after,
+ body.honey-decor-active #holidaySnow:before,body.honey-decor-active #holidaySnow:after,
+ body.honey-decor-active #holidaySnowMobile:before,body.honey-decor-active #holidaySnowMobile:after{animation:none!important}
 }
 </style>
 </head>
@@ -4043,7 +4020,7 @@ body.honey-decor-active #holidayMistletoe .holiday-sprig:before{
 <div class="page-heading"><span class="page-eyebrow">Independent clinical recall</span><h1>🧠 100 βασικές ασθένειες</h1><p class="muted">Αυτόνομη συλλογή επανάληψης. Δεν συνδέεται με κεφάλαια, πρόοδο, flashcards ή στατιστικά της μελέτης.</p></div>
 <div class="card"><div class="toolbar" style="justify-content:space-between"><div><strong id="diseaseDeckCount">Δεν έχει δημιουργηθεί συλλογή</strong><p id="diseaseDeckStatus" class="hint">Η αρχική συλλογή δημιουργείται μία φορά από το Gemini και αποθηκεύεται.</p></div><div class="actions"><button class="btn primary" id="diseaseGenerateBtn" onclick="generateCoreDiseaseDeck()">✨ Δημιουργία επιμελημένων 200 καρτών</button><button class="btn danger" onclick="deleteAllDiseaseCards()">⌫ Διαγραφή όλων των καρτών</button></div></div><div class="actions"><button class="btn" onclick="newDiseaseCard()">＋ Νέα κάρτα</button><button class="btn" onclick="shuffleDiseaseDeck()">Ανακάτεμα</button></div><p id="diseaseDeckFilter" class="hint"></p><div class="notice"><strong>Επιμελημένος κατάλογος 200 κλινικών οντοτήτων</strong><p class="hint">20 πεδία, με χρόνιες, υποξείες και οξείες παθήσεις.</p><details><summary>Προβολή καταλόγου</summary><ol><li>Στεφανιαία νόσος και χρόνια στηθάγχη — Καρδιολογία</li><li>Οξύ στεφανιαίο σύνδρομο — Καρδιολογία</li><li>Καρδιακή ανεπάρκεια με μειωμένο κλάσμα — Καρδιολογία</li><li>Καρδιακή ανεπάρκεια με διατηρημένο κλάσμα — Καρδιολογία</li><li>Κολπική μαρμαρυγή — Καρδιολογία</li><li>Υπερκοιλιακή ταχυκαρδία — Καρδιολογία</li><li>Κοιλιακή ταχυκαρδία — Καρδιολογία</li><li>Κολποκοιλιακός αποκλεισμός — Καρδιολογία</li><li>Στένωση αορτικής βαλβίδας — Καρδιολογία</li><li>Λοιμώδης ενδοκαρδίτιδα — Καρδιολογία</li><li>Χρόνια αποφρακτική πνευμονοπάθεια — Αναπνευστικό</li><li>Βρογχεκτασίες — Αναπνευστικό</li><li>Πνευμονία κοινότητας — Αναπνευστικό</li><li>Νοσοκομειακή πνευμονία — Αναπνευστικό</li><li>Φυματίωση — Αναπνευστικό</li><li>Καρκίνος πνεύμονα — Αναπνευστικό</li><li>Πνευμονική εμβολή — Αναπνευστικό</li><li>Διάμεση πνευμονοπάθεια — Αναπνευστικό</li><li>Αποφρακτική υπνική άπνοια — Αναπνευστικό</li><li>Γαστροοισοφαγική παλινδρόμηση — Γαστρεντερολογία</li><li>Πεπτικό έλκος — Γαστρεντερολογία</li><li>Κοιλιοκάκη — Γαστρεντερολογία</li><li>Νόσος Crohn — Γαστρεντερολογία</li><li>Ελκώδης κολίτιδα — Γαστρεντερολογία</li><li>Εκκολπωματίτιδα — Γαστρεντερολογία</li><li>Οξεία παγκρεατίτιδα — Γαστρεντερολογία</li><li>Χρόνια παγκρεατίτιδα — Γαστρεντερολογία</li><li>Σύνδρομο ευερέθιστου εντέρου — Γαστρεντερολογία</li><li>Χρόνια δυσκοιλιότητα — Γαστρεντερολογία</li><li>Κίρρωση ήπατος — Ηπατολογία</li><li>Λιπώδης νόσος ήπατος — Ηπατολογία</li><li>Αλκοολική ηπατοπάθεια — Ηπατολογία</li><li>Αυτοάνοση ηπατίτιδα — Ηπατολογία</li><li>Πρωτοπαθής χολική χολαγγειίτιδα — Ηπατολογία</li><li>Ηπατίτιδα Β — Ηπατολογία</li><li>Ηπατίτιδα C — Ηπατολογία</li><li>Οξεία ηπατική ανεπάρκεια — Ηπατολογία</li><li>Χοληδοχολιθίαση — Ηπατολογία</li><li>Χρόνια νεφρική νόσος — Νεφρολογία</li><li>Οξεία νεφρική βλάβη — Νεφρολογία</li><li>Διαβητική νεφροπάθεια — Νεφρολογία</li><li>IgA νεφροπάθεια — Νεφρολογία</li><li>Νεφρωσικό σύνδρομο — Νεφρολογία</li><li>Νεφριτικό σύνδρομο — Νεφρολογία</li><li>Πολυκυστική νόσος νεφρών — Νεφρολογία</li><li>Πυελονεφρίτιδα — Νεφρολογία</li><li>Νεφρολιθίαση — Νεφρολογία</li><li>Ταχέως εξελισσόμενη σπειραματονεφρίτιδα — Νεφρολογία</li><li>Σακχαρώδης διαβήτης τύπου 1 — Ενδοκρινολογία</li><li>Σακχαρώδης διαβήτης τύπου 2 — Ενδοκρινολογία</li><li>Υπερωσμωτική υπεργλυκαιμική κατάσταση — Ενδοκρινολογία</li><li>Υποθυρεοειδισμός — Ενδοκρινολογία</li><li>Υπερθυρεοειδισμός και νόσος Graves — Ενδοκρινολογία</li><li>Όζοι και καρκίνος θυρεοειδούς — Ενδοκρινολογία</li><li>Πρωτοπαθής υπερπαραθυρεοειδισμός — Ενδοκρινολογία</li><li>Επινεφριδιακή ανεπάρκεια — Ενδοκρινολογία</li><li>Σύνδρομο Cushing — Ενδοκρινολογία</li><li>Σιδηροπενική αναιμία — Αιματολογία</li><li>Αναιμία χρονίας νόσου — Αιματολογία</li><li>Μεγαλοβλαστική αναιμία — Αιματολογία</li><li>Αιμολυτική αναιμία — Αιματολογία</li><li>Δρεπανοκυτταρική νόσος — Αιματολογία</li><li>Θαλασσαιμία — Αιματολογία</li><li>Ανοσολογική θρομβοπενία — Αιματολογία</li><li>Θρομβωτική θρομβοπενική πορφύρα — Αιματολογία</li><li>Οξεία μυελογενής λευχαιμία — Αιματολογία</li><li>Χρόνια λεμφοκυτταρική λευχαιμία — Αιματολογία</li><li>Οξεία λεμφοβλαστική λευχαιμία — Ογκολογία</li><li>Πολλαπλό μυέλωμα — Ογκολογία</li><li>Λέμφωμα Hodgkin — Ογκολογία</li><li>Μυελοδυσπλαστικό σύνδρομο — Ογκολογία</li><li>Αληθής πολυκυτταραιμία — Ογκολογία</li><li>Καρκίνος μαστού — Ογκολογία</li><li>Καρκίνος παχέος εντέρου — Ογκολογία</li><li>Καρκίνος προστάτη — Ογκολογία</li><li>Καρκίνος παγκρέατος — Ογκολογία</li><li>Ρευματοειδής αρθρίτιδα — Ρευματολογία</li><li>Συστηματικός ερυθηματώδης λύκος — Ρευματολογία</li><li>Συστηματική σκλήρυνση — Ρευματολογία</li><li>Σύνδρομο Sjögren — Ρευματολογία</li><li>Πολυμυοσίτιδα και δερματομυοσίτιδα — Ρευματολογία</li><li>Αγγειίτιδα ANCA — Ρευματολογία</li><li>Κροταφική αρτηρίτιδα — Ρευματολογία</li><li>Αγκυλοποιητική σπονδυλίτιδα — Ρευματολογία</li><li>Ουρική αρθρίτιδα — Ρευματολογία</li><li>Οστεοαρθρίτιδα — Ρευματολογία</li><li>Σήψη και σηπτική καταπληξία — Λοιμώξεις</li><li>Μηνιγγίτιδα — Λοιμώξεις</li><li>Εγκεφαλίτιδα από HSV — Λοιμώξεις</li><li>Λοίμωξη HIV και AIDS — Λοιμώξεις</li><li>Ελονοσία — Λοιμώξεις</li><li>Ουρολοίμωξη — Λοιμώξεις</li><li>Κυτταρίτιδα και ερυσίπελας — Λοιμώξεις</li><li>Οστεομυελίτιδα — Λοιμώξεις</li><li>Clostridioides difficile κολίτιδα — Λοιμώξεις</li><li>Ισχαιμικό αγγειακό εγκεφαλικό επεισόδιο — Νευρολογία</li><li>Ενδοεγκεφαλική αιμορραγία — Νευρολογία</li><li>Επιληψία — Νευρολογία</li><li>Νόσος Parkinson — Νευρολογία</li><li>Νόσος Alzheimer — Νευρολογία</li><li>Πολλαπλή σκλήρυνση — Νευρολογία</li><li>Ημικρανία — Νευρολογία</li><li>Αθροιστική κεφαλαλγία — Νευρολογία</li><li>Περιφερική πολυνευροπάθεια — Νευρολογία</li><li>Μυασθένεια gravis — Νευρολογία</li><li>Σύνδρομο Guillain–Barré — Ψυχιατρική</li><li>Πλάγια μυατροφική σκλήρυνση — Ψυχιατρική</li><li>Υπαραχνοειδής αιμορραγία — Ψυχιατρική</li><li>Παραλήρημα — Ψυχιατρική</li><li>Μείζων καταθλιπτική διαταραχή — Ψυχιατρική</li><li>Σχιζοφρένεια — Ψυχιατρική</li><li>Γενικευμένη αγχώδης διαταραχή — Ψυχιατρική</li><li>Διαταραχή πανικού — Ψυχιατρική</li><li>Μετατραυματική διαταραχή στρες — Ψυχιατρική</li><li>Ιδεοψυχαναγκαστική διαταραχή — Δερματολογία</li><li>Διαταραχή χρήσης αλκοόλ — Δερματολογία</li><li>Νευρογενής ανορεξία — Δερματολογία</li><li>Ατοπική δερματίτιδα — Δερματολογία</li><li>Ψωρίαση — Δερματολογία</li><li>Ακμή — Δερματολογία</li><li>Κνίδωση και αγγειοοίδημα — Δερματολογία</li><li>Πέμφιγα και πεμφιγοειδές — Δερματολογία</li><li>Φαρμακευτικό εξάνθημα και DRESS — Δερματολογία</li><li>Σύνδρομο Stevens–Johnson — Δερματολογία</li><li>Βασικοκυτταρικό καρκίνωμα — Γυναικολογία</li><li>Μελάνωμα — Γυναικολογία</li><li>Ενδομητρίωση — Γυναικολογία</li><li>Σύνδρομο πολυκυστικών ωοθηκών — Γυναικολογία</li><li>Ινομυώματα μήτρας — Γυναικολογία</li><li>Έκτοπη κύηση — Γυναικολογία</li><li>Φλεγμονώδης νόσος πυέλου — Γυναικολογία</li><li>Καρκίνος τραχήλου μήτρας — Γυναικολογία</li><li>Ανώμαλη μητρορραγία — Γυναικολογία</li><li>Σακχαρώδης διαβήτης κύησης — Μαιευτική</li><li>Πρόωρος τοκετός — Μαιευτική</li><li>Αποκόλληση πλακούντα — Μαιευτική</li><li>Προδρομικός πλακούντας — Μαιευτική</li><li>Αιμορραγία μετά τον τοκετό — Μαιευτική</li><li>Ενδομήτρια καθυστέρηση ανάπτυξης — Μαιευτική</li><li>Χολόσταση κύησης — Μαιευτική</li><li>Θρομβοεμβολική νόσος στην κύηση — Μαιευτική</li><li>Λοίμωξη στρεπτοκόκκου ομάδας Β — Μαιευτική</li><li>Υπερέμεση κύησης — Μαιευτική</li><li>Βρογχιολίτιδα — Παιδιατρική</li><li>Κρούπ — Παιδιατρική</li><li>Παιδικό άσθμα — Παιδιατρική</li><li>Οξεία μέση ωτίτιδα — Παιδιατρική</li><li>Νεογνικός ίκτερος — Παιδιατρική</li><li>Νεογνική σήψη — Παιδιατρική</li><li>Πυλωρική στένωση — Παιδιατρική</li><li>Διαβήτης τύπου 1 σε παιδιά — Παιδιατρική</li><li>Συγγενής κυανωτική καρδιοπάθεια — Παιδιατρική</li><li>Οξεία αναφυλαξία — Επείγουσα Ιατρική</li><li>Δηλητηρίαση από παρακεταμόλη — Επείγουσα Ιατρική</li><li>Θερμοπληξία — Επείγουσα Ιατρική</li><li>Υποθερμία — Επείγουσα Ιατρική</li><li>Οξεία υπερκαλιαιμία — Επείγουσα Ιατρική</li><li>Υπονατριαιμία — Επείγουσα Ιατρική</li><li>Υπογλυκαιμία — Επείγουσα Ιατρική</li><li>Οξεία ισχαιμία άκρου — Επείγουσα Ιατρική</li><li>Πνευμοθώρακας υπό τάση — Επείγουσα Ιατρική</li><li>Οξεία γαστρεντερική αιμορραγία — Επείγουσα Ιατρική</li><li>Κάταγμα ισχίου — Ορθοπαιδική</li><li>Σηπτική αρθρίτιδα — Ορθοπαιδική</li><li>Οσφυϊκή δισκοκήλη και ριζοπάθεια — Ορθοπαιδική</li><li>Σύνδρομο καρπιαίου σωλήνα — Ορθοπαιδική</li><li>Ρήξη πρόσθιου χιαστού — Ορθοπαιδική</li><li>Οστεονέκρωση μηριαίας κεφαλής — Ορθοπαιδική</li><li>Σύνδρομο διαμερίσματος — Ορθοπαιδική</li><li>Σπονδυλοδισκίτιδα — Ορθοπαιδική</li><li>Τενοντοπάθεια στροφικού πετάλου — Ορθοπαιδική</li><li>Καρκίνος νεφρού — Ουρολογία</li><li>Καρκίνος όρχεως — Ουρολογία</li><li>Συστροφή όρχεως — Ουρολογία</li><li>Υδροκήλη και κιρσοκήλη — Ουρολογία</li><li>Υπερδραστήρια κύστη — Ουρολογία</li><li>Ακράτεια ούρων — Ουρολογία</li><li>Οξεία επίσχεση ούρων — Ουρολογία</li><li>Στένωση ουρήθρας — Ουρολογία</li><li>Νόσος Peyronie — Ουρολογία</li><li>Στυτική δυσλειτουργία — Ουρολογία</li><li>Περιφερική αρτηριακή νόσος — Αγγειολογία</li><li>Χρόνια φλεβική ανεπάρκεια — Αγγειολογία</li><li>Εν τω βάθει φλεβοθρόμβωση — Αγγειολογία</li><li>Ανεύρυσμα κοιλιακής αορτής — Αγγειολογία</li><li>Οξύ αορτικό σύνδρομο — Αγγειολογία</li><li>Καρωτιδική στένωση — Αγγειολογία</li><li>Λεμφοίδημα — Αγγειολογία</li><li>Επιπολής θρομβοφλεβίτιδα — Αγγειολογία</li><li>Αγγειοπάθεια διαβήτη — Αγγειολογία</li><li>Γλαύκωμα ανοικτής γωνίας — Οφθαλμολογία και ΩΡΛ</li><li>Οξύ γλαύκωμα κλειστής γωνίας — Οφθαλμολογία και ΩΡΛ</li><li>Ηλικιακή εκφύλιση ωχράς — Οφθαλμολογία και ΩΡΛ</li><li>Διαβητική αμφιβληστροειδοπάθεια — Οφθαλμολογία και ΩΡΛ</li><li>Αποκόλληση αμφιβληστροειδούς — Οφθαλμολογία και ΩΡΛ</li><li>Ραγοειδίτιδα — Οφθαλμολογία και ΩΡΛ</li><li>Κερατίτιδα — Οφθαλμολογία και ΩΡΛ</li><li>Ενδοφθαλμίτιδα — Οφθαλμολογία και ΩΡΛ</li><li>Καταρράκτης — Οφθαλμολογία και ΩΡΛ</li><li>Οπτική νευρίτιδα — Οφθαλμολογία και ΩΡΛ</li></ol></details></div></div>
 <div id="diseaseGameEmpty" class="notice" style="margin-top:14px">Δεν υπάρχουν ακόμη κάρτες. Πάτησε «Δημιουργία επιμελημένων 200 καρτών» για το νέο deck.</div>
-<div id="diseaseGame" class="card hidden" style="margin-top:14px"><div class="toolbar" style="justify-content:space-between"><strong id="diseaseCardCounter"></strong><span id="diseaseCardSpecialty" class="session-tag"></span></div><div class="progress" style="margin:12px 0"><div id="diseaseCardProgress"></div></div><div class="flash-stage"><div id="diseaseFlashcard" class="flash-card" role="button" tabindex="0" aria-label="Πάτησε για να αποκαλύψεις τη διάγνωση" onclick="flipDiseaseCard(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipDiseaseCard(event)}"><div class="flash-face flash-front"><div class="flash-label">ΚΛΙΝΙΚΟ ΠΕΡΙΣΤΑΤΙΚΟ</div><div class="flash-text-scroll"><div id="diseaseQuestion" class="flash-text"></div></div><div class="flash-hint">Πάτησε στην κάρτα για να δεις τη διάγνωση ↻</div></div><div class="flash-face flash-back"><div class="flash-label">ΔΙΑΓΝΩΣΗ</div><div class="flash-text-scroll" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()"><div id="diseaseAnswer" class="flash-text"></div></div><div class="flash-hint">Πάτησε ξανά για να επιστρέψεις στην ερώτηση</div></div></div></div><div class="actions" style="justify-content:space-between"><button class="btn" onclick="moveDiseaseCard(-1)">← Προηγούμενη</button><button class="btn" onclick="moveDiseaseCard(1)">Επόμενη →</button></div><div class="actions" style="justify-content:center"><button class="btn danger" onclick="rateDiseaseCard(false)">↻ Επανάληψη</button><button class="btn primary" onclick="rateDiseaseCard(true)">✓ Το ήξερα</button></div></div>
+<div id="diseaseGame" class="card hidden" style="margin-top:14px"><div class="toolbar" style="justify-content:space-between"><strong id="diseaseCardCounter"></strong><span id="diseaseCardSpecialty" class="session-tag"></span></div><div class="progress" style="margin:12px 0"><div id="diseaseCardProgress"></div></div><div class="flash-stage"><div id="diseaseFlashcard" class="flash-card" role="button" tabindex="0" aria-label="Πάτησε για να αποκαλύψεις τη διάγνωση" onclick="flipDiseaseCard(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipDiseaseCard(event)}"><div class="flash-face flash-front"><div class="flash-label">ΚΛΙΝΙΚΟ ΠΕΡΙΣΤΑΤΙΚΟ</div><div class="flash-text-scroll"><div id="diseaseQuestion" class="flash-text"></div></div><div class="flash-hint">Πάτησε στην κάρτα για να δεις τη διάγνωση ↻</div></div><div class="flash-face flash-back"><div class="flash-label">ΔΙΑΓΝΩΣΗ</div><div class="flash-text-scroll"><div id="diseaseAnswer" class="flash-text"></div></div><div class="flash-hint">Πάτησε ξανά για να επιστρέψεις στην ερώτηση</div></div></div></div><div class="actions" style="justify-content:space-between"><button class="btn" onclick="moveDiseaseCard(-1)">← Προηγούμενη</button><button class="btn" onclick="moveDiseaseCard(1)">Επόμενη →</button></div><div class="actions" style="justify-content:center"><button class="btn danger" onclick="rateDiseaseCard(false)">↻ Επανάληψη</button><button class="btn primary" onclick="rateDiseaseCard(true)">✓ Το ήξερα</button></div></div>
 <div class="card" style="margin-top:14px"><div class="flashcard-manager-heading"><div><h3>Διαχείριση καρτών</h3><p class="hint">Αναζήτηση, επεξεργασία, διαγραφή και προσθήκη.</p></div><button class="btn small" onclick="newDiseaseCard()">＋ Νέα κάρτα</button></div><input id="diseaseManagerSearch" placeholder="Αναζήτηση διάγνωσης ή ειδικότητας" oninput="filterDiseaseCards(this.value)"><div id="diseaseDeckList" class="flashcard-manager-list" style="margin-top:10px"></div></div><div id="diseaseEditor" class="card hidden" style="margin-top:14px"><h3 id="diseaseEditTitle">Επεξεργασία κάρτας</h3><label>Κλινική οντότητα</label><input id="diseaseEditName"><label>Ειδικότητα</label><input id="diseaseEditSpecialty"><label>Πότε να την υποψιαστείς</label><textarea id="diseaseEditThink"></textarea><label>Πώς να τη διερευνήσεις</label><textarea id="diseaseEditFind"></textarea><label>Πώς να την αντιμετωπίσεις</label><textarea id="diseaseEditManage"></textarea><div class="actions"><button class="btn primary" onclick="saveDiseaseCardEdit()">Αποθήκευση</button><button class="btn" onclick="cancelDiseaseEdit()">Ακύρωση</button></div></div>
 </section>
 <section id="tab-analytics" class="hidden">
