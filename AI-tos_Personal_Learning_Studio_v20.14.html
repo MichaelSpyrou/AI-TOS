@@ -6945,73 +6945,90 @@ function getFlashChapterIndex() { return Number($("flashChapter").value || 0) }
     }
     async function generateFlashcards() {
       if (flashBusy) return;
-      const s = activeSession(); if (!s) { toast("Επίλεξε πρώτα μια συνεδρία."); return }
-      ensureSessionFields(s);
-      const index = getFlashChapterIndex(), chapter = s.chapters[index], count = Number($("flashCount").value);
-      const existing = getChapterFlashcards(s, index);
-      const btn = $("flashGenerateBtn"), status = $("flashGenerationStatus"); flashBusy = true; setBusy(btn, true, "Δημιουργία καρτών..."); if (status) { status.className = "notice"; status.textContent = "Το Gemini δημιουργεί τις κάρτες και ελέγχει τη δομή τους…"; }
-      const theory = chapter.content?.chunks?.map(chunk => `${chunk.title}\n${chunk.teach || ""}`).join("\n\n") || chapter.content?.theory || "Δεν υπάρχει παραγμένη θεωρία για αυτό το κεφάλαιο.";
-      const keyPoints = (chapter.content?.keyPoints || []).join("\n");
-      const topics = (chapter.topics || []).join(", ");
-      const objectives = (chapter.objectives || []).join(", ");
-      const previous = existing.map((c, i) => `${i + 1}. ${c.question}`).join("\n").slice(0, 10000);
-      const prompt = `Δημιούργησε ${count} νέες εκπαιδευτικές flashcards στα ελληνικά για το ακόλουθο κεφάλαιο.
-
-Μάθημα: ${s.title}
-Στόχος μαθήματος: ${s.goal}
-Επίπεδο: ${s.depth}
-Κεφάλαιο: ${chapter.title}
-Μαθησιακοί στόχοι: ${objectives}
-Θεματικές: ${topics}
-
-ΥΠΑΡΧΟΥΣΑ ΘΕΩΡΙΑ:
-${theory.slice(0, 18000)}
-
-ΒΑΣΙΚΑ ΣΗΜΕΙΑ:
-${keyPoints}
-
-ΥΠΑΡΧΟΥΣΕΣ ΚΑΡΤΕΣ — ΜΗΝ ΕΠΑΝΑΛΑΒΕΙΣ ΤΙΣ ΙΔΙΕΣ ΕΡΩΤΗΣΕΙΣ:
-${previous || "Δεν υπάρχουν ακόμη κάρτες."}
-
-ΟΔΗΓΙΕΣ:
-1. Χρησιμοποίησε κατά προτεραιότητα την υπάρχουσα θεωρία και τα βασικά σημεία. Συμπλήρωσε κενά με επιστημονικά αξιόπιστη γνώση που συνάδει με το αντικείμενο.
-2. Δημιούργησε ακριβώς ${count} διαφορετικές κάρτες.
-3. Κάθε κάρτα να έχει σαφή, συγκεκριμένη ερώτηση και ακριβή, διδακτική απάντηση.
-4. Να εξετάζεις κατανόηση, μηχανισμούς, ορισμούς, διαφορές, εφαρμογές και σημαντικές λεπτομέρειες. Όχι ασήμαντες ερωτήσεις απομνημόνευσης.
-5. Οι απαντήσεις να είναι περιεκτικές αλλά επαρκείς, ιδανικά 1-5 προτάσεις.
-6. Μην επαναλαμβάνεις τις ήδη υπάρχουσες ερωτήσεις ούτε να δημιουργείς απλές παραλλαγές τους.
-7. Δώσε για κάθε κάρτα το θέμα ή την υποενότητα στην οποία ανήκει.
-8. Μην προσθέτεις αβέβαιες πληροφορίες ως βεβαιότητες. Σε ιατρικά θέματα χρησιμοποίησε ακριβή ορολογία.
-9. Επέστρεψε αυστηρό JSON. Κάνε σωστό escaping σε εισαγωγικά και backslashes. Μην εισάγεις ακατέργαστες αλλαγές γραμμής μέσα σε JSON strings.
-
-Επέστρεψε ΜΟΝΟ:
-{"cards":[{"question":"Ερώτηση","answer":"Απάντηση","topic":"Υποενότητα"}]}`;
+      const session = activeSession();
+      if (!session) { toast("Επίλεξε πρώτα μια συνεδρία."); return; }
+      ensureSessionFields(session);
+      const chapterIndex = getFlashChapterIndex();
+      const chapter = session.chapters[chapterIndex];
+      if (!chapter) { toast("Δεν βρέθηκε το επιλεγμένο κεφάλαιο. Επίλεξέ το ξανά."); return; }
+      const requestedCount = Number($("flashCount").value);
+      if (!Number.isInteger(requestedCount) || requestedCount < 1 || requestedCount > 50) { toast("Μη έγκυρος αριθμός flashcards."); return; }
+      const button = $("flashGenerateBtn"), status = $("flashGenerationStatus");
+      const showStatus = (message, kind = "info") => {
+        if (!status) return;
+        status.className = "notice" + (kind === "error" ? " error" : kind === "success" ? " success" : "");
+        status.textContent = message;
+      };
+      flashBusy = true; setBusy(button, true, "Δημιουργία καρτών...");
+      let savedCount = 0;
       try {
-        const flashSchema = { type: "object", properties: { cards: { type: "array", items: { type: "object", properties: { question: { type: "string" }, answer: { type: "string" }, topic: { type: "string" } }, required: ["question", "answer", "topic"] } } }, required: ["cards"] };
-        let res, data, parseError = null;
-        for (let attempt = 0; attempt < 2; attempt++) {
-          const retryPrompt = attempt === 0 ? prompt : prompt + "\n\nΗ προηγούμενη απάντηση δεν ήταν έγκυρο JSON. Επέστρεψε ξανά πλήρες JSON σύμφωνα με το schema, χωρίς πρόλογο ή Markdown."; 
-          res = await gemini(retryPrompt, { tokens: 9000, noCache: true, temperature: 0.2, responseSchema: flashSchema, button: btn });
-          try { data = extractJSON(res.text); break; }
-          catch (error) { parseError = error; if (attempt === 1) throw error; }
+        const theory = chapter.content?.chunks?.map(chunk => chunk.title + "\n" + (chunk.teach || "")).join("\n\n") || chapter.content?.theory || "";
+        const keyPoints = (chapter.content?.keyPoints || []).join("\n");
+        const topics = (chapter.topics || []).join(", ");
+        const objectives = (chapter.objectives || []).join(", ");
+        const normalizeQuestion = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("el").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+        const seen = new Set((session.flashcards || []).filter(card => Number(card.chapterIndex) === chapterIndex).map(card => normalizeQuestion(card.question)).filter(Boolean));
+        const generatedQuestions = [];
+        const schema = { type: "object", properties: { cards: { type: "array", items: { type: "object", properties: { question: { type: "string" }, answer: { type: "string" }, topic: { type: "string" } }, required: ["question", "answer", "topic"] } } }, required: ["cards"] };
+        const system = "Είσαι έμπειρος πανεπιστημιακός εκπαιδευτής και δημιουργός ποιοτικών flashcards. Ακολούθησε αυστηρά το JSON schema της απόκρισης. Μην προσθέτεις πρόλογο, Markdown ή κείμενο εκτός JSON. Δώσε επιστημονικά ακριβές περιεχόμενο, με ερωτήσεις που ελέγχουν κατανόηση και ενεργητική ανάκληση. Οι απαντήσεις πρέπει να είναι σαφείς, συγκεκριμένες και διδακτικές.";
+        const batchSize = 5;
+        let batchNumber = 0;
+        while (savedCount < requestedCount) {
+          batchNumber++;
+          const needed = Math.min(batchSize, requestedCount - savedCount);
+          const prompt = "Δημιούργησε ακριβώς " + needed + " νέες flashcards στα ελληνικά.\n\n" +
+            "ΜΑΘΗΜΑ: " + session.title + "\nΣΤΟΧΟΣ: " + (session.goal || "Κατανόηση και εμπέδωση της ύλης") +
+            "\nΕΠΙΠΕΔΟ: " + (session.depth || "Προχωρημένο") + "\nΚΕΦΑΛΑΙΟ: " + chapter.title +
+            "\nΜΑΘΗΣΙΑΚΟΙ ΣΤΟΧΟΙ: " + objectives + "\nΘΕΜΑΤΙΚΕΣ: " + topics +
+            "\n\nΘΕΩΡΙΑ ΚΕΦΑΛΑΙΟΥ:\n" + (theory.slice(0, 15000) || "Δεν έχει καταχωριστεί ακόμη αναλυτική θεωρία. Βασίσου στον τίτλο, στους στόχους και στις θεματικές.") +
+            "\n\nΒΑΣΙΚΑ ΣΗΜΕΙΑ:\n" + keyPoints.slice(0, 5000) +
+            "\n\nΕΡΩΤΗΣΕΙΣ ΠΟΥ ΥΠΑΡΧΟΥΝ ΗΔΗ — ΑΠΑΓΟΡΕΥΕΤΑΙ ΝΑ ΤΙΣ ΕΠΑΝΑΛΑΒΕΙΣ:\n" + ([...seen].slice(0, 100).join("\n") || "Καμία") +
+            "\n\nΕΡΩΤΗΣΕΙΣ ΠΟΥ ΔΗΜΙΟΥΡΓΗΘΗΚΑΝ ΣΤΗΝ ΤΡΕΧΟΥΣΑ ΔΙΑΔΙΚΑΣΙΑ:\n" + (generatedQuestions.join("\n") || "Καμία") +
+            "\n\nΑΠΑΙΤΗΣΕΙΣ:\n- Ακριβώς " + needed + " κάρτες, όλες διαφορετικές.\n- Ερωτήσεις ουσίας: μηχανισμοί, κλινική σκέψη, διάκριση εννοιών, εφαρμογή και σημαντικά σημεία.\n- Όχι αόριστες, τετριμμένες ή διπλότυπες ερωτήσεις.\n- Απαντήσεις ακριβείς, περιεκτικές και επαρκείς, συνήθως 1–5 προτάσεις.\n- Το πεδίο topic δηλώνει τη σχετική υποενότητα.\n- Μην εφευρίσκεις αριθμητικά όρια ή ιατρικά κριτήρια. Αν κάτι είναι αβέβαιο, διατύπωσέ το με επιφύλαξη.\n- Επέστρεψε μόνο το αντικείμενο JSON με πεδίο cards και ακριβώς τα πεδία question, answer, topic ανά κάρτα.";
+          showStatus("🦅 Δημιουργία παρτίδας " + batchNumber + " · " + savedCount + "/" + requestedCount + " κάρτες αποθηκευμένες…");
+          let accepted = [], lastError = null;
+          for (let attempt = 1; attempt <= 3 && accepted.length < needed; attempt++) {
+            try {
+              const retryPrompt = attempt === 1 ? prompt : prompt + "\n\nΠΡΟΣΠΑΘΕΙΑ " + attempt + ": Επέστρεψε ξανά μόνο έγκυρο JSON. Χρειάζονται ακόμη " + (needed - accepted.length) + " κάρτες. Μην επαναλάβεις καμία από τις ερωτήσεις που παρατέθηκαν.";
+              const response = await gemini(retryPrompt, { tokens: 4500, noCache: true, temperature: 0.15, responseSchema: schema, skipMedicalTutor: true, system, button });
+              if (response.status !== "completed") throw new Error("Το Gemini επέστρεψε μη ολοκληρωμένη απόκριση: " + response.status);
+              const parsed = extractJSON(response.text);
+              if (!Array.isArray(parsed.cards)) throw new Error("Η απόκριση δεν περιείχε πίνακα cards.");
+              const fresh = [];
+              for (const raw of parsed.cards) {
+                const question = String(raw?.question || "").trim(), answer = String(raw?.answer || "").trim();
+                if (question.length < 8 || answer.length < 12) continue;
+                const normalized = normalizeQuestion(question);
+                if (!normalized || seen.has(normalized)) continue;
+                seen.add(normalized);
+                fresh.push({ id: newId(), chapterIndex, question, answer, topic: String(raw.topic || chapter.title).trim(), created: new Date().toISOString(), lastResult: null, knownCount: 0, unknownCount: 0 });
+                if (fresh.length + accepted.length >= needed) break;
+              }
+              accepted.push(...fresh);
+              if (!accepted.length && attempt === 3) throw new Error("Το Gemini δεν επέστρεψε νέες, έγκυρες και μη διπλότυπες κάρτες.");
+            } catch (error) {
+              lastError = error;
+              if (attempt === 3 && !accepted.length) throw error;
+            }
+          }
+          if (!accepted.length) throw lastError || new Error("Δεν δημιουργήθηκαν νέες κάρτες σε αυτή την παρτίδα.");
+          session.flashcards.push(...accepted);
+          generatedQuestions.push(...accepted.map(card => card.question));
+          savedCount += accepted.length;
+          await saveState();
+          renderFlashcardManager(session);
+          updateFlashDeckInfo();
+          if (savedCount < requestedCount) showStatus("🦅 Αποθηκεύτηκαν " + savedCount + "/" + requestedCount + " κάρτες. Συνεχίζεται η επόμενη παρτίδα…");
+          if (batchNumber > Math.ceil(requestedCount / batchSize) + 2 && savedCount < requestedCount) throw new Error("Η δημιουργία προχώρησε αργά λόγω επαναλαμβανόμενων διπλοτύπων. Οι κάρτες που δημιουργήθηκαν έχουν ήδη αποθηκευτεί.");
         }
-        if (!data) throw parseError || new Error("Το Gemini δεν επέστρεψε δεδομένα flashcards.");
-        if (!Array.isArray(data.cards) || !data.cards.length) throw new Error("Το Gemini δεν επέστρεψε έγκυρες κάρτες.");
-        const additions = data.cards.slice(0, count).filter(c => c.question && c.answer).map(c => ({
-          id: newId(), chapterIndex: index, question: String(c.question).trim(), answer: String(c.answer).trim(),
-          topic: String(c.topic || chapter.title), created: new Date().toISOString(), lastResult: null,
-          knownCount: 0, unknownCount: 0
-        }));
-        if (!additions.length) throw new Error("Δεν δημιουργήθηκαν κάρτες με έγκυρη ερώτηση και απάντηση.");
-        s.flashcards.push(...additions);
-        await saveState();
-        $("flashMode").value = "new";
-        renderFlashcardsTab();
-        updateFlashDeckInfo();
-        if (status) { status.className = "notice success"; status.textContent = `Επιτυχία: αποθηκεύτηκαν ${additions.length} νέες κάρτες για το κεφάλαιο «${chapter.title}».`; }
-        notifyMaterialReady("AI-tos — Flashcards έτοιμα", `Προστέθηκαν ${additions.length} νέες κάρτες για το κεφάλαιο «${chapter.title}».`);
-      } catch (e) { const message = e?.message || "Άγνωστο σφάλμα δημιουργίας."; if (status) { status.className = "notice error"; status.textContent = "Αποτυχία δημιουργίας flashcards: " + message; } toast("Flashcards: " + message) }
-      finally { flashBusy = false; setBusy(btn, false) }
+        $("flashMode").value = "new"; renderFlashcardsTab(); updateFlashDeckInfo();
+        showStatus("Επιτυχία: δημιουργήθηκαν και αποθηκεύτηκαν " + savedCount + " από τις " + requestedCount + " κάρτες για το κεφάλαιο «" + chapter.title + "».", "success");
+        notifyMaterialReady("AI-tos — Flashcards έτοιμα", "Προστέθηκαν " + savedCount + " νέες κάρτες για το κεφάλαιο «" + chapter.title + "».");
+      } catch (error) {
+        const message = error?.message || "Άγνωστο σφάλμα δημιουργίας.";
+        showStatus("Αποτυχία δημιουργίας flashcards: " + message + (savedCount ? " Έχουν ήδη αποθηκευτεί " + savedCount + " κάρτες και δεν χάνονται." : ""), "error");
+        toast("Flashcards: " + message);
+      } finally { flashBusy = false; setBusy(button, false); }
     }
     function buildFlashDeck(mode, index) {
       const s = activeSession(); if (!s) return [];
