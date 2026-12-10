@@ -3250,6 +3250,18 @@ html[data-theme^="avengers-"] .card,html[data-theme^="avengers-"] .academy-panel
 .academy-trophy-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
 @media(max-width:600px){#diseaseGame #diseaseQuestion{max-height:62vh}#diseaseGame .clinical-field{padding:10px 11px}#diseaseGame .clinical-field li{font-size:13px}}
 
+
+/* v20.17 patch — actual flashcard class names in disease deck */
+#diseaseGame .flash-stage{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+#diseaseGame .flash-card{height:auto!important;min-height:0!important;max-height:none!important}
+#diseaseGame .flash-face.flash-front{position:relative!important;inset:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:22px 22px 48px!important;justify-content:flex-start!important}
+#diseaseGame .flash-face.flash-front .flash-text-scroll{flex:0 1 auto!important;flex-basis:auto!important;height:auto!important;max-height:min(68vh,720px)!important;overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important;width:100%;scrollbar-width:thin;scrollbar-color:var(--accent) var(--panel2);-webkit-overflow-scrolling:touch}
+#diseaseGame .flash-face.flash-front .flash-text-scroll::-webkit-scrollbar{width:9px}
+#diseaseGame .flash-face.flash-front .flash-text-scroll::-webkit-scrollbar-thumb{background:var(--accent);border-radius:8px}
+#diseaseGame .flash-face.flash-back{position:absolute!important;inset:0!important;height:100%!important;min-height:0!important}
+#diseaseGame .flash-face.flash-back .flash-text-scroll{max-height:100%;overflow:auto}
+@media(max-width:600px){#diseaseGame .flash-face.flash-front{padding:16px 13px 44px!important}#diseaseGame .flash-face.flash-front .flash-text-scroll{max-height:62vh!important}}
+
 </style>
 </head>
 
