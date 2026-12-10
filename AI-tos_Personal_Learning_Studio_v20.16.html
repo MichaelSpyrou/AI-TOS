@@ -6887,35 +6887,38 @@ async function generateCoreDiseaseDeck(){
     state.diseaseDeck.cards=[];state.diseaseDeck.batches=[];state.diseaseDeck.catalogVersion=1;state.diseaseDeck.generatedAt=null;
     await saveState();
   }
-  const validNames=new Set((state.diseaseDeck.cards||[]).filter(isDiseaseCardComplete).map(x=>normalizeDiseaseName(x.disease)));
-  const entries=CORE_DISEASE_CATALOG.filter(x=>!validNames.has(normalizeDiseaseName(x.disease))).slice(0,5);
-  if(!entries.length){
-    if(validDiseaseCardCount()===200){state.diseaseDeck.generatedAt=state.diseaseDeck.generatedAt||new Date().toISOString();await saveState();renderDiseaseCards();toast("Ολοκληρώθηκαν 200 πλήρεις και διαφορετικές κλινικές οντότητες.");}
-    else toast("Δεν βρέθηκαν νέες οντότητες για δημιουργία. Έλεγξε τον κατάλογο.");
-    return;
-  }
-  setBusy(b,true,"Δημιουργία παρτίδας "+entries.length+" καρτών…");
+  setBusy(b,true,"Προετοιμασία 200 κλινικών καρτών…");
+  let addedThisRun=0;
   try{
-    const cards=await requestDiseaseBatch(entries);
-    for(const card of cards){
-      const key=normalizeDiseaseName(card.disease);
-      const oldIndex=state.diseaseDeck.cards.findIndex(x=>normalizeDiseaseName(x.disease)===key);
-      if(oldIndex>=0){
-        const old=state.diseaseDeck.cards[oldIndex];
-        state.diseaseDeck.cards[oldIndex]={...card,id:old.id||card.id,known:false,needsReview:true,reviewCount:Number(old.reviewCount)||0};
-      }else state.diseaseDeck.cards.push(card);
+    while(validDiseaseCardCount()<200){
+      const validNames=new Set((state.diseaseDeck.cards||[]).filter(isDiseaseCardComplete).map(x=>normalizeDiseaseName(x.disease)));
+      const entries=CORE_DISEASE_CATALOG.filter(x=>!validNames.has(normalizeDiseaseName(x.disease))).slice(0,10);
+      if(!entries.length)break;
+      b.textContent="Δημιουργία "+validDiseaseCardCount()+"/200 · νέα παρτίδα "+entries.length+"…";
+      const cards=await requestDiseaseBatch(entries);
+      for(const card of cards){
+        const key=normalizeDiseaseName(card.disease);
+        const oldIndex=state.diseaseDeck.cards.findIndex(x=>normalizeDiseaseName(x.disease)===key);
+        if(oldIndex>=0){
+          const old=state.diseaseDeck.cards[oldIndex];
+          state.diseaseDeck.cards[oldIndex]={...card,id:old.id||card.id,known:false,needsReview:true,reviewCount:Number(old.reviewCount)||0};
+        }else state.diseaseDeck.cards.push(card);
+      }
+      state.diseaseDeck.batches.push({topic:entries[0].specialty,count:cards.length,createdAt:new Date().toISOString()});
+      addedThisRun+=cards.length;
+      await saveState();
+      renderDiseaseCards();
     }
-    state.diseaseDeck.batches.push({topic:entries[0].specialty,count:cards.length,createdAt:new Date().toISOString()});
     const complete=validDiseaseCardCount()===200;
     if(complete)state.diseaseDeck.generatedAt=new Date().toISOString();
     await saveState();
     diseaseCardOrder=state.diseaseDeck.cards.map((_,i)=>i);
-    diseaseCardIndex=Math.max(0,state.diseaseDeck.cards.length-cards.length);
+    diseaseCardIndex=Math.max(0,state.diseaseDeck.cards.length-addedThisRun);
     renderDiseaseCards();
-    toast(complete?"Ολοκληρώθηκαν 200 πλήρεις κλινικές οντότητες.":"Αποθηκεύτηκαν "+validDiseaseCardCount()+"/200 πλήρεις κάρτες. Πάτησε «Συνέχεια» για την επόμενη παρτίδα.");
+    toast(complete?"Ολοκληρώθηκαν 200 πλήρεις και διαφορετικές κλινικές οντότητες.":"Αποθηκεύτηκαν "+validDiseaseCardCount()+"/200 πλήρεις κάρτες. Πάτησε ξανά για συνέχεια.");
   }catch(e){
     await saveState();renderDiseaseCards();
-    toast("Διατηρήθηκαν οι προηγούμενες κάρτες. Η νέα παρτίδα δεν αποθηκεύτηκε: "+e.message);
+    toast("Αποθηκεύτηκαν με ασφάλεια "+validDiseaseCardCount()+"/200 πλήρεις κάρτες. Πάτησε ξανά για συνέχεια. "+e.message);
   }finally{setBusy(b,false);renderDiseaseCards();}
 }
 async function addDiseaseSpecialtyBatch(){newDiseaseCard();}
