@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11131b">
   <meta name="color-scheme" content="dark light">
-  <title>AI-tos 🦅 | Personal Learning Studio v20.13</title>
+  <title>AI-tos 🦅 | Personal Learning Studio v20.14</title>
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%A6%85%3C/text%3E%3C/svg%3E">
   <style>
@@ -5461,7 +5461,7 @@ function renderDashboard() {
       return [1800, 4000, 8000][Math.min(attempt - 1, 2)];
     }
     function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16) }
-    function cacheKey(prompt, opts = {}) { return "v14:" + getModel() + ":" + (state.settings.medicalMode ? "med" : "gen") + ":" + hash(JSON.stringify(opts.responseSchema || null) + "|" + (state.settings.medicalMode ? MEDICAL_TUTOR_PROMPT : "") + "|" + (opts.system || "") + "|" + prompt) }
+    function cacheKey(prompt, opts = {}) { const medicalContext = state.settings.medicalMode && !opts.skipMedicalTutor; return "v15:" + getModel() + ":" + (medicalContext ? "med" : opts.skipMedicalTutor ? "task" : "gen") + ":" + hash(JSON.stringify(opts.responseSchema || null) + "|" + (medicalContext ? MEDICAL_TUTOR_PROMPT : "") + "|" + (opts.system || "") + "|" + prompt) }
     function wait(ms, signal) {
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => { signal?.removeEventListener("abort", abort); resolve() }, ms);
@@ -5533,8 +5533,8 @@ async function gemini(prompt, opts = {}) {
       const ck = cacheKey(prompt, opts);
       if (!opts.noCache) { try { const cached = await getRecord("cache", ck); if (cached) return { ...cached, cached: true } } catch (e) { } }
       const systemParts = [];
-      if (state.settings.medicalMode) systemParts.push(MEDICAL_TUTOR_PROMPT);
-      if (state.settings.medicalMode) systemParts.push(`ΥΠΟΧΡΕΩΤΙΚΟ ΠΡΩΤΟΚΟΛΛΟ ΙΑΤΡΙΚΗΣ ΠΟΙΟΤΗΤΑΣ AI-TOS:
+      if (state.settings.medicalMode && !opts.skipMedicalTutor) systemParts.push(MEDICAL_TUTOR_PROMPT);
+      if (state.settings.medicalMode && !opts.skipMedicalTutor) systemParts.push(`ΥΠΟΧΡΕΩΤΙΚΟ ΠΡΩΤΟΚΟΛΛΟ ΙΑΤΡΙΚΗΣ ΠΟΙΟΤΗΤΑΣ AI-TOS:
 - Γράφε φυσικά, σωστά ελληνικά με καθιερωμένη ελληνική ιατρική ορολογία. Μην αναμειγνύεις αλφάβητα ή χαρακτήρες άλλων γλωσσών μέσα σε ελληνικές λέξεις. Παράδειγμα: χρησιμοποίησε «βρογχοκυψελιδική έκπλυση» (bronchoalveolar lavage), ποτέ αλλοιωμένη/μικτή γραφή.
 - Στην πρώτη εμφάνιση κάθε ακρωνυμίου γράψε πλήρη αγγλική ονομασία και ακριβή ελληνική απόδοση. Διατήρησε το ακρωνύμιο μετά την πρώτη εξήγηση.
 - Χρησιμοποίησε σωστά μαθηματικά/χημικά σύμβολα και μονάδες. Γράψε καθαρά LaTeX delimiters μόνο όταν η έξοδος υποστηρίζει απόδοση· μην αφήνεις άσκοπα δολάρια ή ακατέργαστη μορφοποίηση.
@@ -5573,7 +5573,8 @@ async function gemini(prompt, opts = {}) {
         let text = extractInteractionText(data);
         if (!text && opts.responseSchema && !opts._emptyRetry) { return await gemini(String(prompt) + "\n\nΕπανάλαβε την απάντηση. Επέστρεψε πλήρες JSON σύμφωνα με τη ζητούμενη δομή, χωρίς άλλο κείμενο.", { ...opts, _emptyRetry: true, noCache: true }) }
         if (!text) { const status = data.status ? " (κατάσταση: " + data.status + ")" : ""; throw new Error("Το Gemini δεν επέστρεψε περιεχόμενο απάντησης" + status + ". Δοκίμασε ξανά.") }
-        const result = { text, sources: extractInteractionSources(data), annotations: extractInteractionAnnotations(data), model: getModel() };
+        if (data.status && !["completed", "succeeded"].includes(data.status)) throw new Error("Η απόκριση Gemini δεν ολοκληρώθηκε κανονικά (status: " + data.status + ").");
+        const result = { text, sources: extractInteractionSources(data), annotations: extractInteractionAnnotations(data), model: getModel(), status: data.status || "completed", usage: data.usage || null };
         if (!opts.noCache) { try { await putRecord("cache", ck, result) } catch (e) { } }
         return result;
       } finally { stop?.remove() }
