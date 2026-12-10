@@ -6935,7 +6935,7 @@ function getFlashChapterIndex() { return Number($("flashChapter").value || 0) }
       ensureSessionFields(s);
       const index = getFlashChapterIndex(), chapter = s.chapters[index], count = Number($("flashCount").value);
       const existing = getChapterFlashcards(s, index);
-      const btn = $("flashGenerateBtn"); flashBusy = true; setBusy(btn, true, "Δημιουργία καρτών...");
+      const btn = $("flashGenerateBtn"), status = $("flashGenerationStatus"); flashBusy = true; setBusy(btn, true, "Δημιουργία καρτών..."); if (status) { status.className = "notice"; status.textContent = "Το Gemini δημιουργεί τις κάρτες και ελέγχει τη δομή τους…"; }
       const theory = chapter.content?.chunks?.map(chunk => `${chunk.title}\n${chunk.teach || ""}`).join("\n\n") || chapter.content?.theory || "Δεν υπάρχει παραγμένη θεωρία για αυτό το κεφάλαιο.";
       const keyPoints = (chapter.content?.keyPoints || []).join("\n");
       const topics = (chapter.topics || []).join(", ");
@@ -6973,8 +6973,15 @@ ${previous || "Δεν υπάρχουν ακόμη κάρτες."}
 Επέστρεψε ΜΟΝΟ:
 {"cards":[{"question":"Ερώτηση","answer":"Απάντηση","topic":"Υποενότητα"}]}`;
       try {
-        const res = await gemini(prompt, { tokens: 6500, noCache: true, temperature: 0.35, button: btn });
-        const data = extractJSON(res.text);
+        const flashSchema = { type: "object", properties: { cards: { type: "array", items: { type: "object", properties: { question: { type: "string" }, answer: { type: "string" }, topic: { type: "string" } }, required: ["question", "answer", "topic"] } } }, required: ["cards"] };
+        let res, data, parseError = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const retryPrompt = attempt === 0 ? prompt : prompt + "\n\nΗ προηγούμενη απάντηση δεν ήταν έγκυρο JSON. Επέστρεψε ξανά πλήρες JSON σύμφωνα με το schema, χωρίς πρόλογο ή Markdown."; 
+          res = await gemini(retryPrompt, { tokens: 9000, noCache: true, temperature: 0.2, responseSchema: flashSchema, button: btn });
+          try { data = extractJSON(res.text); break; }
+          catch (error) { parseError = error; if (attempt === 1) throw error; }
+        }
+        if (!data) throw parseError || new Error("Το Gemini δεν επέστρεψε δεδομένα flashcards.");
         if (!Array.isArray(data.cards) || !data.cards.length) throw new Error("Το Gemini δεν επέστρεψε έγκυρες κάρτες.");
         const additions = data.cards.slice(0, count).filter(c => c.question && c.answer).map(c => ({
           id: newId(), chapterIndex: index, question: String(c.question).trim(), answer: String(c.answer).trim(),
@@ -6987,8 +6994,9 @@ ${previous || "Δεν υπάρχουν ακόμη κάρτες."}
         $("flashMode").value = "new";
         renderFlashcardsTab();
         updateFlashDeckInfo();
+        if (status) { status.className = "notice success"; status.textContent = `Επιτυχία: αποθηκεύτηκαν ${additions.length} νέες κάρτες για το κεφάλαιο «${chapter.title}».`; }
         notifyMaterialReady("AI-tos — Flashcards έτοιμα", `Προστέθηκαν ${additions.length} νέες κάρτες για το κεφάλαιο «${chapter.title}».`);
-      } catch (e) { toast(e.message) }
+      } catch (e) { const message = e?.message || "Άγνωστο σφάλμα δημιουργίας."; if (status) { status.className = "notice error"; status.textContent = "Αποτυχία δημιουργίας flashcards: " + message; } toast("Flashcards: " + message) }
       finally { flashBusy = false; setBusy(btn, false) }
     }
     function buildFlashDeck(mode, index) {
