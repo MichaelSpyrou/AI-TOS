@@ -6767,7 +6767,8 @@ async function requestDiseaseBatch(entries){
 "Μην επαναλάβεις κείμενα προηγούμενων καρτών: "+previousNames.join("; ")+".\n"+
 "Επέστρεψε μόνο JSON σύμφωνα με το schema. Ακριβώς ένα αντικείμενο ανά διάγνωση, με disease ακριβώς όπως δόθηκε και τα τρία κείμενα χωρίς την ονομασία.";
     try{
-      const response=await gemini(prompt,{tokens:10000,noCache:true,temperature:0.15,responseSchema:DISEASE_SCHEMA,button:document.activeElement?.closest?.("button")});
+      const retryPrompt=attempt===1?prompt:prompt+"\n\nΑΠΟΤΥΧΙΑ ΠΡΟΗΓΟΥΜΕΝΟΥ ΕΛΕΓΧΟΥ: "+(lastError?.message||"Η προηγούμενη απάντηση δεν ήταν έγκυρη.")+". Διόρθωσε ειδικά αυτό το πρόβλημα. Έλεγξε ξανά ότι κανένα από τα whenToThink, howToFindOut, howToManage δεν περιέχει την πλήρη ονομασία της διάγνωσης. Επέστρεψε ξανά ολόκληρη την παρτίδα με ακριβώς "+entries.length+" κάρτες.";
+      const response=await gemini(retryPrompt,{tokens:10000,noCache:true,temperature:0.15,responseSchema:DISEASE_SCHEMA,button:document.activeElement?.closest?.("button")});
       if(response.status && !["completed","succeeded"].includes(response.status))throw Error("Η απόκριση Gemini δεν ολοκληρώθηκε κανονικά (status: "+response.status+").");
       const parsed=extractJSON(response.text),raw=Array.isArray(parsed.cards)?parsed.cards:[];
       if(raw.length!==entries.length)throw Error("Αναμένονταν "+entries.length+" κάρτες, επιστράφηκαν "+raw.length+".");
