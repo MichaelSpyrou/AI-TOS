@@ -3895,7 +3895,7 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       if (!db) throw new Error("Η τοπική βάση δεδομένων δεν είναι διαθέσιμη.");
       if (!opts.fromSync && !opts.skipSync) state.syncUpdatedAt = new Date().toISOString();
       await putRecord("data", "app", state);
-      $("saveStatus").textContent = "Αποθηκεύτηκε τοπικά";
+      $("saveStatus").textContent = state.settings?.dropbox?.refreshToken && !opts.fromSync && !opts.skipSync ? "Αποθηκεύτηκε τοπικά · συγχρονισμός Dropbox σε εκκρεμότητα" : "Αποθηκεύτηκε τοπικά";
       if (!opts.fromSync && !opts.skipSync) scheduleDropboxPush();
     }
     function persistStateSnapshot(snapshot, clearCache = false) {
@@ -6484,10 +6484,10 @@ Checklist: ${JSON.stringify(targets)}
 Ημερομηνία εξέτασης: ${s?.examDate || "Δεν έχει οριστεί"}.
 Ύλη:\n${allSummary}
 Τρέχον κεφάλαιο: ${c?.title || "Δεν έχει επιλεγεί κεφάλαιο"}
-Θεωρία και εκπαιδευτικό υλικό κεφαλαίου:\n${chapterMaterial.slice(0, 10000) || "Δεν έχει παραχθεί ακόμη."}
+Θεωρία και εκπαιδευτικό υλικό κεφαλαίου:\n${chapterMaterial.slice(0, 10000) || "Δεν έχει παραχθεί ακόμη."}\nΑΝΑΛΥΣΗ ΑΝΕΒΑΣΜΕΝΩΝ ΠΗΓΩΝ:\n${s?.sourceAnalysis ? String(s.sourceAnalysis).slice(0, 14000) : "Δεν υπάρχει αποθηκευμένη ανάλυση πηγών για αυτή τη συνεδρία. Μην ισχυριστείς ότι διάβασες ή χρησιμοποίησες PDF."}
 Πρόσφατη συνομιλία:\n${recent}
 Επίπεδο λεπτομέρειας: ${state.settings.chatDepth === "concise" ? "σύντομο, με σαφείς αιτιολογήσεις" : "αναλυτικό, επεξηγηματικό και φιλικό προς φοιτητή"}.
-ΟΔΗΓΙΕΣ: Απάντησε αμέσως στο ερώτημα, χωρίς χαιρετισμό, τεχνητή εισαγωγή ή προσομοίωση εξέτασης. Κράτησε την απάντηση ${responseLimit}, με σαφή εξήγηση και μόνο τα ουσιώδη· ο χρήστης μπορεί να ζητήσει συνέχεια. Για σύγχρονες ή κλινικά κρίσιμες πληροφορίες δήλωσε όρια επικαιρότητας και μην επινοείς πηγές ή παραπομπές. Μην ισχυριστείς πρόσβαση σε συνδρομητικές βάσεις. Όταν σχετικό διάγραμμα ή εικόνα θα βοηθούσε ουσιαστικά, πρόσθεσε στο τέλος μία γραμμή ακριβώς στη μορφή VISUAL_QUERY: <σύντομο, συγκεκριμένο query αναζήτησης εικόνων>. Μην προσθέτεις απευθείας URL· παράλειψε τη γραμμή αν δεν χρειάζεται οπτικό βοήθημα.`;
+ΟΔΗΓΙΕΣ: Απάντησε αμέσως στο ερώτημα, χωρίς χαιρετισμό, τεχνητή εισαγωγή ή προσομοίωση εξέτασης. Κράτησε την απάντηση ${responseLimit}, με σαφή εξήγηση και μόνο τα ουσιώδη· ο χρήστης μπορεί να ζητήσει συνέχεια. Για σύγχρονες ή κλινικά κρίσιμες πληροφορίες δήλωσε όρια επικαιρότητας και μην επινοείς πηγές ή παραπομπές. Μην ισχυριστείς πρόσβαση σε συνδρομητικές βάσεις. Αν υπάρχει αποθηκευμένη ανάλυση ανεβασμένων πηγών, χρησιμοποίησέ την ρητά και δώσε προτεραιότητα σε αυτήν. Αν δεν υπάρχει, πες καθαρά ότι δεν έχεις διαθέσιμο το περιεχόμενό τους. Μην ισχυρίζεσαι πρόσβαση σε PDF ή RAG που δεν έχεις πράγματι ανακτήσει. Όταν σχετικό διάγραμμα ή εικόνα θα βοηθούσε ουσιαστικά, πρόσθεσε στο τέλος μία γραμμή ακριβώς στη μορφή VISUAL_QUERY: <σύντομο, συγκεκριμένο query αναζήτησης εικόνων>. Μην προσθέτεις απευθείας URL· παράλειψε τη γραμμή αν δεν χρειάζεται οπτικό βοήθημα.`;
       try {
         await saveState();
         const res = await gemini(prompt, { tokens: mobileResponse ? 900 : 2200, noCache: true, button });
@@ -7306,7 +7306,14 @@ async function startExam() {
       // Never replace a populated remote backup with an empty local state.
       if (localHasData && !remoteHasData) return "local-populated-remote-empty";
       if (!force && remoteTime <= localTime) return "local-newer";
+      let localSafetyPath = "";
+      if (localHasData && remoteTime > localTime) {
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+        localSafetyPath = "/sync-before-pull-" + stamp + ".json";
+        await dropboxUploadPath(token, localSafetyPath, syncEnvelope(), signal);
+      }
       applyRemoteSync(remote);
+      if (localSafetyPath) dropboxConfig().lastBackupPath = localSafetyPath;
       await saveState({ fromSync: true });
       if ($("apiKey")) $("apiKey").value = state.settings.apiKey || "";
       if ($("modelSelect")) $("modelSelect").value = state.settings.model || "";
@@ -7354,7 +7361,7 @@ async function startExam() {
           if (result === "remote-newer") toast("Το Dropbox έχει νεότερα δεδομένα. Πάτα «Λήψη από Dropbox».");
           if (result === "remote-populated") toast("Προστατεύτηκε το γεμάτο Backup: η τοπική βάση είναι κενή. Κάνε λήψη από Dropbox.");
         }).catch(error => toast("Dropbox: " + error.message));
-      }, 2500);
+      }, 700);
     }
     async function dropboxSyncOnOpen(signal) {
       if (!state.settings?.dropbox?.refreshToken) return;
