@@ -6840,9 +6840,9 @@ function validDiseaseCardCount(){
 }
 function clinicalBullets(value){
  const raw=String(value||"").trim();if(!raw)return "<li>Δεν έχει συμπληρωθεί ακόμη.</li>";
- let parts=raw.split(/\\n|•|(?<=[.!?;])\\s+/).map(x=>x.replace(/^\\s*[•*-]\\s*/,"").trim()).filter(Boolean);
- if(parts.length===1||parts.some(x=>x.split(/\\s+/).length>14)){
-  const expanded=parts.flatMap(x=>x.split(/,\\s+(?=[^,]{8,75}(?:,|$))/).map(y=>y.trim()).filter(Boolean));
+ let parts=raw.split(/\n|•|(?<=[.!?;])\s+/).map(x=>x.replace(/^\s*[•*-]\s*/,"").trim()).filter(Boolean);
+ if(parts.length===1||parts.some(x=>x.split(/\s+/).length>14)){
+  const expanded=parts.flatMap(x=>x.split(/,\s+(?=[^,]{8,75}(?:,|$))/).map(y=>y.trim()).filter(Boolean));
   if(expanded.length>parts.length)parts=expanded;
  }
  parts=parts.slice(0,5);
