@@ -7276,15 +7276,15 @@ async function startExam() {
       const token = await dropboxAccessToken(signal);
       const remote = await dropboxDownload(token, signal);
       if (!remote) {
-        if ((state.sessions || []).length) { await pushDropbox(true, signal); return "uploaded-empty"; }
+        if ((state.sessions || []).length || (state.diseaseDeck?.cards || []).length) { await pushDropbox(true, signal); return "uploaded-empty"; }
         return "empty";
       }
       const remoteTime = Date.parse(remote.updatedAt || "") || 0;
       const localTime = Date.parse(state.syncUpdatedAt || "") || 0;
       const localSessions = Array.isArray(state.sessions) ? state.sessions : [];
       const remoteSessions = Array.isArray(remote.sessions) ? remote.sessions : [];
-      const localHasData = localSessions.length > 0;
-      const remoteHasData = remoteSessions.length > 0;
+      const localHasData = localSessions.length > 0 || (state.diseaseDeck?.cards || []).length > 0;
+      const remoteHasData = remoteSessions.length > 0 || (remote.diseaseDeck?.cards || []).length > 0;
       // A freshly reinstalled browser can have a newer timestamp but no user data.
       // Never let an empty local database outrank a populated Dropbox backup.
       if (!localHasData && remoteHasData) {
@@ -7331,7 +7331,7 @@ async function startExam() {
         remote = await dropboxDownload(token, signal);
         const localSessions = Array.isArray(state.sessions) ? state.sessions : [];
         const remoteSessions = Array.isArray(remote?.sessions) ? remote.sessions : [];
-        const localHasData = localSessions.length > 0, remoteHasData = remoteSessions.length > 0;
+        const localHasData = localSessions.length > 0 || (state.diseaseDeck?.cards || []).length > 0, remoteHasData = remoteSessions.length > 0 || (remote?.diseaseDeck?.cards || []).length > 0;
         if (remote && !localHasData && remoteHasData) return "remote-populated";
         if (!(remote && localHasData && !remoteHasData)) {
           const remoteTime = Date.parse(remote?.updatedAt || "") || 0;
@@ -7341,7 +7341,7 @@ async function startExam() {
       } else {
         remote = await dropboxDownload(token, signal);
       }
-      if (remote && Array.isArray(remote.sessions) && remote.sessions.length) {
+      if (remote && ((Array.isArray(remote.sessions) && remote.sessions.length) || (remote.diseaseDeck?.cards || []).length)) {
         const stamp = new Date().toISOString().replace(/[:.]/g, "-");
         const backupPath = "/sync-backup-" + stamp + ".json";
         await dropboxUploadPath(token, backupPath, remote, signal);
