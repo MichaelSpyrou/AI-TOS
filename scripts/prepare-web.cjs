@@ -1,9 +1,9 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
-const source = path.join(root, "AI-tos_Personal_Learning_Studio_v30.1.html");
+const source = path.join(root, "AI-tos_Personal_Learning_Studio_v30.2.html");
 const webDir = path.join(root, "www");
-if (!fs.existsSync(source)) throw new Error("Missing v30.1 application source: " + source);
+if (!fs.existsSync(source)) throw new Error("Missing v30.2 application source: " + source);
 fs.mkdirSync(webDir, { recursive: true });
 fs.copyFileSync(source, path.join(webDir, "index.html"));
-console.log("Prepared wrapper web asset.");
+console.log("Prepared v30.2 wrapper web asset.");
