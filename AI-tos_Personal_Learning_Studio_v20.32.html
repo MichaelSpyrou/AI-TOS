@@ -7992,6 +7992,7 @@ async function startExam() {
       try { await persistStateSnapshot(next, true, nextControl); }
       catch (error) { toast("Δεν διαγράφηκαν τα δεδομένα: " + error.message); return; }
       state = next; syncControl = nextControl;
+      scheduleDropboxPush();
       clearInterval(flashTimer); clearInterval(examTimer); flashRun = null; activeExam = null;
       $("saveStatus").textContent = "Αποθηκεύτηκε τοπικά";
       renderHome(); renderDashboard(); showTab("home"); toast("Διαγράφηκαν όλες οι μελέτες και τα υλικά τους. Οι ρυθμίσεις διατηρήθηκαν.");
@@ -8146,6 +8147,7 @@ async function startExam() {
     async function pullDropbox(force, signal) {
       const token = await dropboxAccessToken(signal);
       const remote = await dropboxDownload(token, signal);
+      if (hasPendingDeletion()) return await pushDropbox(false, signal);
       if (!remote) {
         if ((state.sessions || []).length || (state.diseaseDeck?.cards || []).length) { await pushDropbox(true, signal); return "uploaded-empty"; }
         return "empty";
@@ -8214,8 +8216,8 @@ async function startExam() {
         const localSessions = Array.isArray(state.sessions) ? state.sessions : [];
         const remoteSessions = Array.isArray(remote?.sessions) ? remote.sessions : [];
         const localHasData = localSessions.length > 0 || (state.diseaseDeck?.cards || []).length > 0, remoteHasData = remoteSessions.length > 0 || (remote?.diseaseDeck?.cards || []).length > 0;
-        if (remote && hasPendingDeletion()) {
-          if (remoteHasData) {
+        if (hasPendingDeletion()) {
+          if (remote && remoteHasData) {
             const stamp = new Date().toISOString().replace(/[:.]/g, "-");
             await dropboxUploadPath(token, "/sync-before-explicit-delete-" + stamp + ".json", remote, signal);
           }
