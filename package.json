@@ -1,0 +1,24 @@
+{
+  "name": "ai-tos-personal-learning-studio",
+  "version": "20.33.0",
+  "private": true,
+  "description": "Android and Windows wrappers for AI-tos Personal Learning Studio",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.cjs",
+    "android:add": "npm run prepare:web && cap add android",
+    "android:sync": "npm run prepare:web && cap sync android",
+    "android:open": "cap open android",
+    "android:debug": "npm run android:sync && cd android && gradlew.bat assembleDebug",
+    "win:run": "npm run prepare:web && electron .",
+    "win:dist": "npm run prepare:web && electron-builder --win nsis portable"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  }
+}
