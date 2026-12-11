@@ -1,8 +1,8 @@
 {
   "name": "ai-tos-personal-learning-studio",
-  "version": "20.33.0",
+  "version": "30.1.0",
   "private": true,
-  "description": "Android and Windows wrappers for AI-tos Personal Learning Studio",
+  "description": "AI-tos Personal Learning Studio v30.1 Android and Windows wrappers",
   "scripts": {
     "prepare:web": "node scripts/prepare-web.cjs",
     "android:add": "npm run prepare:web && cap add android",
