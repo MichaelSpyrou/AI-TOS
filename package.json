@@ -10,8 +10,7 @@
     "android:open": "cap open android",
     "android:debug": "npm run android:sync && cd android && gradlew.bat assembleDebug",
     "win:run": "npm run prepare:web && electron .",
-    "win:dist": "npm run prepare:web && npm run icons:generate && electron-builder --win nsis portable --publish never",
-    "icons:generate": "node scripts/generate-icons.cjs"
+    "win:dist": "npm run prepare:web && electron-builder --win nsis portable --publish never"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
@@ -20,9 +19,7 @@
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
     "electron": "^35.0.0",
-    "electron-builder": "^26.0.12",
-    "sharp": "^0.34.5",
-    "png-to-ico": "^2.0.1"
+    "electron-builder": "^26.0.12"
   },
   "main": "electron/main.cjs",
   "build": {
