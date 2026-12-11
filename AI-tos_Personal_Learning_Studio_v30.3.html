@@ -2426,6 +2426,19 @@ h2 {
 @media (max-width:820px) {
   .sidebar { display:none; }
   .app > header {
+    padding-top: max(28px, env(safe-area-inset-top));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  #mobilePrimaryNav, #mobilePrimaryNav .mobile-nav-button, #mobileStudyTools > summary {
+    position: relative;
+    z-index: 8;
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+  #mobilePrimaryNav .mobile-nav-button { min-height: 44px; }
+
+  .app > header {
     display:grid;
     grid-template-columns:auto minmax(0,1fr);
     gap:6px 10px;
