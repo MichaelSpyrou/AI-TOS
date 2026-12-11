@@ -1,8 +1,8 @@
 {
   "name": "ai-tos-personal-learning-studio",
-  "version": "30.1.0",
+  "version": "30.2.0",
   "private": true,
-  "description": "AI-tos Personal Learning Studio v30.1 Android and Windows wrappers",
+  "description": "AI-tos Personal Learning Studio v30.2 Android and Windows wrappers",
   "scripts": {
     "prepare:web": "node scripts/prepare-web.cjs",
     "android:add": "npm run prepare:web && cap add android",
@@ -25,23 +25,9 @@
   "build": {
     "appId": "com.aitos.learningstudio",
     "productName": "AI-tos Personal Learning Studio",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "www/**/*",
-      "electron/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        "nsis",
-        "portable"
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    }
+    "directories": { "output": "dist" },
+    "files": ["www/**/*", "electron/**/*", "package.json"],
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
   }
 }
