@@ -26,9 +26,10 @@ jobs:
           if (!match) throw new Error('Inline application script not found');
           new Function(match[1]);
           if (!html.includes('APP_VERSION = "30.3"')) throw new Error('Unexpected app version');
-          python3 -m py_compile scripts/generate-icons.py
           console.log('Application JavaScript, version, and icon generator syntax passed.');
           NODE
+      - name: Validate icon generator syntax
+        run: python3 -m py_compile scripts/generate-icons.py
 
   android-apk:
     runs-on: ubuntu-latest
