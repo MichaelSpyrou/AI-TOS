@@ -1,0 +1,88 @@
+name: Build v30.3 installables
+
+on:
+  push:
+    branches:
+      - ai-tos-v30.3-eagle-app-icon
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate application and icon generator
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('AI-tos_Personal_Learning_Studio_v30.3.html', 'utf8');
+          const match = html.match(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/i);
+          if (!match) throw new Error('Inline application script not found');
+          new Function(match[1]);
+          if (!html.includes('APP_VERSION = "30.3"')) throw new Error('Unexpected app version');
+          new Function(fs.readFileSync('scripts/generate-icons.cjs', 'utf8').replace(/^#!.*\\n/, ''));
+          console.log('Application JavaScript, version, and icon generator syntax passed.');
+          NODE
+
+  android-apk:
+    runs-on: ubuntu-latest
+    needs: source-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install emoji font and dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-color-emoji
+          npm install
+      - name: Prepare web assets and create Android project
+        run: |
+          npm run prepare:web
+          npx cap add android
+          npm run icons:generate
+          npx cap sync android
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-tos-v30.3-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  windows-installers:
+    runs-on: windows-latest
+    needs: source-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build NSIS installer and portable executable with eagle icon
+        run: npm run win:dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-tos-v30.3-windows-exe
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
