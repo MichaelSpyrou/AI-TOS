@@ -26,7 +26,7 @@ jobs:
           if (!match) throw new Error('Inline application script not found');
           new Function(match[1]);
           if (!html.includes('APP_VERSION = "30.3"')) throw new Error('Unexpected app version');
-          new Function(fs.readFileSync('scripts/generate-icons.cjs', 'utf8').replace(/^#!.*\\n/, ''));
+          python3 -m py_compile scripts/generate-icons.py
           console.log('Application JavaScript, version, and icon generator syntax passed.');
           NODE
 
@@ -48,13 +48,13 @@ jobs:
       - name: Install emoji font and dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-color-emoji
+          sudo apt-get install -y fonts-noto-color-emoji python3-pil
           npm install
       - name: Prepare web assets and create Android project
         run: |
           npm run prepare:web
           npx cap add android
-          npm run icons:generate
+          python3 scripts/generate-icons.py
           npx cap sync android
       - name: Build debug APK
         run: |
@@ -67,19 +67,32 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-tos-v30.3-eagle-icon-assets
+          path: |
+            assets/aitos-eagle.png
+            assets/aitos-eagle.ico
+          if-no-files-found: error
+          retention-days: 30
 
   windows-installers:
     runs-on: windows-latest
-    needs: source-check
+    needs: [source-check, android-apk]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Download transparent eagle icon assets
+        uses: actions/download-artifact@v4
+        with:
+          name: AI-tos-v30.3-eagle-icon-assets
+          path: assets
       - name: Install dependencies
         run: npm install
       - name: Build NSIS installer and portable executable with eagle icon
-        run: npm run win:dist
+        run: npm run prepare:web && npx electron-builder --win nsis portable --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: AI-tos-v30.3-windows-exe
