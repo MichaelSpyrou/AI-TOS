@@ -12,6 +12,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1440, height: 960, minWidth: 900, minHeight: 650,
     backgroundColor: "#11131b", autoHideMenuBar: true,
+    icon: path.join(__dirname, "..", "assets", "aitos-eagle.png"),
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true, nodeIntegration: false, sandbox: true
