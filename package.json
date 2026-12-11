@@ -10,7 +10,7 @@
     "android:open": "cap open android",
     "android:debug": "npm run android:sync && cd android && gradlew.bat assembleDebug",
     "win:run": "npm run prepare:web && electron .",
-    "win:dist": "npm run prepare:web && electron-builder --win nsis portable"
+    "win:dist": "npm run prepare:web && electron-builder --win nsis portable --publish never"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
@@ -25,9 +25,23 @@
   "build": {
     "appId": "com.aitos.learningstudio",
     "productName": "AI-tos Personal Learning Studio",
-    "directories": { "output": "dist" },
-    "files": ["www/**/*", "electron/**/*", "package.json"],
-    "win": { "target": ["nsis", "portable"] },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "www/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
