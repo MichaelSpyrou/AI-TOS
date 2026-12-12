@@ -3,7 +3,7 @@ name: Build v30.5 installables
 on:
   push:
     branches:
-      - ai-tos-v30.5-mobile-navigation
+      - ai-tos-v30.5-mobile-layout-icon-fix
   workflow_dispatch:
 
 permissions:
