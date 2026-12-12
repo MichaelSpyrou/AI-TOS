@@ -1,6 +1,6 @@
 # AI-tos v30.4 — Eagle app icon
 
-This branch is based on `ai-tos-v30.2-data-safety-installers`. It creates a new version and leaves v30.2 and all earlier branches/files unchanged.
+This branch is based on `ai-tos-v30.3-eagle-app-icon`. It creates a new version and leaves v30.2 and all earlier branches/files unchanged.
 
 ## Changes in v30.4
 - Mobile header now shows only Home, Study, Library, and a 44px dropdown control; Analytics, Calendar, Settings, Search, and the remaining tools are inside the expandable menu.
