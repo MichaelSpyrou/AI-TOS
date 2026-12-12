@@ -23,9 +23,11 @@ jobs:
           node - <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('AI-tos_Personal_Learning_Studio_v30.6.html', 'utf8');
-          const match = html.match(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/i);
-          if (!match) throw new Error('Inline application script not found');
-          new Function(match[1]);
+          const start = html.indexOf('<script');
+          const body = start < 0 ? -1 : html.indexOf('>', start) + 1;
+          const end = body < 1 ? -1 : html.indexOf('</script>', body);
+          if (start < 0 || body < 1 || end < 0) throw new Error('Inline application script not found');
+          new Function(html.slice(body, end));
           if (!html.includes('APP_VERSION = "30.6"')) throw new Error('Unexpected app version');
           const prep = fs.readFileSync('scripts/prepare-web.cjs', 'utf8');
           if (!prep.includes('AI-tos_Personal_Learning_Studio_v30.6.html')) throw new Error('Wrapper does not package v30.6 HTML');
