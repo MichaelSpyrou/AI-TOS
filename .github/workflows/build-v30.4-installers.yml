@@ -3,7 +3,7 @@ name: Build v30.4 installables
 on:
   push:
     branches:
-      - ai-tos-v30.4-eagle-app-icon
+      - ai-tos-v30.4-mobile-navigation
   workflow_dispatch:
 
 permissions:
