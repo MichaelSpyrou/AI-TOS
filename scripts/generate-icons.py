@@ -7,7 +7,7 @@ BG=(248,243,232,255); GOLD=(190,148,65,255); LIGHT=(224,194,128,255)
 fonts=[Path("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"),Path("/usr/share/fonts/truetype/noto/NotoEmoji-Regular.ttf")]
 font_path=next((x for x in fonts if x.exists()),None)
 if not font_path: raise SystemExit("Noto emoji font missing")
-font=ImageFont.truetype(str(font_path),112)
+font=ImageFont.truetype(str(font_path),109)
 tmp=Image.new("RGBA",(160,160),(0,0,0,0)); ImageDraw.Draw(tmp).text((8,0),"🦅",font=font,embedded_color=True)
 glyph=tmp.crop(tmp.getbbox()); glyph.thumbnail((226,226),Image.Resampling.LANCZOS)
 fg=Image.new("RGBA",(512,512),(0,0,0,0)); d=ImageDraw.Draw(fg)
