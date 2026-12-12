@@ -1,10 +1,10 @@
-# Rebuild from the final downward-flow dropdown CSS revision.
+# Build v30.6 premium launcher icon and floating mobile tools palette.
 name: Build v30.6 installables
 
 on:
   push:
     branches:
-      - ai-tos-v30.6-mobile-layout-icon-fix
+      - ai-tos-v30.6-premium-icon-overlay-menu-auto-html
   workflow_dispatch:
 
 permissions:
