@@ -1,7 +1,7 @@
 {
-  "version": "30.18",
+  "version": "30.19",
   "minShellVersion": "30.8",
-  "htmlUrl": "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/ai-tos-v30.18-mobile-menu-scroll-fix/AI-tos_Personal_Learning_Studio_v30.18.html",
-  "sha256": "f3c7cd6b583efa00d8cbc3fb02f07652a06517fd572e02550de4481d693837b0",
-  "publishedAt": "2026-12-12T22:15:00Z"
+  "htmlUrl": "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/ai-tos-v30.19-webview-cache-menu-fix/AI-tos_Personal_Learning_Studio_v30.19.html",
+  "sha256": "fb4556b6e5973dd73c803afd00eaa48f2d8119bb47c20c2999f4876e3a2c4f7c",
+  "publishedAt": "2026-12-12T23:10:00Z"
 }
