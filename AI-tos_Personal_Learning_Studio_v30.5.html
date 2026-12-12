@@ -2485,24 +2485,27 @@ h2 {
   }
   #mobileStudyTools { position:relative; grid-column:4; align-self:center; z-index:30; }
   #mobileStudyTools > summary::-webkit-details-marker { display:none; }
-  #mobileStudyTools[open] { grid-column:4; }
+  #mobileStudyTools[open] {
+    grid-column:1 / -1;
+    display:grid;
+    grid-template-columns:1fr;
+    align-items:start;
+  }
   .mobile-tool-nav {
-    position:absolute;
-    top:calc(100% + 6px);
-    right:0;
-    z-index:40;
+    position:static;
+    z-index:auto;
     display:grid;
     grid-template-columns:repeat(2,minmax(112px,1fr));
     gap:5px;
-    width:min(300px, calc(100vw - 24px));
-    max-height:min(62dvh, 480px);
+    width:100%;
+    max-height:min(52dvh, 420px);
     overflow-y:auto;
-    margin:0;
+    margin:6px 0 0;
     padding:8px;
     border:1px solid var(--border);
     border-radius:12px;
     background:var(--panel);
-    box-shadow:0 12px 32px #0008;
+    box-shadow:0 8px 22px #0005;
   }
   .mobile-tool-nav .mobile-nav-button { min-height:44px; justify-content:flex-start; padding:8px 10px; font-size:14px; }
   .app > header .header-right {
