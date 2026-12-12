@@ -7,7 +7,7 @@ This branch is based on `ai-tos-v30.4-mobile-navigation`. It creates a new versi
 - Keeps the eagle emoji alone on a transparent canvas, sized within the Android adaptive-icon safe zone.
 - Reduced excessive mobile header top padding while continuing to respect the actual safe-area inset.
 - Removed the extra mobile header vertical gap and hid secondary status text on narrow screens to preserve study viewport height.
-- Anchored the tools dropdown directly below the arrow as an overlay, so it opens downward without pushing or covering the arrow and primary navigation.
+- Anchored the tools dropdown beneath the arrow in normal document flow, so it expands downward without covering the arrow or primary navigation.
 - Removed the narrow-screen two-row navigation override; Home, Study, Library, and the arrow remain on one row.
 - Preserved the reading typography, chapter layout, and study content sizing.
 - New application source: `AI-tos_Personal_Learning_Studio_v30.5.html`.
