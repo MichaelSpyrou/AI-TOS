@@ -1,0 +1,115 @@
+# Rebuild from the final downward-flow dropdown CSS revision.
+name: Build v30.6 installables
+
+on:
+  push:
+    branches:
+      - ai-tos-v30.6-mobile-layout-icon-fix
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate application and icon generator
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('AI-tos_Personal_Learning_Studio_v30.6.html', 'utf8');
+          const match = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i);
+          if (!match) throw new Error('Inline application script not found');
+          new Function(match[1]);
+          if (!html.includes('APP_VERSION = "30.6"')) throw new Error('Unexpected app version');
+          console.log('Application JavaScript and version syntax passed.');
+          NODE
+      - name: Validate icon generator syntax
+        run: python3 -m py_compile scripts/generate-icons.py
+
+  android-apk:
+    runs-on: ubuntu-latest
+    needs: source-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install emoji font and dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-color-emoji python3-pil
+          npm install
+      - name: Prepare web assets and create Android project
+        run: |
+          npm run prepare:web
+          npx cap add android
+          npx cap sync android
+          # Give this debug build a separate Android package ID so it installs
+          # alongside v30.4 instead of replacing its app/data.
+          cat >> android/app/build.gradle <<'GRADLE'
+          android {
+              defaultConfig {
+                  applicationIdSuffix ".v305test"
+              }
+          }
+          GRADLE
+          grep -q 'applicationIdSuffix ".v305test"' android/app/build.gradle
+          python3 scripts/generate-icons.py
+          test -f android/app/src/main/res/drawable-nodpi/aitos_eagle_foreground.png
+          grep -q '@drawable/aitos_eagle_foreground' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-tos-v30.6-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-tos-v30.6-eagle-icon-assets
+          path: |
+            assets/aitos-eagle.png
+            assets/aitos-eagle.ico
+          if-no-files-found: error
+          retention-days: 30
+
+  windows-installers:
+    runs-on: windows-latest
+    needs: [source-check, android-apk]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download transparent eagle icon assets
+        uses: actions/download-artifact@v4
+        with:
+          name: AI-tos-v30.6-eagle-icon-assets
+          path: assets
+      - name: Install dependencies
+        run: npm install
+      - name: Build NSIS installer and portable executable with eagle icon
+        run: npm run prepare:web && npx electron-builder --win nsis portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-tos-v30.6-windows-exe
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
