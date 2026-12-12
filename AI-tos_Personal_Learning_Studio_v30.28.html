@@ -3755,7 +3755,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
 
 /* v30.28: popover top-layer guarantees the mobile tools menu paints above the fixed header and its controls. */
 @media(max-width:820px){
- #mobileToolsMenu[popover] { position:fixed!important; inset:auto!important; margin:0!important; }
+ #mobileToolsMenu[popover] { position:fixed!important; margin:0!important; }
  #mobileToolsMenu[popover]:popover-open { display:grid!important; z-index:2147483647!important; }
 }
 /* v30.28: remove viewport-sized minimum page height on phones; keep only compact clearance for the floating study dock. */
