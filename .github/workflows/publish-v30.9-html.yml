@@ -29,10 +29,10 @@ jobs:
           if (!html.includes('<details id="mobileStudyTools">')) throw new Error('Native details control missing');
           if (!html.includes('position:absolute; top:calc(100% + 8px)')) throw new Error('Overlay positioning missing');
           if (html.includes('aitos-v308-floating-tools') || html.includes('mobile-tool-nav-floating')) throw new Error('Old reparenting script remains');
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
           let parsed = 0;
           for (const match of scripts) {
-            if (/\\bsrc\\s*=/.test(match[1]) || /application\\/ld\\+json/i.test(match[1])) continue;
+            if (/\bsrc\s*=/.test(match[1]) || /application\/ld\+json/i.test(match[1])) continue;
             new Function(match[2]); parsed++;
           }
           if (parsed < 2) throw new Error('Inline scripts were not parsed');
