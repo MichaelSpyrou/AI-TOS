@@ -59,7 +59,13 @@ jobs:
           npx cap sync android
           # Give this debug build a separate Android package ID so it installs
           # alongside v30.4 instead of replacing its app/data.
-          printf '\\nandroid {\\n    defaultConfig {\\n        applicationIdSuffix ".v305test"\\n    }\\n}\\n' >> android/app/build.gradle
+          cat >> android/app/build.gradle <<'GRADLE'
+          android {
+              defaultConfig {
+                  applicationIdSuffix ".v305test"
+              }
+          }
+          GRADLE
           grep -q 'applicationIdSuffix ".v305test"' android/app/build.gradle
           python3 scripts/generate-icons.py
           test -f android/app/src/main/res/drawable-nodpi/aitos_eagle_foreground.png
