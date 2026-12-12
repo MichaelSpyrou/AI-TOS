@@ -1,7 +1,7 @@
 {
-  "version": "30.14",
+  "version": "30.15",
   "minShellVersion": "30.8",
-  "htmlUrl": "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/ai-tos-v30.14-popover-scroll-guard/AI-tos_Personal_Learning_Studio_v30.14.html",
-  "sha256": "c232d1aa43e824347babf7ece57fe7856ec695d3ce6617137f66c249269e7323",
-  "publishedAt": "2026-12-12T20:05:00Z"
+  "htmlUrl": "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/ai-tos-v30.15-popover-webview-fallback/AI-tos_Personal_Learning_Studio_v30.15.html",
+  "sha256": "c00d5e38afc43e6a27925253f5abbc3bb52d5cd09e32734b29157136d3bfc672",
+  "publishedAt": "2026-12-12T20:15:00Z"
 }
