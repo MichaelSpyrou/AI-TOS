@@ -1,8 +1,8 @@
 {
   "name": "ai-tos-personal-learning-studio",
-  "version": "30.5.0",
+  "version": "30.6.0",
   "private": true,
-  "description": "AI-tos Personal Learning Studio v30.5 mobile layout and launcher icon fixes",
+  "description": "AI-tos Personal Learning Studio v30.6 mobile layout and launcher icon fixes",
   "scripts": {
     "prepare:web": "node scripts/prepare-web.cjs",
     "android:add": "npm run prepare:web && cap add android",
