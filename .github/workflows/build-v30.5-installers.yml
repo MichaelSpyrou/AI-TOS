@@ -57,6 +57,10 @@ jobs:
           npm run prepare:web
           npx cap add android
           npx cap sync android
+          # Give this debug build a separate Android package ID so it installs
+          # alongside v30.4 instead of replacing its app/data.
+          printf '\\nandroid {\\n    defaultConfig {\\n        applicationIdSuffix ".v305test"\\n    }\\n}\\n' >> android/app/build.gradle
+          grep -q 'applicationIdSuffix ".v305test"' android/app/build.gradle
           python3 scripts/generate-icons.py
           test -f android/app/src/main/res/drawable-nodpi/aitos_eagle_foreground.png
           grep -q '@drawable/aitos_eagle_foreground' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
