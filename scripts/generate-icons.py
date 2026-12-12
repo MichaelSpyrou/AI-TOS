@@ -18,11 +18,11 @@ def build_crest(size=512):
     d.ellipse(xy((24,24,488,488)),fill=NAVY,outline=GOLD,width=max(2,round(5*scale)))
     d.ellipse(xy((38,38,474,474)),outline=GOLD_DARK,width=max(2,round(2*scale)))
     d.ellipse(xy((70,70,442,442)),outline=(197,166,108,150),width=max(1,round(scale)))
-    ef=ImageFont.truetype(str(emoji_path),max(20,round(195*scale)))
+    ef=ImageFont.truetype(str(emoji_path),109)
     tmp=Image.new("RGBA",(420,260),(0,0,0,0)); ImageDraw.Draw(tmp).text((0,0),"🦅",font=ef,embedded_color=True)
     b=tmp.getbbox()
     if not b: raise SystemExit("Eagle glyph unavailable")
-    glyph=tmp.crop(b); glyph.thumbnail((round(190*scale),round(170*scale)),Image.Resampling.LANCZOS)
+    glyph=tmp.crop(b);\n    target=(round(190*scale),round(170*scale))\n    factor=min(target[0]/glyph.width,target[1]/glyph.height)\n    glyph=glyph.resize((max(1,round(glyph.width*factor)),max(1,round(glyph.height*factor))),Image.Resampling.LANCZOS)
     img.alpha_composite(glyph,((size-glyph.width)//2,round(95*scale)))
     d=ImageDraw.Draw(img)
     def centered(label, y, px, fill, spacing=0):
