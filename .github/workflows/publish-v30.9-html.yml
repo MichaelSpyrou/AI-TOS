@@ -1,0 +1,65 @@
+name: Publish v30.9 HTML-only update
+
+on:
+  push:
+    branches:
+      - ai-tos-v30.9-mobile-arrow-html-fix
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate HTML and native mobile disclosure
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('AI-tos_Personal_Learning_Studio_v30.9.html', 'utf8');
+          if (!html.includes('const APP_VERSION = "30.9"')) throw new Error('Unexpected app version');
+          if (!html.includes('<details id="mobileStudyTools">')) throw new Error('Native details control missing');
+          if (!html.includes('position:absolute; top:calc(100% + 8px)')) throw new Error('Overlay positioning missing');
+          if (html.includes('aitos-v308-floating-tools') || html.includes('mobile-tool-nav-floating')) throw new Error('Old reparenting script remains');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          let parsed = 0;
+          for (const match of scripts) {
+            if (/\\bsrc\\s*=/.test(match[1]) || /application\\/ld\\+json/i.test(match[1])) continue;
+            new Function(match[2]); parsed++;
+          }
+          if (parsed < 2) throw new Error('Inline scripts were not parsed');
+          console.log('Validated v30.9 HTML and ' + parsed + ' inline scripts.');
+          NODE
+      - name: Publish SHA-256 manifest to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="30.9"
+          HASH="$(sha256sum AI-tos_Personal_Learning_Studio_v30.9.html | cut -d' ' -f1)"
+          git fetch origin main
+          git worktree add /tmp/aitos-main origin/main
+          mkdir -p /tmp/aitos-main/updates
+          cat > /tmp/aitos-main/updates/stable.json <<EOF
+          {
+            "version": "$VERSION",
+            "minShellVersion": "30.8",
+            "htmlUrl": "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/ai-tos-v30.9-mobile-arrow-html-fix/AI-tos_Personal_Learning_Studio_v30.9.html",
+            "sha256": "$HASH",
+            "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+          cd /tmp/aitos-main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates/stable.json
+          git commit -m "Publish AI-tos HTML-only update manifest v$VERSION"
+          git push origin HEAD:main
