@@ -34,7 +34,7 @@ for density,size in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.
  folder=res/("mipmap-"+density);folder.mkdir(parents=True,exist_ok=True);small=icon.resize((size,size),Image.Resampling.LANCZOS);small.save(folder/"ic_launcher.png");small.save(folder/"ic_launcher_round.png")
 fd=res/"drawable-nodpi";fd.mkdir(parents=True,exist_ok=True);icon.save(fd/"aitos_eagle_foreground.png")
 ad=res/"mipmap-anydpi-v26";ad.mkdir(parents=True,exist_ok=True)
-xml='<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n<background android:drawable="@color/aitos_icon_background" />\\n<foreground android:drawable="@drawable/aitos_eagle_foreground" />\\n</adaptive-icon>\\n'
+xml='<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n<background android:drawable="@color/aitos_icon_background" />\n<foreground android:drawable="@drawable/aitos_eagle_foreground" />\n</adaptive-icon>\n'
 for n in ("ic_launcher.xml","ic_launcher_round.xml"):(ad/n).write_text(xml,encoding="utf-8")
-v=res/"values";v.mkdir(parents=True,exist_ok=True);(v/"aitos_icon_background.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="aitos_icon_background">#0C1119</color></resources>\\n',encoding="utf-8")
+v=res/"values";v.mkdir(parents=True,exist_ok=True);(v/"aitos_icon_background.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="aitos_icon_background">#0C1119</color></resources>\n',encoding="utf-8")
 print("Generated text-free 3D gold sphere and large eagle emoji.")
