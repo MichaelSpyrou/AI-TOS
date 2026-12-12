@@ -23,11 +23,13 @@ jobs:
           node - <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('AI-tos_Personal_Learning_Studio_v30.6.html', 'utf8');
-          const match = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i);
+          const match = html.match(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/i);
           if (!match) throw new Error('Inline application script not found');
           new Function(match[1]);
           if (!html.includes('APP_VERSION = "30.6"')) throw new Error('Unexpected app version');
-          console.log('Application JavaScript and version syntax passed.');
+          const prep = fs.readFileSync('scripts/prepare-web.cjs', 'utf8');
+          if (!prep.includes('AI-tos_Personal_Learning_Studio_v30.6.html')) throw new Error('Wrapper does not package v30.6 HTML');
+          console.log('Application JavaScript, version, and wrapper source passed.');
           NODE
       - name: Validate icon generator syntax
         run: python3 -m py_compile scripts/generate-icons.py
@@ -57,16 +59,15 @@ jobs:
           npm run prepare:web
           npx cap add android
           npx cap sync android
-          # Give this debug build a separate Android package ID so it installs
-          # alongside v30.4 instead of replacing its app/data.
+          # Separate test package so it cannot replace v30.4 or v30.5.
           cat >> android/app/build.gradle <<'GRADLE'
           android {
               defaultConfig {
-                  applicationIdSuffix ".v305test"
+                  applicationIdSuffix ".v306test"
               }
           }
           GRADLE
-          grep -q 'applicationIdSuffix ".v305test"' android/app/build.gradle
+          grep -q 'applicationIdSuffix ".v306test"' android/app/build.gradle
           python3 scripts/generate-icons.py
           test -f android/app/src/main/res/drawable-nodpi/aitos_eagle_foreground.png
           grep -q '@drawable/aitos_eagle_foreground' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
