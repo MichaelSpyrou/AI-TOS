@@ -3,7 +3,7 @@ name: Build v30.8 live HTML updater and gold eagle icon
 on:
   push:
     branches:
-      - ai-tos-v30.8-html-live-updates-gold-eagle-overlay
+      - ai-tos-v30.8-gold-eagle-overlay-menu
   workflow_dispatch:
 
 permissions:
