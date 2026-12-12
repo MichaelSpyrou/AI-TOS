@@ -3676,7 +3676,6 @@ body.weather-snow-active #holidayWeatherOverlay{z-index:3}
 }
 
 
-/* v30.8: render the tools panel in the topmost viewport layer, not inside the sticky header/nav stacking contexts. */
 @media (max-width:820px) {
   .mobile-tool-nav.mobile-tool-nav-floating {
     position:fixed!important; inset:auto 12px auto auto!important;
@@ -3687,8 +3686,7 @@ body.weather-snow-active #holidayWeatherOverlay{z-index:3}
     margin:0!important; padding:10px!important;
     border:1px solid color-mix(in srgb,var(--accent) 58%,var(--border))!important;
     border-radius:14px!important; background:var(--panel)!important;
-    box-shadow:0 18px 48px #000b!important;
-    isolation:isolate;
+    box-shadow:0 18px 48px #000b!important; isolation:isolate;
   }
 }
 </style>
@@ -8620,42 +8618,19 @@ async function saveSettings() {
 
 <script id="aitos-v308-floating-tools">
 (function(){
-  function setup(){
-    var details=document.getElementById("mobileStudyTools");
-    if(!details || details.dataset.v308Floating==="1") return;
-    var menu=details.querySelector(".mobile-tool-nav");
-    var summary=details.querySelector("summary");
-    if(!menu || !summary) return;
-    details.dataset.v308Floating="1";
-    function restore(){
-      menu.classList.remove("mobile-tool-nav-floating");
-      details.appendChild(menu);
-      menu.style.top="";
-      menu.style.right="";
-    }
-    function position(){
-      var rect=summary.getBoundingClientRect();
-      var h=menu.getBoundingClientRect().height;
-      var top=Math.min(window.innerHeight-h-12,rect.bottom+8);
-      menu.style.top=Math.max(8,top)+"px";
-      menu.style.right="12px";
-    }
-    details.addEventListener("toggle",function(){
-      if(details.open){
-        document.body.appendChild(menu);
-        menu.classList.add("mobile-tool-nav-floating");
-        requestAnimationFrame(position);
-      } else {
-        restore();
-      }
-    });
-    menu.addEventListener("click",function(e){
-      if(e.target.closest("button")) setTimeout(function(){details.open=false;restore();},80);
-    });
-    window.addEventListener("resize",function(){if(details.open && menu.classList.contains("mobile-tool-nav-floating")) position();},{passive:true});
-    window.addEventListener("scroll",function(){if(details.open && menu.classList.contains("mobile-tool-nav-floating")) position();},{passive:true});
-  }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",setup,{once:true}); else setup();
+ function setup(){
+  var details=document.getElementById("mobileStudyTools");
+  if(!details||details.dataset.v308Floating==="1")return;
+  var menu=details.querySelector(".mobile-tool-nav"),summary=details.querySelector("summary");
+  if(!menu||!summary)return; details.dataset.v308Floating="1";
+  function restore(){menu.classList.remove("mobile-tool-nav-floating");details.appendChild(menu);menu.style.top="";menu.style.right="";}
+  function position(){var r=summary.getBoundingClientRect(),h=menu.getBoundingClientRect().height;menu.style.top=Math.max(8,Math.min(window.innerHeight-h-12,r.bottom+8))+"px";menu.style.right="12px";}
+  details.addEventListener("toggle",function(){if(details.open){document.body.appendChild(menu);menu.classList.add("mobile-tool-nav-floating");requestAnimationFrame(position);}else restore();});
+  menu.addEventListener("click",function(e){if(e.target.closest("button"))setTimeout(function(){details.open=false;restore();},80);});
+  window.addEventListener("resize",function(){if(details.open&&menu.classList.contains("mobile-tool-nav-floating"))position();},{passive:true});
+  window.addEventListener("scroll",function(){if(details.open&&menu.classList.contains("mobile-tool-nav-floating"))position();},{passive:true});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup,{once:true});else setup();
 })();
 </script>
 </body>
