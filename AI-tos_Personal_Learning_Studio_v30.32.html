@@ -8702,7 +8702,7 @@ async function startExam() {
         }).catch(error => toast("Dropbox: " + error.message));
       }, 700);
     }
-    async async function reconcileMedicalModePreference(signal) {
+    async function reconcileMedicalModePreference(signal) {
       if (!state.settings?.medicalModeDropboxNeedsPush) return false;
       // Preserve the remote file as a safety copy before reconciling the explicitly chosen local preference.
       await pushDropbox(true, signal);
