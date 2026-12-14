@@ -7273,9 +7273,9 @@ async function createSession() {
       const style = ($("chapterSongStyle")?.value || "").trim();
       const reference = ($("chapterSongReference")?.value || "").trim();
       const status = $("chapterSongStatus"), button = $("chapterActions")?.querySelector('button[onclick="generateChapterSong()"]');
-      const keyPoints = (chapter.content.keyPoints || []).map((point, index) => (index + 1) + ". " + point).join("\\n");
+      const keyPoints = (chapter.content.keyPoints || []).map((point, index) => (index + 1) + ". " + point).join("\n");
       const summary = chapter.content.summary || "";
-      const theory = Array.isArray(chapter.content.chunks) ? chapter.content.chunks.map(chunk => [chunk.title, chunk.content, chunk.text].filter(Boolean).join("\\n")).join("\\n\\n") : (chapter.content.theory || "");
+      const theory = Array.isArray(chapter.content.chunks) ? chapter.content.chunks.map(chunk => [chunk.title, chunk.content, chunk.text].filter(Boolean).join("\n")).join("\n\n") : (chapter.content.theory || "");
       const prompt = `Γράψε πρωτότυπους, καλοδουλεμένους στίχους τραγουδιού για εκπαιδευτική απομνημόνευση. Στόχος είναι ο μαθητής να θυμάται με ακρίβεια τα σημαντικότερα και εξεταστικά κρίσιμα στοιχεία του κεφαλαίου — όχι να γίνει απλή περίληψη ή παράθεση σημειώσεων.
 
 ΚΕΦΑΛΑΙΟ: ${chapter.title}
