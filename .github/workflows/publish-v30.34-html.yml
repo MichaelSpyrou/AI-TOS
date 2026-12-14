@@ -27,7 +27,7 @@ jobs:
           const html = fs.readFileSync('AI-tos_Personal_Learning_Studio_v30.34.html', 'utf8');
           if (!html.includes('const APP_VERSION = "30.34"')) throw new Error('Unexpected app version');
           if (!html.includes('content="30.34"')) throw new Error('Version meta missing');
-          if (!html.includes('aitos-v3032-mobile-save-status')) throw new Error('Mobile save status missing');
+          if (!html.includes('aitos-v3033-mobile-save-status')) throw new Error('Mobile save status missing');
           if (!html.includes('HTTP 501 — Not Implemented')) throw new Error('HTTP 501 diagnosis missing');
           if (!html.includes('medicalModeDropboxNeedsPush')) throw new Error('Dropbox preference reconciliation missing');
           const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
