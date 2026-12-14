@@ -7246,7 +7246,7 @@ async function createSession() {
     }
     function renderChapter() {
       const s = activeSession(); if (!s) return; const c = s.chapters[currentChapter];
-      if (!c) { $("chapterContent").innerHTML = '<p class="muted">Δεν υπάρχουν κεφάλαια σε αυτή τη μελέτη. Μπορείς να προσθέσεις νέο από την αριστερή στήλη.</p>'; $("chapterActions").innerHTML = ""; renderChat(); renderChapterTimer(); return; }
+      if (!c) { $("chapterContent").innerHTML = '<p class="muted">Δεν υπάρχουν κεφάλαια σε αυτή τη μελέτη. Μπορείς να προσθέσεις νέο από την αριστερή στήλη.</p>'; $("chapterActions").innerHTML = ""; if ($("courseSongPanel")) $("courseSongPanel").innerHTML = ""; renderChat(); renderChapterTimer(); return; }
       if (!c.content) {
         $("chapterContent").innerHTML = `<h2>${currentChapter + 1}. ${esc(c.title)}</h2><p class="muted">Η ενότητα δεν έχει δημιουργηθεί ακόμη.</p><p>${esc(c.objectives?.join(" · ") || "")}</p>${c.estimatedMinutes ? `<p class="hint">Εκτιμώμενος χρόνος: ${Number(c.estimatedMinutes)} λεπτά</p>` : ""}`;
         const pendingGeneration = chapterGenerationJobs.has(chapterGenerationKey(s.id, currentChapter));
@@ -7377,67 +7377,6 @@ ${chapterMaterial}
       } catch (error) {
         if (status) status.textContent = "Αποτυχία δημιουργίας: " + error.message;
         toast("Δεν δημιουργήθηκε το τραγούδι ημέρας: " + error.message);
-      } finally {
-        if (button) setBusy(button, false);
-      }
-    }
-
-    async function copyChapterSong() {
-      const lyrics = activeSession()?.chapters?.[currentChapter]?.songLyrics || "";
-      if (!lyrics) return;
-      try { await navigator.clipboard.writeText(lyrics); toast("Οι στίχοι αντιγράφηκαν."); }
-      catch (error) { const field = $("chapterSongLyrics"); if (field) { field.focus(); field.select(); toast("Επίλεξε και αντέγραψε τους στίχους."); } }
-    }
-
-    async function generateChapterSong() {
-      const session = activeSession(), chapter = session?.chapters?.[currentChapter];
-      if (!chapter?.content) { toast("Δημιούργησε πρώτα το κεφάλαιο."); return; }
-      const style = ($("chapterSongStyle")?.value || "").trim();
-      const reference = ($("chapterSongReference")?.value || "").trim();
-      const status = $("chapterSongStatus"), button = $("chapterActions")?.querySelector('button[onclick="generateChapterSong()"]');
-      const keyPoints = (chapter.content.keyPoints || []).map((point, index) => (index + 1) + ". " + point).join("\n");
-      const summary = chapter.content.summary || "";
-      const theory = Array.isArray(chapter.content.chunks) ? chapter.content.chunks.map(chunk => [chunk.title, chunk.content, chunk.text].filter(Boolean).join("\n")).join("\n\n") : (chapter.content.theory || "");
-      const prompt = `Γράψε πρωτότυπους, καλοδουλεμένους στίχους τραγουδιού για εκπαιδευτική απομνημόνευση. Στόχος είναι ο μαθητής να θυμάται με ακρίβεια τα σημαντικότερα και εξεταστικά κρίσιμα στοιχεία του κεφαλαίου — όχι να γίνει απλή περίληψη ή παράθεση σημειώσεων.
-
-ΚΕΦΑΛΑΙΟ: ${chapter.title}
-ΜΑΘΗΜΑ: ${session.title || ""}
-ΣΤΟΧΟΙ: ${(chapter.objectives || []).join("; ")}
-ΒΑΣΙΚΑ ΣΗΜΕΙΑ:
-${keyPoints || "Αντλησε τα βασικά σημεία από το περιεχόμενο."}
-ΣΥΝΟΨΗ:
-${summary}
-ΥΛΗ (για πιστή άντληση πληροφοριών):
-${theory.slice(0, 18000)}
-
-ΓΛΩΣΣΑ: Ελληνικά, με σωστή ορολογία και φυσική στιχουργική ροή. Κράτησε τους καθιερωμένους επιστημονικούς όρους όπου χρειάζεται. Αν το περιεχόμενο περιλαμβάνει διεθνείς ονομασίες ή ακρωνύμια, ενσωμάτωσέ τα με τρόπο που να θυμούνται εύκολα.
-ΜΟΥΣΙΚΟ ΥΦΟΣ: ${style || "Επίλεξε εσύ ένα κατάλληλο, ευχάριστο και εύκολα απομνημονεύσιμο ύφος."}
-ΠΡΟΑΙΡΕΤΙΚΗ ΑΝΑΦΟΡΑ «LIKE THIS SONG»: ${reference || "Δεν δόθηκε."}
-Αν δόθηκε τραγούδι αναφοράς, χρησιμοποίησε μόνο γενικά χαρακτηριστικά όπως ρυθμική ενέργεια, ατμόσφαιρα, διάθεση και ευρεία μουσική κατεύθυνση. Μην αντιγράψεις στίχους, μελωδία ή αναγνωρίσιμο ύφος συγκεκριμένου δημιουργού.
-
-ΔΟΜΗ:
-- Σύντομος, αξιομνημόνευτος τίτλος.
-- 2 έως 4 κουπλέ, με συγκεκριμένες γνώσεις και ουσιαστικές λεπτομέρειες.
-- Επαναλαμβανόμενο ρεφρέν που λειτουργεί ως μνημονικό.
-- Προαιρετικό bridge για δύσκολες διακρίσεις ή αλληλουχίες.
-- Κλείσιμο που επαναφέρει τα 3–5 σημαντικότερα μηνύματα.
-
-ΠΡΟΤΕΡΑΙΟΤΗΤΑ: επιστημονική ακρίβεια και πιστότητα στο κεφάλαιο. Μην επινοήσεις γεγονότα, αριθμούς, κριτήρια ή θεραπευτικές οδηγίες. Μην θυσιάσεις κρίσιμη πληροφορία για χάρη της ομοιοκαταληξίας. Απόφυγε γενικόλογες φράσεις. Επέστρεψε μόνο τους στίχους, χωρίς εισαγωγικά σχόλια, ανάλυση ή οδηγίες παραγωγής μουσικής.`;
-      try {
-        if (button) setBusy(button, true, "Σύνθεση στίχων…");
-        if (status) status.textContent = "Το Gemini συνθέτει στίχους με βάση τα βασικά σημεία του κεφαλαίου…";
-        const result = await gemini(prompt, { tokens: 2600, temperature: 0.85, skipMedicalTutor: true, noCache: true, background: true });
-        const lyrics = String(result.text || "").trim();
-        if (!lyrics) throw new Error("Δεν επιστράφηκαν στίχοι.");
-        chapter.songLyrics = lyrics;
-        chapter.songTitle = chapter.title + " — Τραγούδι απομνημόνευσης";
-        chapter.songSettings = { style, reference, generatedAt: new Date().toISOString() };
-        await saveState();
-        renderChapter();
-        toast("Οι στίχοι του τραγουδιού δημιουργήθηκαν και αποθηκεύτηκαν στο κεφάλαιο.");
-      } catch (error) {
-        if (status) status.textContent = "Αποτυχία δημιουργίας: " + error.message;
-        toast("Δεν δημιουργήθηκαν οι στίχοι: " + error.message);
       } finally {
         if (button) setBusy(button, false);
       }
