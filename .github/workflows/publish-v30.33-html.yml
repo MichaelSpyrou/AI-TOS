@@ -25,7 +25,7 @@ jobs:
           node - <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('AI-tos_Personal_Learning_Studio_v30.33.html', 'utf8');
-          for (const marker of ['const APP_VERSION = "30.33"', 'content="30.33"', 'c.generationProgress', 'tokens: 6000', 'dropboxFetchWithRetry', 'HTTP 501 — Not Implemented', 'aitos-v3033-mobile-save-status']) {
+          for (const marker of ['const APP_VERSION = "30.33"', 'content="30.33"', 'c.generationProgress', 'tokens: 6000', 'dropboxFetchWithRetry', 'incomplete_details', 'HTTP 501 — Not Implemented', 'aitos-v3033-mobile-save-status']) {
             if (!html.includes(marker)) throw new Error('Missing marker: ' + marker);
           }
           const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
