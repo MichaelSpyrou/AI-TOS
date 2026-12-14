@@ -6454,7 +6454,21 @@ async function gemini(prompt, opts = {}) {
         let text = extractInteractionText(data);
         if (!text && opts.responseSchema && !opts._emptyRetry) { return await gemini(String(prompt) + "\n\nΕπανάλαβε την απάντηση. Επέστρεψε πλήρες JSON σύμφωνα με τη ζητούμενη δομή, χωρίς άλλο κείμενο.", { ...opts, _emptyRetry: true, noCache: true }) }
         if (!text) { const status = data.status ? " (κατάσταση: " + data.status + ")" : ""; throw new Error("Το Gemini δεν επέστρεψε περιεχόμενο απάντησης" + status + ". Δοκίμασε ξανά.") }
-        if (data.status && !["completed", "succeeded"].includes(data.status)) throw new Error("Η απόκριση Gemini δεν ολοκληρώθηκε κανονικά (status: " + data.status + ").");
+        if (data.status && !["completed", "succeeded"].includes(data.status)) {
+          const details = data.incomplete_details || data.incompleteDetails || data.error || {};
+          const reason = details.reason || details.type || details.message || data.finish_reason || data.finishReason || "";
+          const usage = data.usage || {};
+          const outputTokens = usage.output_tokens ?? usage.outputTokens ?? usage.output_token_count ?? usage.outputTokenCount ?? null;
+          const limit = body.generation_config.max_output_tokens;
+          const diagnostic = [
+            "Gemini status: " + data.status,
+            reason ? "αιτία: " + reason : "",
+            outputTokens != null ? "παραγόμενα tokens: " + outputTokens : "",
+            limit ? "όριο αιτήματος: " + limit + " tokens" : "",
+            data.id ? "request ID: " + data.id : ""
+          ].filter(Boolean).join(" · ");
+          throw new Error("Η απόκριση Gemini δεν ολοκληρώθηκε. " + diagnostic + ". Η εφαρμογή διατηρεί τα ήδη αποθηκευμένα τμήματα· δοκίμασε ξανά για συνέχιση.");
+        }
         const result = { text, sources: extractInteractionSources(data), annotations: extractInteractionAnnotations(data), model: getModel(), status: data.status || "completed", usage: data.usage || null };
         if (!opts.noCache) { try { await putRecord("cache", ck, result) } catch (e) { } }
         return result;
