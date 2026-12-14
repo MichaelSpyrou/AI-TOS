@@ -5693,6 +5693,7 @@ function renderAcademyLearningPath(){
  }).join("");
 }
 function renderHome() {
+      renderAcademyLearningPath();
       renderCommandCenter();
       if (!$("tab-library").classList.contains("hidden")) renderLibrary();
       if (!$("tab-analytics").classList.contains("hidden")) renderAnalytics();
