@@ -3,7 +3,7 @@ name: Publish v30.34 HTML-only update
 on:
   push:
     branches:
-      - ai-tos-v30.34-gemini-sync-mobile-status
+      - ai-tos-v30.34-single-pass-chapter-32k
   workflow_dispatch:
 
 permissions:
@@ -53,7 +53,7 @@ jobs:
           {
             "version": "$VERSION",
             "minShellVersion": "30.8",
-            "htmlUrl": "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/ai-tos-v30.34-gemini-sync-mobile-status/AI-tos_Personal_Learning_Studio_v30.34.html",
+            "htmlUrl": "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/ai-tos-v30.34-single-pass-chapter-32k/AI-tos_Personal_Learning_Studio_v30.34.html",
             "sha256": "$HASH",
             "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
