@@ -1,0 +1,42 @@
+const CACHE_NAME = "ai-tos-pwa-shell-v1";
+const APP_ROOT = new URL("./", self.location.href);
+
+self.addEventListener("install", event => {
+  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll([
+    new URL("./", self.location.href).toString(),
+    new URL("./manifest.webmanifest", self.location.href).toString()
+  ])));
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith("ai-tos-pwa-shell-") && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+
+  // App navigations are network-first so published HTML updates are not hidden by an old cache.
+  if (request.mode === "navigate") {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) cache.put(new URL("./", self.location.href).toString(), response.clone());
+        return response;
+      } catch (_) {
+        return (await cache.match(request)) ||
+          (await cache.match(new URL("./", self.location.href).toString())) ||
+          new Response("AI-TOS is unavailable offline. Reconnect and reload.", {
+            status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+          });
+      }
+    })());
+  }
+});
