@@ -8768,8 +8768,8 @@ async function dropboxAccessToken(signal) {
         await saveState({ fromSync: true });
         if ($("apiKey")) $("apiKey").value = state.settings.apiKey || "";
         if ($("modelSelect")) $("modelSelect").value = state.settings.model || "";
-        if ($("medicalMode")) $("medicalMode").checked = !!state.settings.medicalMode;
-        document.body.dataset.medicalMode = state.settings.medicalMode ? "on" : "off";
+        state.settings.medicalMode = true;
+        document.body.dataset.medicalMode = "on";
         if ($("poweredModel")) $("poweredModel").textContent = state.settings.model;
         if ($("dropboxAppKey")) $("dropboxAppKey").value = state.settings.dropbox?.appKey || "";
         applyTheme(); renderPalette();
@@ -8793,7 +8793,8 @@ async function dropboxAccessToken(signal) {
       await saveState({ fromSync: true });
       if ($("apiKey")) $("apiKey").value = state.settings.apiKey || "";
       if ($("modelSelect")) $("modelSelect").value = state.settings.model || "";
-      if ($("medicalMode")) document.body.dataset.medicalMode = "on";
+      state.settings.medicalMode = true;
+      document.body.dataset.medicalMode = "on";
       if ($("poweredModel")) $("poweredModel").textContent = state.settings.model;
       if ($("dropboxAppKey")) $("dropboxAppKey").value = state.settings.dropbox?.appKey || "";
       applyTheme(); renderPalette(); renderHome(); renderDashboard(); renderFlashcardsTab(); renderExamHistory();
@@ -8880,7 +8881,8 @@ async function dropboxAccessToken(signal) {
     async function manualPull() {
       try {
         const result = await pullDropbox(true);
-        await reconcileMedicalModePreference();
+        state.settings.medicalMode = true;
+        await saveState({ skipSync: true });
         toast(result === "empty" ? "Δεν υπάρχει ακόμα αρχείο στο Dropbox." : "Μπήκαν τα δεδομένα από το Dropbox.");
         if ($("saveStatus")) $("saveStatus").textContent = "Ήρθαν από το Dropbox";
       } catch (error) { toast(error.message); }
