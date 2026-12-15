@@ -8739,7 +8739,7 @@ async function dropboxAccessToken(signal) {
           state.settings.medicalMode = prefs.medicalMode;
           state.settings.medicalModeConfigured = true;
           state.settings.medicalModePreferenceUpdatedAt = prefs.medicalModeUpdatedAt || new Date().toISOString();
-          if (localMedicalModeConfigured && prefs.medicalMode !== localMedicalMode) state.settings.medicalModeDropboxNeedsPush = true;
+          delete state.settings.medicalModeDropboxNeedsPush;
         } else if (localMedicalModeConfigured && typeof localMedicalMode === "boolean") {
           // Keep this device's explicit choice when the remote preference is older or from a legacy build.
           state.settings.medicalMode = localMedicalMode;
