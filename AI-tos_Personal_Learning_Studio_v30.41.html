@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="aitos-app-version" content="30.41"">
+  <meta name="aitos-app-version" content="30.42">
   <script id="aitos-html-cache-loader">
   (function(){
     var guardKey="aitos.html.cache-loader-active";
@@ -4687,7 +4687,7 @@ function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.style.display = "block";
       clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 4500);
     }
-const APP_VERSION = "30.41";
+const APP_VERSION = "30.42";
 window.addEventListener("load",()=>{refreshHtmlUpdateControls();setTimeout(()=>checkForHtmlUpdates({silent:true}),1800);});
 const RELEASES_LATEST_API = "https://api.github.com/repos/MichaelSpyrou/AI-TOS/releases/latest";
 function compareAppVersions(a, b) {
@@ -5187,6 +5187,13 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       s.masteryHistory = Array.isArray(s.masteryHistory) ? s.masteryHistory : [];
       s.chapters = Array.isArray(s.chapters) ? s.chapters : [];
       s.studyFlow = s.studyFlow && typeof s.studyFlow === "object" ? s.studyFlow : null;
+      if (s.studyFlow?.status === "active") {
+        const legacyPhase = { review: "reading", practice: "reading", summary: "return" };
+        if (legacyPhase[s.studyFlow.phase]) s.studyFlow.phase = legacyPhase[s.studyFlow.phase];
+        s.studyFlow.cycleNumber = Math.max(1, Number(s.studyFlow.cycleNumber) || 1);
+        s.studyFlow.completedPhases = Array.isArray(s.studyFlow.completedPhases) ? s.studyFlow.completedPhases : [];
+        s.studyFlow.skippedPhases = Array.isArray(s.studyFlow.skippedPhases) ? s.studyFlow.skippedPhases : [];
+      }
       s.flashcards.forEach(ensureCardSchedule);
       if (!s.planStart) s.planStart = (s.created || "").slice(0, 10) || ymd(new Date());
     }
@@ -5206,6 +5213,11 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       }
     }
     function cardIsDue(card, now = Date.now()) {
+      const session = activeSession(), chapterIndex = Number(card?.chapterIndex);
+      if (session && Number.isInteger(chapterIndex) && session.chapters?.[chapterIndex]) {
+        const chapter = session.chapters[chapterIndex];
+        if (!chapter.firstStudiedAt && !chapter.completed) return false;
+      }
       ensureCardSchedule(card);
       return !card.srs.dueAt || new Date(card.srs.dueAt).getTime() <= now;
     }
@@ -5273,6 +5285,7 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       s.mistakes = Array.isArray(s.mistakes) ? s.mistakes : [];
       const record = {
         id: newId(), chapterIndex: Number(item.chapterIndex) || 0,
+        cycleNumber: s.studyFlow?.status === "active" && Number(s.studyFlow.chapterIndex) === (Number(item.chapterIndex) || 0) ? Math.max(1, Number(s.studyFlow.cycleNumber) || 1) : null,
         chapter: item.chapter || s.chapters?.[Number(item.chapterIndex) || 0]?.title || "Γενική ύλη",
         topic: item.topic || "Γενικά", subtopic: item.subtopic || "",
         question: String(item.question || ""), userAnswer: String(item.userAnswer || "Δεν απαντήθηκε"),
@@ -5751,7 +5764,7 @@ function renderDashboard() {
       overdue.forEach(item => tasks.push(`<li><button type="button" class="today-inline" onclick="openTodayChapter('${encodeURIComponent(s.id)}',${item.index})"><strong>Overdue · ${esc(item.chapter.title)}</strong><span>Αρχικά ημέρα ${item.originalDay} · νέο πλάνο ημέρα ${item.day}</span></button></li>`));
       todayChapterItems.forEach(item => tasks.push(`<li><button type="button" class="today-inline" onclick="openTodayChapter('${encodeURIComponent(s.id)}',${item.index})"><strong>${esc(item.chapter.title)}</strong><span>Προγραμματισμένο σήμερα · ${Number(item.chapter.estimatedMinutes) || 25} λεπτά</span></button></li>`));
       if (!todayChapterItems.length && nextChapter) { const nextIndex = (s.chapters || []).indexOf(nextChapter); tasks.push(`<li><button type="button" class="today-inline" onclick="openTodayChapter('${encodeURIComponent(s.id)}',${nextIndex})"><strong>${esc(nextChapter.title)}</strong><span>Επόμενο κεφάλαιο · ${Number(nextChapter.estimatedMinutes) || 25} λεπτά</span></button></li>`); }
-      if (dueCards.length) tasks.push(`<li><button type="button" class="today-inline" onclick="showTab('flashcards')"><strong>${dueCards.length} flashcards</strong><span>Προγραμματισμένη επανάληψη ληξιπρόθεσμων καρτών</span></button></li>`);
+      if (dueCards.length) tasks.push(`<li><button type="button" class="today-inline" onclick="showTab('flashcards')"><strong>${dueCards.length} flashcards</strong><span>Προγραμματισμένη επανάληψη καρτών</span></button></li>`);
       todayChapterItems.filter(item => item.chapter.content?.quiz?.length).forEach(item => tasks.push(`<li><button type="button" class="today-inline" onclick="openTodayChapter('${encodeURIComponent(s.id)}',${item.index})"><strong>Quiz · ${esc(item.chapter.title)}</strong><span>${item.chapter.content.quiz.length} ερωτήσεις · ενεργή ανάκληση</span></button></li>`));
       if (mistakes.length) tasks.push(`<li><strong>${mistakes.length} εκκρεμή λάθη</strong><span>Επανέλεγξε τις παρανοήσεις</span></li>`);
       const taskList = $("missionTaskList");
@@ -5795,128 +5808,213 @@ function renderDashboard() {
       if (!dock) return;
       if (!flow || flow.status !== "active") { dock.hidden = true; return; }
       dock.hidden = false;
-      const phases = ["review", "practice", "quiz", "case", "summary"];
-      const labels = { review: "Review", practice: "Weak topic practice", quiz: "Quiz", case: "Clinical reasoning", summary: "Session summary" };
+      const phases = ["reading", "quiz", "flashcards", "case", "mistakes", "return"];
+      const labels = { reading: "Reading", quiz: "Final Quiz", flashcards: "Flashcards", case: "Clinical Case", mistakes: "Review Mistakes", return: "Return to Study" };
       const hints = {
-        review: "Ολοκλήρωσε τις κάρτες που έχουν λήξει.",
-        practice: `${s.chapters[flow.chapterIndex]?.title || "Επανάλαβε το επόμενο θέμα"}${flow.entered ? " · όταν είσαι έτοιμη/ος, προχώρησε στο quiz." : " · άνοιξε το υλικό σου για εστιασμένη επανάληψη."}`,
-        quiz: flow.quizMode === "chapter" ? "Απάντησε στις ερωτήσεις του κεφαλαίου." : activeExam ? "Ολοκλήρωσε την εξέταση που βρίσκεται σε εξέλιξη." : "Ξεκίνα ένα σύντομο quiz στο θέμα που μόλις μελέτησες.",
-        case: flow.entered ? "Περίπτωση σε εξέλιξη · συνέχισε στο ίδιο σημείο." : "Εφαρμόσε τη γνώση σε ένα βήμα-βήμα κλινικό περιστατικό.",
-        summary: `Σύνοψη ολοκληρώθηκε · επόμενη πρόταση: ${studyFlowRecommendation(s)}.`
+        reading: "Μελέτησε ολόκληρο το κεφάλαιο. Όταν τελειώσεις, προχώρησε στο τελικό quiz.",
+        quiz: "Τελικό quiz του κεφαλαίου: τουλάχιστον 5 ερωτήσεις. Δεν περιλαμβάνει τα ενδιάμεσα Checks της θεωρίας.",
+        flashcards: "Επανάλαβε μόνο τις κάρτες του κεφαλαίου που μόλις μελέτησες.",
+        case: flow.entered ? "Κλινικό περιστατικό σε εξέλιξη · συνέχισε από το σημείο που έμεινες." : "Εφάρμοσε τη θεωρία σε κλινικό περιστατικό βασισμένο στο ίδιο κεφάλαιο.",
+        mistakes: "Δες τα λάθη που προέκυψαν από αυτό το κεφάλαιο.",
+        return: "Επέστρεψες στη μελέτη. Πάτησε «Ολοκληρώθηκε» μόνο αν ολοκλήρωσες το κεφάλαιο. Διαφορετικά ξεκίνα νέο κύκλο."
       };
-      $("studyFlowTitle").textContent = `${phases.indexOf(flow.phase) + 1}/5 · ${labels[flow.phase] || "Study session"}`;
+      const index = phases.indexOf(flow.phase);
+      $("studyFlowTitle").textContent = Math.max(1, index + 1) + "/6 · " + (labels[flow.phase] || "Study Flow");
       $("studyFlowHint").textContent = hints[flow.phase] || "";
-      $("studyFlowProgress").style.width = `${(phases.indexOf(flow.phase) + 1) / phases.length * 100}%`;
+      $("studyFlowProgress").style.width = ((Math.max(0, index) + 1) / phases.length * 100) + "%";
       const action = $("studyFlowAction"), secondary = $("studyFlowEnd");
       action.hidden = false;
-      secondary.textContent = flow.phase === "case" || flow.phase === "quiz" ? "Παράλειψη" : flow.phase === "summary" ? "Ολοκλήρωση" : "Τέλος";
-      if (flow.phase === "review") action.hidden = true;
-      if (flow.phase === "practice") action.textContent = flow.entered ? "Συνέχεια στο quiz" : "Άνοιγμα θέματος";
-      if (flow.phase === "quiz") {
-        action.textContent = flow.quizMode === "chapter" ? "Υποβολή quiz" : "Έναρξη quiz";
-        action.hidden = flow.quizMode === "exam" && (!!activeExam || flow.entered);
-      }
-      if (flow.phase === "case") {
-        action.textContent = flow.entered ? "Περιστατικό σε εξέλιξη" : "Έναρξη περιστατικού";
-        action.hidden = !!flow.entered;
-      }
-      if (flow.phase === "summary") action.textContent = "Επόμενη πρόταση";
+      const actionLabels = { reading: "Ολοκλήρωσα την ανάγνωση · Τελικό Quiz", quiz: "Υποβολή τελικού Quiz", flashcards: "Flashcards", case: "Έναρξη περιστατικού", mistakes: "Συνέχεια", return: "Νέος κύκλος μάθησης" };
+      action.textContent = actionLabels[flow.phase] || "Συνέχεια";
+      if (flow.phase === "flashcards" || (flow.phase === "case" && flow.entered)) action.hidden = true;
+      if (flow.phase === "case" && flow.entered) action.hidden = true;
+      secondary.textContent = flow.phase === "return" ? "Παύση ροής" : "Παράλειψη";
+      secondary.disabled = Boolean(flow.generating);
     }
-    function studyFlowRecommendation(s) {
-      const due = (s.flashcards || []).filter(card => cardIsDue(card)).length;
-      if (due) return `${due} κάρτες για επανάληψη`;
-      const risk = atRiskItems(s, 1)[0];
-      if (risk) return `εστίαση σε ${risk.topic}`;
+        function studyFlowRecommendation(s) {
       const next = (s.chapters || []).find(chapter => !chapter.completed);
-      return next ? `συνέχισε «${next.title}»` : "συντήρησε την ανάκλησή σου";
+      return next ? "συνέχισε «" + next.title + "»" : "όλα τα κεφάλαια ολοκληρώθηκαν";
     }
-    async function startStudyFlow(s) {
+        async function startStudyFlow(s) {
       ensureSessionFields(s);
-      const due = (s.flashcards || []).some(card => cardIsDue(card));
-      const risks = atRiskItems(s, 1), pending = s.chapters.findIndex(chapter => !chapter.completed);
-      const chapterIndex = risks[0]?.chapterIndex ?? (pending >= 0 ? pending : -1);
+      updateAdaptivePlan(s, "daily-review");
+      const pending = s.chapters.findIndex(chapter => !chapter.completed);
+      if (pending < 0) { toast("Όλα τα κεφάλαια αυτής της μελέτης έχουν ολοκληρωθεί."); showTab("learn"); return; }
       s.studyFlow = {
-        status: "active",
-        phase: due || s.flashcardProgress ? "review" : chapterIndex >= 0 ? "practice" : s.chapters.length ? "quiz" : "summary",
-        entered: false,
-        chapterIndex,
-        quizMode: null,
-        startedAt: new Date().toISOString()
+        status: "active", phase: "reading", entered: false, chapterIndex: pending,
+        quizMode: "chapter", cycleNumber: 1, completedPhases: [], skippedPhases: [],
+        cycleStartedAt: new Date().toISOString(), startedAt: new Date().toISOString()
       };
       await saveState();
       await openStudyFlowPhase();
     }
+    async function ensureFinalQuizMinimum(session, chapterIndex) {
+      const chapter = session?.chapters?.[chapterIndex];
+      if (!chapter?.content) throw new Error("Δεν υπάρχει ακόμη θεωρία για το κεφάλαιο.");
+      chapter.content.quiz = Array.isArray(chapter.content.quiz) ? chapter.content.quiz : [];
+      if (chapter.content.quiz.length >= 5) return true;
+      const missing = 5 - chapter.content.quiz.length;
+      const material = chapter.content.chunks?.map(chunk => String(chunk.title || "") + "\n" + String(chunk.teach || "")).join("\n\n") || chapter.content.theory || "";
+      const existing = chapter.content.quiz.map(item => item.question).join("\n");
+      const prompt = "Δημιούργησε ακριβώς " + missing + " νέες ερωτήσεις τελικού MCQ στα ελληνικά, βασισμένες αποκλειστικά στο παρακάτω κεφάλαιο. Κάθε ερώτηση να έχει πεδία question, options (ακριβώς 4 επιλογές), answer (μηδενικός δείκτης 0–3), explanation και topic. Μην επαναλάβεις ή παραλλάξεις τις υπάρχουσες ερωτήσεις. Μην χρησιμοποιήσεις τα ενδιάμεσα checks της θεωρίας. Επέστρεψε μόνο JSON με πεδίο questions.\nΚΕΦΑΛΑΙΟ: " + chapter.title + "\nΥΠΑΡΧΟΥΣΕΣ ΕΡΩΤΗΣΕΙΣ:\n" + existing + "\nΘΕΩΡΙΑ:\n" + material.slice(0, 14000);
+      const response = await gemini(prompt, { tokens: 3000, noCache: true });
+      const parsed = extractJSON(response.text);
+      const additions = Array.isArray(parsed.questions) ? parsed.questions : [];
+      const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      const seen = new Set(chapter.content.quiz.map(item => normalize(item.question)));
+      for (const item of additions) {
+        if (!item?.question || !Array.isArray(item.options) || item.options.length !== 4) continue;
+        const key = normalize(item.question), answer = Number(item.answer);
+        if (!key || seen.has(key) || !Number.isInteger(answer) || answer < 0 || answer > 3) continue;
+        chapter.content.quiz.push({ question: String(item.question), options: item.options.map(String), answer, explanation: String(item.explanation || ""), topic: String(item.topic || chapter.title) });
+        seen.add(key);
+        if (chapter.content.quiz.length >= 5) break;
+      }
+      if (chapter.content.quiz.length < 5) throw new Error("Δεν ήταν δυνατό να συμπληρωθεί το τελικό quiz με 5 διαφορετικές ερωτήσεις. Δοκίμασε ξανά.");
+      await saveState();
+      return true;
+    }
     async function openStudyFlowPhase() {
       const s = activeSession(), flow = s?.studyFlow;
       if (!s || !flow || flow.status !== "active") return;
-      if (flow.phase === "review") {
-        if (flashRun?.running) { showTab("flashcards"); return; }
-        showTab("flashcards");
-        if (s.flashcardProgress) { resumeFlashcards(); return; }
-        const due = (s.flashcards || []).filter(card => cardIsDue(card));
-        if (!due.length) {
-          flow.phase = s.chapters.length ? "practice" : "summary";
-          flow.chapterIndex = Math.max(0, flow.chapterIndex || 0);
-          await saveState();
-          return openStudyFlowPhase();
-        }
-        $("flashChapter").value = String(Number(due[0].chapterIndex) || 0);
-        $("flashMode").value = "mission";
-        updateFlashDeckInfo();
-        startFlashcards();
-        renderStudyFlowDock();
-        return;
-      }
-      if (flow.phase === "practice") {
-        if (!s.chapters.length) { flow.phase = "summary"; await saveState(); return openStudyFlowPhase(); }
-        currentChapter = Math.min(s.chapters.length - 1, Math.max(0, Number(flow.chapterIndex) || 0));
-        flow.entered = true;
-        await saveState();
-        showTab("learn");
-        return;
+      const chapter = s.chapters?.[flow.chapterIndex];
+      if (!chapter) { toast("Δεν βρέθηκε το κεφάλαιο του τρέχοντος κύκλου."); return; }
+      currentChapter = flow.chapterIndex;
+      if (flow.phase === "reading") {
+        flow.entered = true; await saveState(); showTab("learn"); renderStudyFlowDock(); return;
       }
       if (flow.phase === "quiz") {
-        const chapter = s.chapters[flow.chapterIndex];
-        flow.quizMode = chapter?.content?.quiz?.length ? "chapter" : "exam";
-        flow.entered = flow.quizMode === "chapter";
-        currentChapter = Math.min(Math.max(0, s.chapters.length - 1), Math.max(0, Number(flow.chapterIndex) || 0));
-        await saveState();
-        showTab(flow.quizMode === "chapter" ? "learn" : "exam");
-        if (flow.quizMode === "chapter") $("quizArea")?.scrollIntoView({ block: "start" });
-        return;
+        try { await ensureFinalQuizMinimum(s, flow.chapterIndex); }
+        catch (error) { toast(error.message); renderStudyFlowDock(); return; }
+        flow.quizMode = "chapter"; flow.entered = true; await saveState();
+        showTab("learn"); $("quizArea")?.scrollIntoView({ block: "start" }); renderStudyFlowDock(); return;
+      }
+      if (flow.phase === "flashcards") {
+        const cards = (s.flashcards || []).filter(card => Number(card.chapterIndex) === Number(flow.chapterIndex));
+        if (!chapter.firstStudiedAt && !chapter.completed) {
+          flow.skippedPhases.push({ phase: "flashcards", reason: "reading-skipped", at: new Date().toISOString() });
+          flow.phase = "case"; flow.entered = false; await saveState(); return openStudyFlowPhase();
+        }
+        if (!cards.length) {
+          flow.skippedPhases.push({ phase: "flashcards", reason: "no-cards", at: new Date().toISOString() });
+          flow.phase = "case"; flow.entered = false; await saveState(); return openStudyFlowPhase();
+        }
+        $("flashChapter").value = String(flow.chapterIndex); $("flashMode").value = "all";
+        updateFlashDeckInfo(); showTab("flashcards");
+        if (s.flashcardProgress?.chapterIndex === flow.chapterIndex && s.flashcardProgress?.mode === "all") resumeFlashcards();
+        else createFlashRun(cards, flow.chapterIndex, "all").catch(error => toast(error.message));
+        renderStudyFlowDock(); return;
       }
       if (flow.phase === "case") {
-        flow.entered = false;
-        await saveState();
         showTab("cases");
-        renderStudyFlowDock();
-        return;
+        const activeCase = s.clinicalCases.find(item => item.id === s.activeCaseId && item.status === "active" && Number(item.chapterIndex) === Number(flow.chapterIndex));
+        if (activeCase) { flow.entered = true; renderStudyFlowDock(); return; }
+        const paused = s.clinicalCases.find(item => item.status === "paused" && Number(item.chapterIndex) === Number(flow.chapterIndex));
+        flow.entered = true; await saveState();
+        if (paused) { s.activeCaseId = paused.id; resumeClinicalCase(); }
+        else await generateClinicalCase();
+        if (!s.clinicalCases.some(item => item.status === "active" && Number(item.chapterIndex) === Number(flow.chapterIndex))) flow.entered = false;
+        renderStudyFlowDock(); return;
+      }
+      if (flow.phase === "mistakes") {
+        showTab("mistakes"); $("mistakeChapterFilter").value = String(flow.chapterIndex); renderMistakeJournal(); renderStudyFlowDock(); return;
+      }
+      if (flow.phase === "return") {
+        showTab("learn"); renderChapter(); $("chapterActions")?.scrollIntoView({ block: "center" }); renderStudyFlowDock(); return;
       }
       renderStudyFlowDock();
     }
     async function continueStudyFlow() {
       const s = activeSession(), flow = s?.studyFlow;
       if (!s) { showTab("library"); return; }
-      if (!flow || flow.status !== "active") return startStudyFlow(s);
-      if (flow.phase === "summary") return studyFlowNext();
-      if (flow.phase === "review") return openStudyFlowPhase();
-      if (flow.phase === "practice" && !flow.entered) return openStudyFlowPhase();
-      if (flow.phase === "quiz") {
-        if (flow.quizMode === "chapter") { showTab("learn"); $("quizArea")?.scrollIntoView({ block: "start" }); return; }
-        if (!activeExam) { flow.entered = false; await saveState(); renderStudyFlowDock(); }
-        showTab("exam");
-        return;
-      }
-      if (flow.phase === "case") {
+      if (!flow) return startStudyFlow(s);
+      if (flow.status === "paused") { flow.status = "active"; await saveState(); return openStudyFlowPhase(); }
+      if (flow.status !== "active") return startStudyFlow(s);
+      if (flow.phase === "case" && flow.entered) {
         showTab("cases");
         const activeCase = s.clinicalCases.find(item => item.id === s.activeCaseId && item.status === "active");
         if (activeCase) return;
-        if (s.clinicalCases.some(item => item.status === "paused")) resumeClinicalCase();
-        return;
+        if (s.clinicalCases.some(item => item.status === "paused")) return resumeClinicalCase();
       }
+      return openStudyFlowPhase();
+    }
+    async function archiveCurrentQuizAttempt(chapter) {
+      if (!chapter?.quizProgress?.graded) return;
+      chapter.quizAttemptHistory = Array.isArray(chapter.quizAttemptHistory) ? chapter.quizAttemptHistory : [];
+      chapter.quizAttemptHistory.push({ ...chapter.quizProgress, archivedAt: new Date().toISOString() });
+      chapter.quizProgress = null;
+    }
+    async function studyFlowNext() {
+      const s = activeSession(), flow = s?.studyFlow;
+      if (!s || !flow || flow.status !== "active") return;
+      const chapter = s.chapters[flow.chapterIndex];
+      if (flow.phase === "reading") {
+        if (!chapter?.content) { toast("Περίμενε να δημιουργηθεί η θεωρία πριν προχωρήσεις."); return; }
+        chapter.firstStudiedAt = chapter.firstStudiedAt || new Date().toISOString();
+        archiveCurrentQuizAttempt(chapter);
+        flow.completedPhases.push({ phase: "reading", at: new Date().toISOString() });
+        flow.phase = "quiz"; flow.entered = false;
+        await saveState(); return openStudyFlowPhase();
+      }
+      if (flow.phase === "quiz") return gradeQuiz();
+      if (flow.phase === "case" && !flow.entered) {
+        flow.entered = true; flow.generating = true; await saveState(); renderStudyFlowDock(); showTab("cases");
+        try {
+          if (s.clinicalCases.some(item => item.status === "paused" && Number(item.chapterIndex) === Number(flow.chapterIndex))) resumeClinicalCase();
+          else await generateClinicalCase();
+        } finally { flow.generating = false; }
+        if (!s.clinicalCases.some(item => item.status === "active")) flow.entered = false;
+        await saveState();
+        renderStudyFlowDock(); return;
+      }
+      if (flow.phase === "mistakes") {
+        flow.completedPhases.push({ phase: "mistakes", at: new Date().toISOString() });
+        flow.phase = "return"; flow.entered = false; await saveState(); return openStudyFlowPhase();
+      }
+      if (flow.phase === "return") {
+        flow.cycleHistory = Array.isArray(flow.cycleHistory) ? flow.cycleHistory : [];
+        flow.cycleHistory.push({ cycleNumber: flow.cycleNumber, completedPhases: flow.completedPhases || [], skippedPhases: flow.skippedPhases || [], endedAt: new Date().toISOString() });
+        flow.cycleNumber = Math.max(1, Number(flow.cycleNumber) || 1) + 1;
+        flow.phase = "reading"; flow.entered = false;
+        flow.completedPhases = []; flow.skippedPhases = [];
+        flow.cycleStartedAt = new Date().toISOString();
+        archiveCurrentQuizAttempt(chapter);
+        await saveState(); return openStudyFlowPhase();
+      }
+    }
+    async function completeStudyFlowPhase(phase) {
+      const s = activeSession(), flow = s?.studyFlow;
+      if (!flow || flow.status !== "active" || flow.phase !== phase) return;
+      flow.completedPhases = Array.isArray(flow.completedPhases) ? flow.completedPhases : [];
+      flow.completedPhases.push({ phase: phase, at: new Date().toISOString() });
+      const next = { quiz: "flashcards", flashcards: "case", case: "mistakes" }[phase];
+      if (next) { flow.phase = next; flow.entered = false; }
+      await saveState();
       await openStudyFlowPhase();
     }
-    function continueMission() {
+    async function studyFlowSkipPhase() {
+      const s = activeSession(), flow = s?.studyFlow;
+      if (!s || !flow || flow.status !== "active") return;
+      const phase = flow.phase;
+      if (phase === "return") { flow.status = "paused"; await saveState(); renderStudyFlowDock(); return; }
+      if (phase === "flashcards" && flashRun) await stopFlashcards();
+      if (phase === "case" && flow.generating) { toast("Περίμενε να ολοκληρωθεί η δημιουργία του περιστατικού."); return; }
+      if (phase === "case" && s.activeCaseId) await exitClinicalCase();
+      flow.skippedPhases = Array.isArray(flow.skippedPhases) ? flow.skippedPhases : [];
+      flow.skippedPhases.push({ phase: phase, at: new Date().toISOString() });
+      const next = { reading: "quiz", quiz: "flashcards", flashcards: "case", case: "mistakes", mistakes: "return" }[phase];
+      if (!next) return;
+      flow.phase = next; flow.entered = false;
+      await saveState(); await openStudyFlowPhase();
+    }
+    async function studyFlowSecondaryAction() { return studyFlowSkipPhase(); }
+    function endStudyFlow() {
+      const s = activeSession(), flow = s?.studyFlow;
+      if (!flow) return;
+      flow.status = "paused";
+      saveState().then(() => renderStudyFlowDock()).catch(error => toast(error.message));
+    }
+        function continueMission() {
       const s = activeSession() || state.sessions.find(item => !sessionIsHistory(item));
       if (!s) { showTab("library"); return; }
       if (activeExam && s.studyFlow?.status !== "active") { showTab("exam"); return; }
@@ -5927,79 +6025,6 @@ function renderDashboard() {
         return;
       }
       startStudyFlow(s).catch(error => toast(error.message));
-    }
-    async function studyFlowNext() {
-      const s = activeSession(), flow = s?.studyFlow;
-      if (!s || !flow || flow.status !== "active") return;
-      if (flow.phase === "summary") {
-        flow.status = "complete";
-        await saveState();
-        return startStudyFlow(s);
-      }
-      if (flow.phase === "practice") {
-        if (!flow.entered) return openStudyFlowPhase();
-        flow.phase = "quiz"; flow.entered = false;
-        await saveState();
-        return openStudyFlowPhase();
-      }
-      if (flow.phase === "quiz") {
-        if (flow.quizMode === "chapter") return gradeQuiz();
-        if (activeExam) return;
-        $("examType").value = "mcq"; $("examScope").value = flow.chapterIndex < 0 ? "all" : "current";
-        await startExam();
-        if (activeExam) {
-          flow.entered = true;
-          await saveState();
-          renderStudyFlowDock();
-        }
-        return;
-      }
-      if (flow.phase === "case" && !flow.entered) {
-        flow.entered = true;
-        await saveState();
-        showTab("cases");
-        if (s.clinicalCases.some(item => item.status === "paused")) resumeClinicalCase();
-        else await generateClinicalCase();
-        if (!s.clinicalCases.some(item => item.status === "active")) flow.entered = false;
-        renderStudyFlowDock();
-      }
-    }
-    async function completeStudyFlowPhase(phase) {
-      const s = activeSession(), flow = s?.studyFlow;
-      if (!flow || flow.status !== "active" || flow.phase !== phase) return;
-      if (phase === "review") {
-        flow.phase = flow.chapterIndex >= 0 ? "practice" : s.chapters.length ? "quiz" : "summary";
-        flow.entered = false;
-      } else if (phase === "quiz") {
-        flow.phase = "case"; flow.entered = false;
-      } else if (phase === "case") {
-        flow.phase = "summary"; flow.entered = true;
-      }
-      await saveState();
-      renderStudyFlowDock();
-    }
-    async function studyFlowSecondaryAction() {
-      const s = activeSession(), flow = s?.studyFlow;
-      if (flow?.phase === "quiz") {
-        if (activeExam) {
-          clearInterval(examTimer); activeExam = null;
-          $("examArea").classList.add("hidden"); $("examArea").innerHTML = "";
-        }
-        await completeStudyFlowPhase("quiz");
-        return openStudyFlowPhase();
-      }
-      if (flow?.phase === "case") {
-        if (s.activeCaseId) await exitClinicalCase();
-        await completeStudyFlowPhase("case");
-        return;
-      }
-      endStudyFlow();
-    }
-    function endStudyFlow() {
-      const s = activeSession(), flow = s?.studyFlow;
-      if (!flow) return;
-      flow.status = "complete";
-      saveState().then(() => renderStudyFlowDock()).catch(error => toast(error.message));
     }
     function openMistakesForChapter(chapterIndex) {
       showTab("mistakes");
@@ -6071,8 +6096,9 @@ function renderDashboard() {
       chapterFilter.innerHTML = '<option value="all">Όλα τα κεφάλαια</option>' + s.chapters.map((chapter, index) => `<option value="${index}">${esc(chapter.title)}</option>`).join("");
       chapterFilter.value = currentChapterFilter;
       const openOnly = $("mistakeOpenOnly").checked, severity = $("mistakeSeverityFilter").value, date = $("mistakeDateFilter").value;
+      const flow = s.studyFlow?.status === "active" && s.studyFlow.phase === "mistakes" ? s.studyFlow : null;
       const filtered = (s.mistakes || []).filter(item =>
-        (currentChapterFilter === "all" || Number(item.chapterIndex) === Number(currentChapterFilter)) &&
+        (flow ? Number(item.chapterIndex) === Number(flow.chapterIndex) && (item.cycleNumber != null ? Number(item.cycleNumber) === Number(flow.cycleNumber) : String(item.createdAt || "") >= String(flow.cycleStartedAt || flow.startedAt || "")) : (currentChapterFilter === "all" || Number(item.chapterIndex) === Number(currentChapterFilter))) &&
         (!openOnly || item.status === "open") && (severity === "all" || item.severity === severity) &&
         (!date || String(item.createdAt).slice(0, 10) >= date));
       $("mistakeSummary").innerHTML = `<span>${filtered.length} εμφανίζονται</span><span>${(s.mistakes || []).filter(item => item.status === "open").length} μη επιλυμένα συνολικά</span>`;
@@ -6542,28 +6568,21 @@ async function gemini(prompt, opts = {}) {
       if (!s.scheduleOverrides || typeof s.scheduleOverrides !== "object") { s.scheduleOverrides = {}; changed = true; }
       const calendarDay = Math.max(1, diffDays(s.planStart || (s.created || "").slice(0, 10) || ymd(new Date()), ymd(new Date())) + 1);
       const pending = s.chapters.map((chapter, index) => ({ chapter, index, day: effectiveChapterDay(s, index) })).filter(item => !item.chapter.completed);
-      const capacity = Math.max(30, Number(s.dailyMinutes) || 60), overdue = pending.filter(item => item.day < calendarDay);
-      const load = day => pending.filter(item => item.day === day && !overdue.includes(item)).reduce((sum, item) => sum + Math.max(10, Number(item.chapter.estimatedMinutes) || 30), 0);
+      const overdue = pending.filter(item => item.day < calendarDay);
       if (overdue.length) {
-        let dailyLoads = {};
         overdue.sort((a, b) => a.day - b.day || a.index - b.index).forEach(item => {
-          let target = calendarDay;
-          while (true) {
-            if (dailyLoads[target] === undefined) dailyLoads[target] = load(target);
-            if (!dailyLoads[target] || dailyLoads[target] + Math.max(10, Number(item.chapter.estimatedMinutes) || 30) <= capacity) break;
-            target++;
-          }
           const previousDay = effectiveChapterDay(s, item.index);
-          if (previousDay !== target) {
-            s.scheduleOverrides[item.index] = target;
-            s.scheduleAdjustments.push({ chapterIndex: item.index, title: item.chapter.title, fromDay: previousDay, toDay: target, reason: "overdue", at: new Date().toISOString() });
+          // Keep all overdue chapters on today's plan, alongside today's scheduled work.
+          // Do not capacity-pack them onto later dates or the final day.
+          if (previousDay !== calendarDay) {
+            s.scheduleOverrides[item.index] = calendarDay;
+            s.scheduleAdjustments.push({ chapterIndex: item.index, title: item.chapter.title, fromDay: previousDay, toDay: calendarDay, reason: "overdue", at: new Date().toISOString() });
             changed = true;
           }
-          dailyLoads[target] = (dailyLoads[target] ?? load(target)) + Math.max(10, Number(item.chapter.estimatedMinutes) || 30);
         });
       } else if (reason === "early-completion") {
         const next = pending.find(item => item.day > calendarDay);
-        if (next && load(calendarDay) + Math.max(10, Number(next.chapter.estimatedMinutes) || 30) <= capacity) {
+        if (next) {
           const previousDay = next.day;
           s.scheduleOverrides[next.index] = calendarDay;
           s.scheduleAdjustments.push({ chapterIndex: next.index, title: next.chapter.title, fromDay: previousDay, toDay: calendarDay, reason, at: new Date().toISOString() });
@@ -6572,6 +6591,7 @@ async function gemini(prompt, opts = {}) {
       }
       return changed;
     }
+    
     function scheduleOf(s) {
       const start = s.planStart || (s.created || "").slice(0, 10) || ymd(new Date());
       const today = ymd(new Date());
@@ -7262,7 +7282,7 @@ async function createSession() {
         const reviewHTML = c.content.reviewQuestions?.length ? `<h3>Ερωτήσεις επανάληψης</h3><ol>${c.content.reviewQuestions.map(question => `<li>${esc(question)}</li>`).join("")}</ol>` : "";
           $("chapterContent").innerHTML = `<h2>${currentChapter + 1}. ${esc(c.title)}</h2><p class="hint">Ημέρα πλάνου ${effectiveChapterDay(s, currentChapter) || "—"}${c.content.estimatedMinutes ? ` · ${Number(c.content.estimatedMinutes)} λεπτά` : ""}</p>${sourceWarningHTML}${languageWarningHTML}${sourceHTML(c.content.sources || [])}${body}${visualHTML(c.content.visualSuggestions || [])}${summaryHTML}<h3>Κράτα αυτά</h3><ul>${(c.content.keyPoints || []).map(x => "<li>" + esc(x) + "</li>").join("")}</ul>${reviewHTML}<div id="quizArea"></div>`;
         renderQuiz();
-        $("chapterActions").innerHTML = `<div class="study-timer-inline" aria-live="off"><span class="hint">Χρόνος ενεργής μελέτης</span> <strong id="chapterStudyClock">00:00:00</strong></div><button class="btn" onclick="openFlashcardsForChapter(${currentChapter})">Flashcards</button><button class="btn" onclick="openRelatedCase(${currentChapter})">Σχετικό περιστατικό</button><button class="btn" onclick="$('quizArea').scrollIntoView({block:'start'})">Quiz</button>${currentChapter < s.chapters.length - 1 ? '<button class="btn primary" onclick="openChapter(' + (currentChapter + 1) + ')">Επόμενη ενότητα →</button>' : ""}<details class="advanced-actions"><summary>Περισσότερες επιλογές</summary><button class="btn small" onclick="openMistakesForChapter(${currentChapter})">Λάθη κεφαλαίου</button><div class="add-knowledge-panel"><h4>Προσθήκη γνώσης στο κεφάλαιο</h4><label for="addKnowledgePrompt">Τι θέλεις να προστεθεί;</label><textarea id="addKnowledgePrompt" rows="3" placeholder="π.χ. Πρόσθεσε αναλυτική εξήγηση για τα διαγνωστικά κριτήρια και ένα κλινικό παράδειγμα."></textarea><label for="addKnowledgeFiles">Αρχεία αναφοράς (PDF, TXT, DOCX)</label><input id="addKnowledgeFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'add')"><div id="addKnowledgeFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small primary" type="button" onclick="addKnowledgeToChapter()">Προσθήκη νέου κουτιού γνώσης</button></div><label for="chapterRefreshInstructions">Πρόσθετες οδηγίες ανανέωσης (προαιρετικό)</label><textarea id="chapterRefreshInstructions" rows="3" placeholder="π.χ. Δώσε περισσότερα κλινικά παραδείγματα"></textarea><label for="chapterRefreshFiles">Αρχεία για την ανανέωση (PDF, TXT, DOCX)</label><input id="chapterRefreshFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'refresh')"><div id="chapterRefreshFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small" ${pendingGeneration ? "disabled" : ""} onclick="generateChapter(true, $('chapterRefreshInstructions').value)">${pendingGeneration ? "Ανανέωση σε εξέλιξη…" : "Ανανέωση ενότητας"}</button></details>`;
+        $("chapterActions").innerHTML = `<button class="btn primary completion-action" type="button" onclick="markComplete()">${c.completed ? "Ολοκληρώθηκε ✓" : "Ολοκληρώθηκε"}</button>` + `<div class="study-timer-inline" aria-live="off"><span class="hint">Χρόνος ενεργής μελέτης</span> <strong id="chapterStudyClock">00:00:00</strong></div><button class="btn" onclick="openFlashcardsForChapter(${currentChapter})">Flashcards</button><button class="btn" onclick="openRelatedCase(${currentChapter})">Σχετικό περιστατικό</button><button class="btn" onclick="$('quizArea').scrollIntoView({block:'start'})">Quiz</button>${currentChapter < s.chapters.length - 1 ? '<button class="btn primary" onclick="openChapter(' + (currentChapter + 1) + ')">Επόμενη ενότητα →</button>' : ""}<details class="advanced-actions"><summary>Περισσότερες επιλογές</summary><button class="btn small" onclick="openMistakesForChapter(${currentChapter})">Λάθη κεφαλαίου</button><div class="add-knowledge-panel"><h4>Προσθήκη γνώσης στο κεφάλαιο</h4><label for="addKnowledgePrompt">Τι θέλεις να προστεθεί;</label><textarea id="addKnowledgePrompt" rows="3" placeholder="π.χ. Πρόσθεσε αναλυτική εξήγηση για τα διαγνωστικά κριτήρια και ένα κλινικό παράδειγμα."></textarea><label for="addKnowledgeFiles">Αρχεία αναφοράς (PDF, TXT, DOCX)</label><input id="addKnowledgeFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'add')"><div id="addKnowledgeFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small primary" type="button" onclick="addKnowledgeToChapter()">Προσθήκη νέου κουτιού γνώσης</button></div><label for="chapterRefreshInstructions">Πρόσθετες οδηγίες ανανέωσης (προαιρετικό)</label><textarea id="chapterRefreshInstructions" rows="3" placeholder="π.χ. Δώσε περισσότερα κλινικά παραδείγματα"></textarea><label for="chapterRefreshFiles">Αρχεία για την ανανέωση (PDF, TXT, DOCX)</label><input id="chapterRefreshFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'refresh')"><div id="chapterRefreshFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small" ${pendingGeneration ? "disabled" : ""} onclick="generateChapter(true, $('chapterRefreshInstructions').value)">${pendingGeneration ? "Ανανέωση σε εξέλιξη…" : "Ανανέωση ενότητας"}</button></details>`;
       }
       $("chapterActions").insertAdjacentHTML("beforeend", `<details class="advanced-actions"><summary>Διαχείριση κεφαλαίου</summary><button class="btn small danger" type="button" onclick="removeChapterFromStudy(${currentChapter})">Αφαίρεση κεφαλαίου από τη μελέτη</button></details>`);
       renderCourseSongPanel(s);
@@ -7632,7 +7652,12 @@ Checklist: ${JSON.stringify(targets)}
       }
     }
     async function gradeQuiz() {
-      const s = activeSession(), c = s.chapters[currentChapter], q = c.content.quiz || []; let correct = 0;
+      const s = activeSession(), c = s.chapters[currentChapter];
+      if (s.studyFlow?.status === "active" && s.studyFlow.phase === "quiz" && (c.content.quiz || []).length < 5) {
+        try { await ensureFinalQuizMinimum(s, s.studyFlow.chapterIndex); renderQuiz(); }
+        catch (error) { toast(error.message); return; }
+      }
+      const q = c.content.quiz || []; let correct = 0;
       if (c.quizProgress?.graded) { toast("Αυτό το Quiz έχει ήδη αποθηκευτεί."); return; }
       const answers = {};
       q.forEach((x, i) => { const chosen = document.querySelector(`input[name="q${i}"]:checked`); if (chosen) answers[i] = Number(chosen.value); });
@@ -7673,9 +7698,16 @@ Checklist: ${JSON.stringify(targets)}
     async function markComplete() {
       const s = activeSession(), c = s?.chapters?.[currentChapter]; if (!c) return;
       const plannedDay = effectiveChapterDay(s, currentChapter), calendarDay = Math.max(1, diffDays(s.planStart || ymd(new Date()), ymd(new Date())) + 1);
-      c.completed = !c.completed; c.completedAt = c.completed ? new Date().toISOString() : null;
+      if (s.studyFlow?.status === "active" && s.studyFlow.phase !== "return") { toast("Η ολοκλήρωση της ενότητας είναι διαθέσιμη όταν επιστρέψεις στη μελέτη."); return; }
+      const completingCurrentFlow = s.studyFlow?.status === "active" && s.studyFlow.phase === "return" && Number(s.studyFlow.chapterIndex) === Number(currentChapter);
+      c.completed = completingCurrentFlow ? true : !c.completed;
+      c.completedAt = c.completed ? (c.completedAt || new Date().toISOString()) : null;
       if (c.completed) trackStudyActivity(s, "chapter-complete", Math.max(5, Number(c.estimatedMinutes) || 20), { chapterIndex: currentChapter });
-      updateAdaptivePlan(s, c.completed && plannedDay > calendarDay ? "early-completion" : "daily-review");
+      if (completingCurrentFlow && c.completed) {
+        s.studyFlow.status = "complete";
+        s.studyFlow.completedAt = new Date().toISOString();
+      }
+      updateAdaptivePlan(s, "daily-review");
       await saveState(); renderChapter(); renderChapterList(); renderDashboard(); renderHome();
     }
     function renderChat() {
@@ -8070,7 +8102,7 @@ function renderFlashcardsTab() {
       $("flashStartBtn").disabled = available === 0;
       $("flashStartBtn").textContent = mode === "unknown" ? `Επανάληψη καρτών που δεν ήξερες (${available})`
         : mode === "new" ? `Έναρξη νέων καρτών (${available})`
-          : mode === "due" ? `Έναρξη ληξιπρόθεσμων καρτών (${available})`
+          : mode === "due" ? `Έναρξη επανάληψης (${available})`
             : mode === "mission" ? `Έναρξη σημερινής αποστολής (${available})` : `Έναρξη επανάληψης (${available})`;
       renderFlashcardManager(s);
     }
@@ -8330,8 +8362,8 @@ function renderFlashcardsTab() {
       await saveState();
       showFlashResults(record);
       renderFlashHistory();
-      if (s.studyFlow?.status === "active" && s.studyFlow.phase === "review") {
-        await completeStudyFlowPhase("review");
+      if (s.studyFlow?.status === "active" && s.studyFlow.phase === "flashcards") {
+        await completeStudyFlowPhase("flashcards");
       }
       renderDashboard(); renderHome();
     }
