@@ -5828,7 +5828,7 @@ function renderDashboard() {
       action.textContent = actionLabels[flow.phase] || "Συνέχεια";
       if (flow.phase === "flashcards" || (flow.phase === "case" && flow.entered)) action.hidden = true;
       if (flow.phase === "case" && flow.entered) action.hidden = true;
-      secondary.textContent = flow.phase === "return" ? "Νέος κύκλος" : "Παράλειψη";
+      secondary.textContent = flow.phase === "return" ? "Παύση ροής" : "Παράλειψη";
     }
         function studyFlowRecommendation(s) {
       const next = (s.chapters || []).find(chapter => !chapter.completed);
@@ -5991,7 +5991,7 @@ function renderDashboard() {
       const s = activeSession(), flow = s?.studyFlow;
       if (!s || !flow || flow.status !== "active") return;
       const phase = flow.phase;
-      if (phase === "return") return studyFlowNext();
+      if (phase === "return") { flow.status = "paused"; await saveState(); renderStudyFlowDock(); return; }
       if (phase === "case" && s.activeCaseId) await exitClinicalCase();
       flow.skippedPhases = Array.isArray(flow.skippedPhases) ? flow.skippedPhases : [];
       flow.skippedPhases.push({ phase: phase, at: new Date().toISOString() });
@@ -6091,7 +6091,7 @@ function renderDashboard() {
       const openOnly = $("mistakeOpenOnly").checked, severity = $("mistakeSeverityFilter").value, date = $("mistakeDateFilter").value;
       const flow = s.studyFlow?.status === "active" && s.studyFlow.phase === "mistakes" ? s.studyFlow : null;
       const filtered = (s.mistakes || []).filter(item =>
-        (flow ? Number(item.chapterIndex) === Number(flow.chapterIndex) && (item.cycleNumber == null || Number(item.cycleNumber) === Number(flow.cycleNumber)) : (currentChapterFilter === "all" || Number(item.chapterIndex) === Number(currentChapterFilter))) &&
+        (flow ? Number(item.chapterIndex) === Number(flow.chapterIndex) && (item.cycleNumber != null ? Number(item.cycleNumber) === Number(flow.cycleNumber) : String(item.createdAt || "") >= String(flow.cycleStartedAt || flow.startedAt || "")) : (currentChapterFilter === "all" || Number(item.chapterIndex) === Number(currentChapterFilter))) &&
         (!openOnly || item.status === "open") && (severity === "all" || item.severity === severity) &&
         (!date || String(item.createdAt).slice(0, 10) >= date));
       $("mistakeSummary").innerHTML = `<span>${filtered.length} εμφανίζονται</span><span>${(s.mistakes || []).filter(item => item.status === "open").length} μη επιλυμένα συνολικά</span>`;
