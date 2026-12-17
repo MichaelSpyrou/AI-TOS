@@ -3818,6 +3818,53 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
     opacity:.97!important;
   }
 }
+
+/* v30.44 · premium active study-time dashboard */
+.mcq-option-review-list{display:grid;gap:9px;margin-top:12px}
+.mcq-option-review{padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--panel2)}
+.mcq-option-review.is-correct{border-color:#28a66a88;background:linear-gradient(110deg,#16865316,transparent)}
+.mcq-option-review.is-wrong{border-color:#d65b6380;background:linear-gradient(110deg,#c7444a12,transparent)}
+.mcq-option-review.is-selected{box-shadow:0 0 0 2px var(--accent) inset}
+.mcq-option-review-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:10px;letter-spacing:.7px}
+.mcq-option-review.is-correct .mcq-option-review-head{color:#2da86c}
+.mcq-option-review.is-wrong .mcq-option-review-head{color:#dc686d}
+.mcq-option-review-head span{font-size:9px;color:var(--muted);letter-spacing:0}
+.mcq-option-review-text{font-weight:750;margin-top:6px}
+.mcq-option-review p{font-size:12px;line-height:1.55;margin:5px 0 0;color:var(--muted)}
+.study-time-dashboard{margin:18px 0 24px;padding:clamp(16px,2.4vw,25px);border:1px solid #9a7aff55;border-radius:22px;background:radial-gradient(ellipse at 10% 0%,#8a5cff22,transparent 42%),radial-gradient(ellipse at 90% 100%,#00d6c51a,transparent 40%),linear-gradient(135deg,#111321,#171b2d 58%,#101b25);color:#f4f4ff;box-shadow:0 16px 42px #05061155;overflow:hidden}
+.study-time-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+.study-time-heading h2{font-size:clamp(20px,2.7vw,27px);margin:5px 0;color:#fff}
+.study-time-heading p{font-size:12px;line-height:1.5;color:#b8bdd1;margin:0}
+.study-live-pill{white-space:nowrap;border:1px solid #4de0b477;border-radius:20px;padding:7px 10px;color:#75f0c4;font-size:9px;font-weight:900;letter-spacing:1px;background:#1ed49b12}
+.study-live-pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#58e9b4;box-shadow:0 0 9px #58e9b4;margin-right:6px}
+.study-time-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(175px,.8fr);gap:13px}
+.study-graph-panel,.study-record-card,.study-record-note{border:1px solid #ffffff17;border-radius:16px;background:#ffffff08}
+.study-graph-panel{padding:16px;min-width:0}
+.study-graph-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.study-graph-kicker{display:block;color:#a9a0ff;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.study-graph-toolbar strong{display:block;color:#fff;font-size:14px;margin-top:4px}
+.study-week-controls{display:flex;gap:6px}
+.study-week-controls button{width:34px;height:32px;border:1px solid #ffffff2b;border-radius:9px;background:#ffffff10;color:#fff;font-size:22px;cursor:pointer}
+.study-week-controls button:disabled{opacity:.3;cursor:not-allowed}
+.study-graph-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding:22px 2px 6px}
+.study-bars{min-width:340px;height:155px;display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));gap:clamp(6px,1.5vw,14px);align-items:end}
+.study-day-bar{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;min-width:0}
+.study-day-bar-value{font-size:9px;color:#cbd0e5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.study-day-bar-track{height:112px;width:min(100%,36px);display:flex;align-items:flex-end;border-radius:9px;background:#ffffff0b;overflow:hidden}
+.study-day-bar-fill{width:100%;min-height:2px;border-radius:8px;background:linear-gradient(0deg,#6755e8,#a88bff 60%,#5de4d0);box-shadow:0 0 16px #8e75ff66;transition:height .25s}
+.study-day-bar.today .study-day-bar-fill{background:linear-gradient(0deg,#00a98f,#55f0c9);box-shadow:0 0 18px #42e6bd77}
+.study-day-bar-label{font-size:10px;color:#aeb5cc;white-space:nowrap}
+.study-day-bar.today .study-day-bar-label{color:#6af0ca;font-weight:900}
+.study-graph-foot{display:flex;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid #ffffff17;color:#929ab4;font-size:10px}
+.study-records{display:grid;grid-template-rows:1fr 1fr auto;gap:10px}
+.study-record-card{padding:14px;display:flex;flex-direction:column;justify-content:center;min-height:90px}
+.study-record-card span{font-size:9px;letter-spacing:1.1px;font-weight:900;color:#c0b5ff}
+.study-record-card strong{font-size:clamp(25px,3vw,34px);line-height:1.1;margin:7px 0 4px;color:#fff;font-variant-numeric:tabular-nums}
+.study-record-card.daily strong{color:#79f1c8}.study-record-card.weekly strong{color:#b9a2ff}
+.study-record-card small{font-size:10px;color:#aeb5cc}
+.study-record-note{display:flex;align-items:flex-start;gap:8px;padding:11px;color:#aeb5cc}
+.study-record-note span{font-size:18px}.study-record-note p{font-size:10px;line-height:1.5;margin:0}
+@media(max-width:700px){.study-time-heading{flex-direction:column}.study-time-layout{grid-template-columns:1fr}.study-records{grid-template-columns:1fr 1fr}.study-record-note{grid-column:1/-1}.study-record-card{min-height:95px}.study-graph-panel{padding:12px}}
 </style>
   <script>
     window.MathJax = {
@@ -4388,6 +4435,21 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
       <section id="tab-academy" class="hidden">
 <div class="academy-hero"><div class="academy-hero-copy"><span class="academy-eyebrow">🦅 THE EAGLE ACADEMY · LEARN · EVOLVE · CONQUER</span><h1>AI-tos <span>Academy</span></h1><p>Η πρόοδός σου καταγράφεται από τις πραγματικές μελέτες, επαναλήψεις, quiz και κλινικά περιστατικά.</p><span class="academy-preview-label">🦅 LIVE LEARNING PROFILE</span></div><div class="academy-crest"><div class="academy-crest-inner"><span>🦅</span><strong>AI-TOS</strong><small>ACADEMY</small></div></div><div class="academy-hero-watermark">🦅</div></div>
 <div class="academy-level-grid"><article class="academy-level-card"><div class="academy-level-top"><span>ΤΡΕΧΟΝ ΕΠΙΠΕΔΟ</span><span class="academy-rank" id="academyRank">🦅 EAGLE INITIATE</span></div><div class="academy-level-number"><strong id="academyLevel">01</strong><span>LEVEL</span></div><div class="academy-xp-row"><strong id="academyXP">0 XP</strong><span id="academyNextXP">500 XP μέχρι το επόμενο level</span></div><div class="academy-progress-track"><span id="academyProgressFill" style="width:0%"></span></div><div class="academy-progress-foot"><span id="academyLevelCurrent">LEVEL 1</span><span id="academyLevelNext">LEVEL 2</span></div><div class="academy-level-eagle">🦅</div></article><article class="academy-streak-card"><div class="academy-streak-icon">🔥</div><span>STUDY STREAK</span><strong id="academyStreak">0 <small>days</small></strong><p id="academyStreakMessage">Ξεκίνα μια μελέτη για να χτίσεις το σερί σου.</p><div class="academy-week" id="academyWeek"><i>Δ</i><i>Τ</i><i>Τ</i><i>Π</i><i>Π</i><i>Σ</i><i>Κ</i></div></article></div>
+<section class="study-time-dashboard" aria-label="Ημερήσιος χρόνος μελέτης">
+  <div class="study-time-heading"><div><span class="academy-eyebrow">⚡ LIVE PERFORMANCE TRACKER</span><h2>Χρόνος ενεργής μελέτης</h2><p>Καταγραφή από σήμερα · μόνο όταν η εφαρμογή είναι στο προσκήνιο και υπάρχει πρόσφατη δραστηριότητα.</p></div><span class="study-live-pill"><i></i> DAILY TRACKING</span></div>
+  <div class="study-time-layout">
+    <article class="study-graph-panel">
+      <div class="study-graph-toolbar"><div><span class="study-graph-kicker">WEEKLY ACTIVITY</span><strong id="studyGraphWeekLabel">Τρέχουσα εβδομάδα</strong></div><div class="study-week-controls"><button type="button" onclick="changeAcademyWeek(1)" aria-label="Προηγούμενη εβδομάδα">‹</button><button type="button" onclick="changeAcademyWeek(-1)" aria-label="Επόμενη εβδομάδα" id="studyWeekNext">›</button></div></div>
+      <div class="study-graph-scroll"><div class="study-bars" id="studyTimeBars"></div></div>
+      <div class="study-graph-foot"><span>0 λεπτά</span><span id="studyGraphTotal">0 λεπτά αυτή την εβδομάδα</span></div>
+    </article>
+    <aside class="study-records">
+      <article class="study-record-card daily"><span>🏆 DAILY RECORD</span><strong id="studyDailyRecord">0λ</strong><small id="studyDailyRecordDate">Καλύτερη ημέρα</small></article>
+      <article class="study-record-card weekly"><span>⚡ WEEKLY RECORD</span><strong id="studyWeeklyRecord">0λ</strong><small id="studyWeeklyRecordDate">Καλύτερη εβδομάδα</small></article>
+      <article class="study-record-note"><span>⏱️</span><p>Ο μετρητής σταματά όταν κλείνεις ή αλλάζεις εφαρμογή και μετά από 2 λεπτά αδράνειας.</p></article>
+    </aside>
+  </div>
+</section>
 <div class="academy-section-heading"><div><span class="academy-eyebrow">🦅 HONOURS & ACHIEVEMENTS</span><h2>Η συλλογή των παρασήμων σου</h2></div><span class="academy-muted" id="academyBadgeCount">0 από 12 ξεκλειδωμένα</span></div><div class="academy-badges-grid" id="academyBadgesGrid"></div>
 <div class="academy-bottom-grid"><article class="academy-panel"><div class="academy-section-heading compact"><div><span class="academy-eyebrow">🦅 THIS WEEK</span><h2>Αποστολές</h2></div><span class="academy-muted" id="academyQuestSummary">0 / 3</span></div><div id="academyQuests"></div></article><article class="academy-panel academy-trophy-panel"><span class="academy-eyebrow">🦅 YOUR COLLECTION</span><h2>Eagle Trophy Room</h2><div class="academy-trophy-art">🦅🏆</div><strong id="academyTrophyCount">0 achievements earned</strong><p>Τα παράσημα ξεκλειδώνουν από πραγματικά επιτεύγματα. Δεν υπάρχουν δοκιμαστικοί πόντοι ή ψεύτικη πρόοδος.</p><div class="academy-trophy-note" id="academyTrophyNext">Η πρώτη σου αποστολή ξεκινά με την ολοκλήρωση ενός κεφαλαίου.</div></article></div></section>
       <section id="tab-settings" class="hidden">
@@ -4730,7 +4792,7 @@ function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.style.display = "block";
       clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 4500);
     }
-const APP_VERSION = "30.43";
+const APP_VERSION = "30.44";
 window.addEventListener("load",()=>{refreshHtmlUpdateControls();setTimeout(()=>checkForHtmlUpdates({silent:true}),1800);});
 const RELEASES_LATEST_API = "https://api.github.com/repos/MichaelSpyrou/AI-TOS/releases/latest";
 function compareAppVersions(a, b) {
@@ -4993,6 +5055,7 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       else showTab("home");
       if (!db) $("saveStatus").textContent = "Προσοχή: η τοπική αποθήκευση δεν είναι διαθέσιμη";
       bindFlashcardManager();
+      startGlobalStudyTracker();
     }
     function showStartupSync() {
       const backdrop = $("startupSyncBackdrop"), panel = $("startupSyncPanel");
@@ -7628,15 +7691,18 @@ Checklist: ${JSON.stringify(targets)}
       const explanations = Array.isArray(q.optionExplanations) ? q.optionExplanations : [];
       const answered = Number.isInteger(selectedIndex) && selectedIndex >= 0 && selectedIndex < options.length;
       const correct = answered && selectedIndex === answer;
-      const explanation = correct
-        ? explanations[selectedIndex] || q.explanation || "Δεν δόθηκε αναλυτική εξήγηση."
-        : answered
-          ? explanations[selectedIndex] || "Δεν δόθηκε ειδική αιτιολόγηση για αυτή την επιλογή."
-          : q.explanation || "Δεν δόθηκε αναλυτική εξήγηση.";
-      const feedback = answered
-        ? `<p><strong>Η επιλογή σου:</strong> ${esc(options[selectedIndex])}</p><p><strong>${correct ? "Γιατί είναι σωστή:" : "Γιατί αυτή η επιλογή είναι λανθασμένη:"}</strong> ${esc(explanation)}</p>`
-        : `<p>Δεν επέλεξες απάντηση. Η σωστή επιλογή είναι <strong>${esc(options[answer] || "μη διαθέσιμη")}</strong>.</p><p><strong>Γιατί είναι σωστή:</strong> ${esc(explanation)}</p>`;
-      return `<div class="feedback ${correct ? "good" : "bad"}"><strong>${correct ? "Σωστή απάντηση." : answered ? "Λάθος απάντηση." : "Αναπάντητο."}</strong>${feedback}</div>`;
+      const rows = options.map((option, index) => {
+        const isCorrect = index === answer, isSelected = answered && index === selectedIndex;
+        const reason = String(explanations[index] || (isCorrect ? q.explanation : "") || "Δεν έχει δοθεί ειδική αιτιολόγηση για αυτή την επιλογή.");
+        return `<div class="mcq-option-review ${isCorrect ? "is-correct" : "is-wrong"} ${isSelected ? "is-selected" : ""}">
+          <div class="mcq-option-review-head"><strong>${isCorrect ? "✓ ΣΩΣΤΗ ΕΠΙΛΟΓΗ" : "✕ ΛΑΘΟΣ ΕΠΙΛΟΓΗ"}</strong>${isSelected ? '<span>Η δική σου επιλογή</span>' : ''}</div>
+          <div class="mcq-option-review-text">${esc(option)}</div>
+          <p>${esc(reason)}</p>
+        </div>`;
+      }).join("");
+      const status = answered ? (correct ? "Σωστή απάντηση." : "Λάθος απάντηση.") : "Δεν δόθηκε απάντηση.";
+      const scoreLine = answered ? `Η επιλογή σου: ${esc(options[selectedIndex] || "")}` : "Δεν επέλεξες απάντηση.";
+      return `<div class="feedback ${correct ? "good" : "bad"}"><strong>${status}</strong><p>${scoreLine}</p><div class="mcq-option-review-list">${rows}</div></div>`;
     }
     async function ensureMCQFeedback(questions, context, button) {
       const missing = questions.some(q => !Array.isArray(q.optionExplanations) || q.optionExplanations.length < (q.options || []).length || !q.clue || !q.distinction || !q.commonMistake);
@@ -7969,7 +8035,97 @@ async function addDiseaseSpecialtyBatch(){newDiseaseCard();}
 
 function getFlashChapterIndex() { return Number($("flashChapter").value || 0) }
     function getChapterFlashcards(s, index) { return (s.flashcards || []).filter(card => Number(card.chapterIndex) === Number(index)) }
-    function academyMetrics(){
+    let academyStudyWeekOffset = 0;
+let globalStudyTicker = null, globalStudyLastInteraction = Date.now(), globalStudyLastTick = 0, globalStudyUnsavedSeconds = 0;
+function localStudyDateKey(timestamp) {
+  const d = new Date(timestamp);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function addActiveStudySeconds(start, end) {
+  if (!state || end <= start) return;
+  state.studyTimeByDate = state.studyTimeByDate && typeof state.studyTimeByDate === "object" ? state.studyTimeByDate : {};
+  let cursor = start;
+  while (cursor < end) {
+    const d = new Date(cursor), midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1).getTime();
+    const boundary = Math.min(end, midnight), seconds = (boundary-cursor)/1000, key = localStudyDateKey(cursor);
+    state.studyTimeByDate[key] = Math.max(0, Number(state.studyTimeByDate[key])||0) + seconds;
+    globalStudyUnsavedSeconds += seconds;
+    cursor = boundary;
+  }
+}
+function tickGlobalStudyTime() {
+  const now = Date.now();
+  if (!globalStudyLastTick) { globalStudyLastTick = now; return; }
+  const start = globalStudyLastTick;
+  globalStudyLastTick = now;
+  if (document.hidden || now-globalStudyLastInteraction > 120000) return;
+  addActiveStudySeconds(start, now);
+  if (currentTab === "academy") renderStudyTimeGraph();
+  if (globalStudyUnsavedSeconds >= 15) {
+    globalStudyUnsavedSeconds = 0;
+    saveState().catch(error => { globalStudyUnsavedSeconds += 15; console.warn("Study time save failed", error); });
+  }
+}
+function noteGlobalStudyInteraction() {
+  globalStudyLastInteraction = Date.now();
+}
+function startGlobalStudyTracker() {
+  if (globalStudyTicker) clearInterval(globalStudyTicker);
+  state.studyTimeByDate = state.studyTimeByDate && typeof state.studyTimeByDate === "object" ? state.studyTimeByDate : {};
+  globalStudyLastInteraction = Date.now(); globalStudyLastTick = Date.now();
+  ["pointerdown","keydown","touchstart","wheel","scroll"].forEach(type => {
+    document.addEventListener(type, noteGlobalStudyInteraction, {passive:true});
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      tickGlobalStudyTime();
+      saveState().catch(()=>{});
+    } else {
+      globalStudyLastInteraction = Date.now();
+      globalStudyLastTick = Date.now();
+    }
+  });
+  window.addEventListener("pagehide", () => { tickGlobalStudyTime(); saveState().catch(()=>{}); });
+  globalStudyTicker = setInterval(tickGlobalStudyTime, 1000);
+}
+function formatStudyMinutes(seconds) {
+  const minutes = Math.round(Math.max(0, Number(seconds)||0)/60);
+  if (minutes < 60) return minutes+"λ";
+  return Math.floor(minutes/60)+"ω "+String(minutes%60).padStart(2,"0")+"λ";
+}
+function changeAcademyWeek(delta) {
+  academyStudyWeekOffset = Math.max(0, academyStudyWeekOffset + Number(delta||0));
+  renderStudyTimeGraph();
+}
+function renderStudyTimeGraph() {
+  const bars = $("studyTimeBars"); if (!bars) return;
+  const data = state.studyTimeByDate && typeof state.studyTimeByDate === "object" ? state.studyTimeByDate : {};
+  const now = new Date(), monday = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  monday.setDate(monday.getDate() - ((monday.getDay()+6)%7) - academyStudyWeekOffset*7);
+  const days = Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const key=localStudyDateKey(d.getTime());return {date:d,key,seconds:Math.max(0,Number(data[key])||0)};});
+  const max = Math.max(3600,...days.map(x=>x.seconds));
+  const weekSeconds = days.reduce((n,x)=>n+x.seconds,0);
+  bars.innerHTML = days.map(day=>{
+    const height=Math.max(day.seconds>0?2:0,Math.min(100,day.seconds/max*100));
+    const today=day.key===localStudyDateKey(Date.now());
+    const label=day.date.toLocaleDateString("el-GR",{weekday:"short"});
+    return `<div class="study-day-bar ${today?"today":""}" title="${day.date.toLocaleDateString("el-GR")} · ${formatStudyMinutes(day.seconds)}"><span class="study-day-bar-value">${day.seconds>=60?Math.round(day.seconds/60):"—"}</span><div class="study-day-bar-track"><div class="study-day-bar-fill" style="height:${height}%"></div></div><span class="study-day-bar-label">${label}</span></div>`;
+  }).join("");
+  const first=days[0].date.toLocaleDateString("el-GR",{day:"numeric",month:"short"}),last=days[6].date.toLocaleDateString("el-GR",{day:"numeric",month:"short"});
+  $("studyGraphWeekLabel").textContent=academyStudyWeekOffset===0?"Τρέχουσα εβδομάδα":first+" – "+last;
+  $("studyGraphTotal").textContent=formatStudyMinutes(weekSeconds)+" αυτή την εβδομάδα";
+  $("studyWeekNext").disabled=academyStudyWeekOffset===0;
+  const daily=Object.entries(data).map(([key,value])=>({key,seconds:Math.max(0,Number(value)||0)}));
+  const bestDay=daily.reduce((a,b)=>b.seconds>a.seconds?b:a,{key:"—",seconds:0});
+  const weeklyTotals={};
+  daily.forEach(item=>{const d=new Date(item.key+"T12:00:00");d.setDate(d.getDate()-((d.getDay()+6)%7));const key=localStudyDateKey(d.getTime());weeklyTotals[key]=(weeklyTotals[key]||0)+item.seconds;});
+  const bestWeek=Object.entries(weeklyTotals).reduce((a,[key,seconds])=>seconds>a.seconds?{key,seconds}:a,{key:"—",seconds:0});
+  $("studyDailyRecord").textContent=formatStudyMinutes(bestDay.seconds);
+  $("studyDailyRecordDate").textContent=bestDay.key==="—"?"Δεν έχει καταγραφεί ακόμη":new Date(bestDay.key+"T12:00:00").toLocaleDateString("el-GR",{day:"numeric",month:"long",year:"numeric"});
+  $("studyWeeklyRecord").textContent=formatStudyMinutes(bestWeek.seconds);
+  $("studyWeeklyRecordDate").textContent=bestWeek.key==="—"?"Δεν έχει καταγραφεί ακόμη":"Εβδομάδα από "+new Date(bestWeek.key+"T12:00:00").toLocaleDateString("el-GR",{day:"numeric",month:"short"});
+}
+function academyMetrics(){
  const sessions=Array.isArray(state.sessions)?state.sessions:[],activities=sessions.flatMap(s=>(Array.isArray(s.activityLog)?s.activityLog:[]).map(a=>({...a,sessionId:s.id})));
  const completedChapters=sessions.reduce((n,s)=>n+(s.chapters||[]).filter(c=>c.completed).length,0),quizAttempts=activities.filter(a=>a.action==="quiz").length;
  const flashReviews=sessions.reduce((n,s)=>n+(s.flashcards||[]).reduce((m,c)=>m+(Number(c.srs?.reviews)||0),0),0);
@@ -7993,6 +8149,7 @@ function renderAcademy(){
  const quests=[["📚","Recall routine","Ολοκλήρωσε 20 επαναλήψεις",m.flashReviews%20,20,80],["🩺","Clinical reasoning","Ολοκλήρωσε 3 κλινικά περιστατικά",m.casesCompleted%3,3,120],["⏱️","Deep work","Κατέγραψε 180 λεπτά μελέτης αυτή την εβδομάδα",weekMinutes,180,100]];
  let done=0;$("academyQuests").innerHTML=quests.map(q=>{const value=Math.min(q[4],q[3]),complete=value>=q[4];if(complete)done++;return "<div class='academy-quest'><span class='quest-icon'>"+q[0]+"</span><div><strong>"+q[1]+"</strong><small>"+q[2]+" · "+value+"/"+q[4]+"</small><div class='quest-track'><i style='width:"+(value/q[4]*100)+"%'></i></div></div><b>+"+q[5]+" XP</b>"+(complete?"<span class='quest-check'>✓</span>":"")+"</div>";}).join("");
  $("academyQuestSummary").textContent=done+" / 3 ολοκληρωμένες";$("academyTrophyCount").textContent=earned+" achievements earned";$("academyTrophyNext").textContent=earned<badges.length?"Επόμενο παράσημο: "+badges.find(x=>!x[3])[1]:"Έχεις κατακτήσει όλα τα παράσημα του Academy.";
+ renderStudyTimeGraph();
 }
 function renderFlashcardsTab() {
       const s = activeSession();
