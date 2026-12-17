@@ -5764,7 +5764,7 @@ function renderDashboard() {
       overdue.forEach(item => tasks.push(`<li><button type="button" class="today-inline" onclick="openTodayChapter('${encodeURIComponent(s.id)}',${item.index})"><strong>Overdue · ${esc(item.chapter.title)}</strong><span>Αρχικά ημέρα ${item.originalDay} · νέο πλάνο ημέρα ${item.day}</span></button></li>`));
       todayChapterItems.forEach(item => tasks.push(`<li><button type="button" class="today-inline" onclick="openTodayChapter('${encodeURIComponent(s.id)}',${item.index})"><strong>${esc(item.chapter.title)}</strong><span>Προγραμματισμένο σήμερα · ${Number(item.chapter.estimatedMinutes) || 25} λεπτά</span></button></li>`));
       if (!todayChapterItems.length && nextChapter) { const nextIndex = (s.chapters || []).indexOf(nextChapter); tasks.push(`<li><button type="button" class="today-inline" onclick="openTodayChapter('${encodeURIComponent(s.id)}',${nextIndex})"><strong>${esc(nextChapter.title)}</strong><span>Επόμενο κεφάλαιο · ${Number(nextChapter.estimatedMinutes) || 25} λεπτά</span></button></li>`); }
-      if (dueCards.length) tasks.push(`<li><button type="button" class="today-inline" onclick="showTab('flashcards')"><strong>${dueCards.length} flashcards</strong><span>Προγραμματισμένη επανάληψη ληξιπρόθεσμων καρτών</span></button></li>`);
+      if (dueCards.length) tasks.push(`<li><button type="button" class="today-inline" onclick="showTab('flashcards')"><strong>${dueCards.length} flashcards</strong><span>Προγραμματισμένη επανάληψη καρτών</span></button></li>`);
       todayChapterItems.filter(item => item.chapter.content?.quiz?.length).forEach(item => tasks.push(`<li><button type="button" class="today-inline" onclick="openTodayChapter('${encodeURIComponent(s.id)}',${item.index})"><strong>Quiz · ${esc(item.chapter.title)}</strong><span>${item.chapter.content.quiz.length} ερωτήσεις · ενεργή ανάκληση</span></button></li>`));
       if (mistakes.length) tasks.push(`<li><strong>${mistakes.length} εκκρεμή λάθη</strong><span>Επανέλεγξε τις παρανοήσεις</span></li>`);
       const taskList = $("missionTaskList");
@@ -5836,6 +5836,7 @@ function renderDashboard() {
     }
         async function startStudyFlow(s) {
       ensureSessionFields(s);
+      updateAdaptivePlan(s, "daily-review");
       const pending = s.chapters.findIndex(chapter => !chapter.completed);
       if (pending < 0) { toast("Όλα τα κεφάλαια αυτής της μελέτης έχουν ολοκληρωθεί."); showTab("learn"); return; }
       s.studyFlow = {
