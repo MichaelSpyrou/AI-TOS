@@ -5829,6 +5829,7 @@ function renderDashboard() {
       if (flow.phase === "flashcards" || (flow.phase === "case" && flow.entered)) action.hidden = true;
       if (flow.phase === "case" && flow.entered) action.hidden = true;
       secondary.textContent = flow.phase === "return" ? "Παύση ροής" : "Παράλειψη";
+      secondary.disabled = Boolean(flow.generating);
     }
         function studyFlowRecommendation(s) {
       const next = (s.chapters || []).find(chapter => !chapter.completed);
@@ -5957,10 +5958,13 @@ function renderDashboard() {
       }
       if (flow.phase === "quiz") return gradeQuiz();
       if (flow.phase === "case" && !flow.entered) {
-        flow.entered = true; await saveState(); showTab("cases");
-        if (s.clinicalCases.some(item => item.status === "paused" && Number(item.chapterIndex) === Number(flow.chapterIndex))) resumeClinicalCase();
-        else await generateClinicalCase();
+        flow.entered = true; flow.generating = true; await saveState(); renderStudyFlowDock(); showTab("cases");
+        try {
+          if (s.clinicalCases.some(item => item.status === "paused" && Number(item.chapterIndex) === Number(flow.chapterIndex))) resumeClinicalCase();
+          else await generateClinicalCase();
+        } finally { flow.generating = false; }
         if (!s.clinicalCases.some(item => item.status === "active")) flow.entered = false;
+        await saveState();
         renderStudyFlowDock(); return;
       }
       if (flow.phase === "mistakes") {
@@ -5993,6 +5997,8 @@ function renderDashboard() {
       if (!s || !flow || flow.status !== "active") return;
       const phase = flow.phase;
       if (phase === "return") { flow.status = "paused"; await saveState(); renderStudyFlowDock(); return; }
+      if (phase === "flashcards" && flashRun) await stopFlashcards();
+      if (phase === "case" && flow.generating) { toast("Περίμενε να ολοκληρωθεί η δημιουργία του περιστατικού."); return; }
       if (phase === "case" && s.activeCaseId) await exitClinicalCase();
       flow.skippedPhases = Array.isArray(flow.skippedPhases) ? flow.skippedPhases : [];
       flow.skippedPhases.push({ phase: phase, at: new Date().toISOString() });
