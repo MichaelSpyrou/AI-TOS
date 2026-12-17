@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="aitos-app-version" content="30.49">
+  <meta name="aitos-app-version" content="30.48">
   <script id="aitos-html-cache-loader">
   (function(){
     var guardKey="aitos.html.cache-loader-active";
@@ -33,7 +33,7 @@
   </script>
   <meta name="theme-color" content="#11131b">
   <meta name="color-scheme" content="dark light">
-  <title>AI-tos 🦅 | Personal Learning Studio v30.49</title>
+  <title>AI-tos 🦅 | Personal Learning Studio v30.48</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g' cx='32%25' cy='24%25' r='78%25'%3E%3Cstop stop-color='%23fff2b5'/%3E%3Cstop offset='.38' stop-color='%23e6b94e'/%3E%3Cstop offset='.78' stop-color='%239b6415'/%3E%3Cstop offset='1' stop-color='%234a2b08'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23fff0b0' stroke-opacity='.75' stroke-width='2'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='64'%3E%F0%9F%A6%85%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3791,21 +3791,21 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
 }
 
 
-/* AI-TOS Voice Classroom · embedded directly below the study title */
-.voice-classroom-launcher{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;border:1px solid rgba(224,184,86,.65);border-radius:11px;padding:9px 15px;background:linear-gradient(135deg,#f6d982,#9c6718);color:#241706;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.16);cursor:pointer}
-.voice-classroom-panel{position:relative;width:100%;max-width:none;max-height:none;display:flex;flex-direction:column;gap:10px;overflow:hidden;margin:0 0 16px;background:var(--panel,var(--card));color:var(--text);border:1px solid rgba(224,184,86,.48);border-radius:15px;padding:14px;box-shadow:var(--shadow);box-sizing:border-box}
+/* AI-TOS Voice Classroom · compact, non-obstructive responsive workspace */
+.voice-classroom-launcher{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1200;border:1px solid rgba(224,184,86,.65);border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,#f6d982,#9c6718);color:#241706;font-weight:800;box-shadow:0 6px 22px rgba(0,0,0,.25);cursor:pointer}
+.voice-classroom-panel{position:fixed;z-index:2147483645;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 32px));max-height:min(680px,78dvh);display:flex;flex-direction:column;gap:9px;overflow:hidden;background:var(--panel,var(--card));color:var(--text);border:1px solid rgba(224,184,86,.48);border-radius:18px;padding:14px;box-shadow:0 16px 48px rgba(0,0,0,.38);box-sizing:border-box}
 .voice-classroom-panel[hidden],.voice-classroom-launcher[hidden]{display:none!important}
 .voice-classroom-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
 .voice-classroom-head h2{margin:0 0 3px;font-size:1.02rem;line-height:1.25}
 .voice-classroom-status{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);margin:0;flex:none}
 .voice-classroom-status i{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:#929292}
-.voice-classroom-status[data-state="playing"] i{background:#20b981}
-.voice-classroom-status[data-state="listening"] i{background:#60a5fa}
-.voice-classroom-status[data-state="thinking"] i{background:#b18be8}
+.voice-classroom-status[data-state="playing"] i{background:#20b981;box-shadow:0 0 0 4px rgba(32,185,129,.14)}
+.voice-classroom-status[data-state="listening"] i{background:#60a5fa;box-shadow:0 0 0 4px rgba(96,165,250,.16)}
+.voice-classroom-status[data-state="thinking"] i{background:#b18be8;box-shadow:0 0 0 4px rgba(177,139,232,.16)}
 .voice-classroom-status[data-state="paused"] i{background:#e5ad42}
-.voice-classroom-transcript{min-height:110px;max-height:360px;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:12px;margin:0;white-space:pre-wrap;font-size:.9rem;line-height:1.55;overscroll-behavior:contain}
-.voice-classroom-controls{display:flex;flex-wrap:wrap;gap:7px;margin:0;flex:none}
-.voice-classroom-controls .btn{flex:0 1 auto;min-width:100px;padding:9px 12px;font-size:.84rem}
+.voice-classroom-transcript{flex:1 1 auto;min-height:110px;max-height:32dvh;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:12px;margin:0;white-space:pre-wrap;font-size:.9rem;line-height:1.55;overscroll-behavior:contain}
+.voice-classroom-controls{display:flex;flex-wrap:nowrap;gap:7px;margin:0;flex:none}
+.voice-classroom-controls .btn{flex:1 1 0;min-width:0;padding:9px 8px;font-size:.84rem}
 .voice-classroom-chat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:end;flex:none}
 .voice-classroom-panel textarea,.voice-classroom-panel select{width:100%;min-width:0;box-sizing:border-box}
 .voice-classroom-panel textarea{min-height:42px;max-height:100px;resize:vertical}
@@ -3816,7 +3816,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
 .voice-classroom-settings summary{font-size:.8rem;color:var(--muted);cursor:pointer;padding:2px 0}
 .voice-classroom-settings label{display:block;margin:7px 0 4px;font-size:.8rem}
 .voice-classroom-settings select{padding:8px}
-@media(max-width:600px){.voice-classroom-panel{padding:11px;gap:8px}.voice-classroom-transcript{min-height:100px;max-height:42vh}.voice-classroom-controls .btn{font-size:.8rem;padding:9px 10px}}
+@media(max-width:600px){.voice-classroom-launcher{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 13px}.voice-classroom-panel{right:8px;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:84dvh;max-height:84svh;border-radius:18px;padding:12px;gap:8px}.voice-classroom-transcript{min-height:100px;max-height:30dvh}.voice-classroom-controls .btn{font-size:.8rem;padding:9px 5px}}
 
 </style>
 
@@ -4202,38 +4202,6 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
             <div class="hint" id="learnSubtitle"></div>
           </div>
         </div>
-        <button id="voiceClassroomLauncher" class="voice-classroom-launcher" type="button" onclick="openVoiceClassroom()">🎙️ Άνοιγμα Voice Classroom</button>
-        <section id="voiceClassroomPanel" class="voice-classroom-panel" hidden role="region" aria-labelledby="voiceClassroomTitle">
-          <div class="voice-classroom-head">
-            <div><h2 id="voiceClassroomTitle">🎙️ Voice Classroom</h2><p class="voice-classroom-note">Μάθημα και διάλογος με τον AI καθηγητή</p></div>
-            <button class="btn small" type="button" onclick="closeVoiceClassroom()" aria-label="Κλείσιμο">✕</button>
-          </div>
-          <div id="voiceClassroomStatus" class="voice-classroom-status" data-state="stopped" aria-live="polite"><i></i><span>Έτοιμο</span></div>
-          <div class="voice-classroom-progress"><i id="voiceClassroomProgress"></i></div>
-          <div id="voiceClassroomPosition" class="voice-classroom-note">Επίλεξε έναρξη για να ξεκινήσει το μάθημα.</div>
-          <div id="voiceClassroomTranscript" class="voice-classroom-transcript" aria-live="polite" aria-relevant="additions text">Ο καθηγητής θα εμφανίσει εδώ την εξήγηση και τις απαντήσεις του.</div>
-          <div class="voice-classroom-controls">
-            <button class="btn primary" id="voiceClassroomStartButton" type="button" onclick="voiceClassroomStart()">▶ Έναρξη μαθήματος</button>
-            <button class="btn" type="button" onclick="voiceClassroomPause()">Ⅱ Παύση</button>
-            <button class="btn" id="voiceClassroomMicButton" type="button" onclick="voiceClassroomListen()">🎤 Έναρξη ομιλίας</button>
-          </div>
-          <div class="voice-classroom-chat">
-            <textarea id="voiceClassroomQuestion" rows="2" aria-label="Μήνυμα προς τον καθηγητή" placeholder="Ρώτησε κάτι ή ζήτησε διευκρίνιση…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();voiceClassroomAskFromField()}"></textarea>
-            <button class="btn primary" id="voiceClassroomSendButton" type="button" onclick="voiceClassroomAskFromField()">Αποστολή</button>
-          </div>
-          <details class="voice-classroom-settings">
-            <summary>Κεφάλαιο και πλοήγηση μαθήματος</summary>
-            <label for="voiceClassroomChapter">Κεφάλαιο διδασκαλίας</label>
-            <select id="voiceClassroomChapter" onchange="voiceClassroomSelectChapter(this.value)"></select>
-            <div class="voice-classroom-controls" style="margin-top:8px">
-              <button class="btn" type="button" onclick="voiceClassroomResume()">Συνέχεια ακρόασης</button>
-              <button class="btn" type="button" onclick="voiceClassroomNext()">Επόμενη ενότητα</button>
-              <button class="btn" type="button" onclick="voiceClassroomNextChapter()">Επόμενο κεφάλαιο</button>
-              <button class="btn danger" type="button" onclick="voiceClassroomStop()">Τερματισμός</button>
-            </div>
-          </details>
-          <p class="voice-classroom-note">Η φωνή μετατρέπεται σε κείμενο μέσω Gemini και μετά απαντά ο καθηγητής. Απαιτείται άδεια μικροφώνου και σύνδεση.</p>
-        </section>
         <div id="learnEmpty" class="notice">Επίλεξε μια μελέτη από το Library για να ξεκινήσεις.</div>
         <div class="layout hidden" id="learnLayout">
           <aside id="chapterNavCard" class="card chapter-nav-card">
@@ -4655,7 +4623,38 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
         </div>
       </details>
 
-
+      <button id="voiceClassroomLauncher" class="voice-classroom-launcher" type="button" onclick="openVoiceClassroom()">🎙️ Voice Classroom</button>
+      <section id="voiceClassroomPanel" class="voice-classroom-panel" hidden role="dialog" aria-modal="false" aria-labelledby="voiceClassroomTitle">
+        <div class="voice-classroom-head">
+          <div><h2 id="voiceClassroomTitle">🎙️ Voice Classroom</h2><p class="voice-classroom-note">Μάθημα και διάλογος με τον AI καθηγητή</p></div>
+          <button class="btn small" type="button" onclick="closeVoiceClassroom()" aria-label="Κλείσιμο">✕</button>
+        </div>
+        <div id="voiceClassroomStatus" class="voice-classroom-status" data-state="stopped" aria-live="polite"><i></i><span>Έτοιμο</span></div>
+        <div class="voice-classroom-progress"><i id="voiceClassroomProgress"></i></div>
+        <div id="voiceClassroomPosition" class="voice-classroom-note">Επίλεξε έναρξη για να ξεκινήσει το μάθημα.</div>
+        <div id="voiceClassroomTranscript" class="voice-classroom-transcript" aria-live="polite" aria-relevant="additions text">Ο καθηγητής θα εμφανίσει εδώ την εξήγηση και τις απαντήσεις του. Μπορείς να τον διακόψεις με ερώτηση οποιαδήποτε στιγμή.</div>
+        <div class="voice-classroom-controls">
+          <button class="btn primary" id="voiceClassroomStartButton" type="button" onclick="voiceClassroomStart()">▶ Έναρξη μαθήματος</button>
+          <button class="btn" type="button" onclick="voiceClassroomPause()">Ⅱ Παύση</button>
+          <button class="btn" type="button" onclick="voiceClassroomListen()">🎤 Μίλα</button>
+        </div>
+        <div class="voice-classroom-chat">
+          <textarea id="voiceClassroomQuestion" rows="2" aria-label="Μήνυμα προς τον καθηγητή" placeholder="Ρώτησε κάτι ή ζήτησε διευκρίνιση…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();voiceClassroomAskFromField()}"></textarea>
+          <button class="btn primary" id="voiceClassroomSendButton" type="button" onclick="voiceClassroomAskFromField()">Αποστολή</button>
+        </div>
+        <details class="voice-classroom-settings">
+          <summary>Κεφάλαιο και πλοήγηση μαθήματος</summary>
+          <label for="voiceClassroomChapter">Κεφάλαιο διδασκαλίας</label>
+          <select id="voiceClassroomChapter" onchange="voiceClassroomSelectChapter(this.value)"></select>
+          <div class="voice-classroom-controls" style="margin-top:8px">
+            <button class="btn" type="button" onclick="voiceClassroomResume()">Συνέχεια ακρόασης</button>
+            <button class="btn" type="button" onclick="voiceClassroomNext()">Επόμενη ενότητα</button>
+            <button class="btn" type="button" onclick="voiceClassroomNextChapter()">Επόμενο κεφάλαιο</button>
+            <button class="btn danger" type="button" onclick="voiceClassroomStop()">Τερματισμός</button>
+          </div>
+        </details>
+        <p class="voice-classroom-note">Η πρόοδος και τα bookmarks διατηρούνται. Η συνομιλία χρησιμοποιεί το συνδεδεμένο Gemini API· η φωνητική αναγνώριση εξαρτάται από την υποστήριξη του browser.</p>
+      </section>
     </main>
   </div>
   <div id="apiHelpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="apiHelpTitle"
@@ -6110,7 +6109,7 @@ function renderDashboard() {
       if (!session) return null;
       session.voiceClassroom = session.voiceClassroom && typeof session.voiceClassroom === "object" ? session.voiceClassroom : {};
       const voice = session.voiceClassroom;
-      voice.status = ["stopped","paused","playing","listening","thinking"].includes(voice.status) ? voice.status : "stopped";
+      voice.status = ["stopped","paused","playing","listening"].includes(voice.status) ? voice.status : "stopped";
       voice.chapterIndex = Number.isInteger(Number(voice.chapterIndex)) ? Number(voice.chapterIndex) : currentChapter;
       voice.chunkIndex = Math.max(0, Number(voice.chunkIndex) || 0);
       voice.charOffset = Math.max(0, Number(voice.charOffset) || 0);
@@ -6262,7 +6261,7 @@ function renderDashboard() {
     }
     async function voiceClassroomPause() {
       const voice = voiceClassroomSession(); if (!voice) return;
-      voiceClassroomStopRecognition(); if(voiceClassroomRecorder?.state==="recording")voiceClassroomRecorder.stop(); voiceClassroomCancelSpeech(); voice.status = "paused";
+      voiceClassroomStopRecognition(); voiceClassroomCancelSpeech(); voice.status = "paused";
       try { await voiceClassroomPersist(); } catch (error) { toast("Δεν αποθηκεύτηκε η παύση: " + error.message); }
     }
     async function voiceClassroomResume() {
@@ -6272,7 +6271,7 @@ function renderDashboard() {
     }
     async function voiceClassroomStop() {
       const voice = voiceClassroomSession(); if (!voice) return;
-      voiceClassroomStopRecognition(); if(voiceClassroomRecorder?.state==="recording")voiceClassroomRecorder.stop(); voiceClassroomCancelSpeech(); voice.status = "stopped";
+      voiceClassroomStopRecognition(); voiceClassroomCancelSpeech(); voice.status = "stopped";
       try { await voiceClassroomPersist(); } catch (error) { toast("Δεν αποθηκεύτηκε ο τερματισμός: " + error.message); }
     }
     async function voiceClassroomNext() {
@@ -6317,38 +6316,22 @@ function renderDashboard() {
       voice.status = "paused"; voiceClassroomCancelSpeech(); voiceClassroomStopRecognition();
       voiceClassroomPersist().catch(error=>toast("Δεν αποθηκεύτηκε η επιλογή κεφαλαίου: " + error.message));
     }
-    async function voiceClassroomListen() {
+    function voiceClassroomListen() {
       const voice = voiceClassroomSession(); if (!voice) return;
-      if (voiceClassroomRecorder && voiceClassroomRecorder.state === "recording") { voiceClassroomRecorder.stop(); const mic=$("voiceClassroomMicButton");if(mic)mic.disabled=true;return; }
-      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { voiceClassroomAddTranscript("assistant","Αυτή η συσκευή ή το ενσωματωμένο browser δεν παρέχει εγγραφή ήχου. Έλεγξε την άδεια μικροφώνου ή χρησιμοποίησε το πεδίο κειμένου.");voice.status="paused";voiceClassroomRender();return; }
-      try {
-        voiceClassroomCancelSpeech();voiceClassroomStopRecognition();
-        voiceClassroomStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-        const preferred=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(type=>MediaRecorder.isTypeSupported?.(type));
-        voiceClassroomRecorder=new MediaRecorder(voiceClassroomStream,preferred?{mimeType:preferred}:undefined);
-        voiceClassroomAudioChunks=[];const recorder=voiceClassroomRecorder;
-        recorder.ondataavailable=event=>{if(event.data?.size)voiceClassroomAudioChunks.push(event.data);};
-        recorder.onerror=event=>{voice.status="paused";voiceClassroomAddTranscript("assistant","Σφάλμα εγγραφής μικροφώνου: "+(event.error?.message||"άγνωστο σφάλμα"));voiceClassroomReleaseMic();voiceClassroomRender();};
-        recorder.onstop=async()=>{
-          const blob=new Blob(voiceClassroomAudioChunks,{type:recorder.mimeType||"audio/webm"});voiceClassroomReleaseMic();
-          if(blob.size<1200){voice.status="paused";voiceClassroomAddTranscript("assistant","Δεν καταγράφηκε αρκετός ήχος. Δοκίμασε ξανά και μίλησε καθαρά για λίγα δευτερόλεπτα.");voiceClassroomRender();return;}
-          try{
-            voice.status="thinking";voiceClassroomAddTranscript("assistant","Μετατρέπω την ηχογράφηση σε κείμενο…");
-            const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Δεν διαβάστηκε η ηχογράφηση."));reader.readAsDataURL(blob);});
-            const base64=dataUrl.slice(dataUrl.indexOf(",")+1),mime=(blob.type||"audio/webm").split(";")[0];
-            const transcript=await gemini("Απομαγνητοφώνησε πιστά στα ελληνικά όσα λέει ο ομιλητής. Επέστρεψε μόνο το κείμενο που ακούγεται, χωρίς εισαγωγή ή σχόλια. Αν δεν ακούγεται ομιλία, γράψε [δεν αναγνωρίστηκε ομιλία].",{inputParts:[{type:"audio",data:base64,mime_type:mime},{type:"text",text:"Απομαγνητοφώνηση στα ελληνικά, πιστή στο ηχητικό."}],tokens:500,noCache:true});
-            const spoken=String(transcript.text||"").trim();if(!spoken||spoken.includes("[δεν αναγνωρίστηκε ομιλία]"))throw new Error("Δεν αναγνωρίστηκε καθαρή ομιλία. Μίλησε πιο κοντά στο μικρόφωνο.");
-            voiceClassroomAsk(spoken);
-          }catch(error){voice.status="paused";voiceClassroomAddTranscript("assistant","Η ηχογράφηση έγινε, αλλά απέτυχε η αναγνώριση: "+(error?.message||error));voiceClassroomRender();}
-        };
-        recorder.start(250);voice.status="listening";
-        const mic=$("voiceClassroomMicButton");if(mic){mic.textContent="⏹ Ολοκλήρωση ομιλίας";mic.disabled=false;}
-        voiceClassroomAddTranscript("assistant","Σε ακούω. Πάτησε «Ολοκλήρωση ομιλίας» όταν τελειώσεις.");
-      }catch(error){voice.status="paused";voiceClassroomAddTranscript("assistant","Δεν άνοιξε το μικρόφωνο: "+(error?.message||error)+". Έλεγξε την άδεια μικροφώνου και ότι η εφαρμογή ανοίγει μέσω HTTPS.");voiceClassroomRender();}
-    }
-    function voiceClassroomReleaseMic(){
-      if(voiceClassroomStream){voiceClassroomStream.getTracks().forEach(track=>track.stop());voiceClassroomStream=null;}
-      voiceClassroomRecorder=null;voiceClassroomAudioChunks=[];const mic=$("voiceClassroomMicButton");if(mic){mic.textContent="🎤 Έναρξη ομιλίας";mic.disabled=false;}
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition) { toast("Η φωνητική αναγνώριση δεν υποστηρίζεται από αυτόν τον browser. Χρησιμοποίησε το πεδίο κειμένου."); return; }
+      voiceClassroomCancelSpeech(); voiceClassroomStopRecognition();
+      const recognition = new Recognition(); voiceClassroomRecognition = recognition;
+      recognition.lang = "el-GR"; recognition.continuous = false; recognition.interimResults = true; recognition.maxAlternatives = 1;
+      voice.status = "listening"; voiceClassroomRender();
+      recognition.onresult = event => {
+        let finalText = "";
+        for (let i=event.resultIndex;i<event.results.length;i++) if (event.results[i].isFinal) finalText += event.results[i][0].transcript;
+        if (finalText.trim()) { voiceClassroomStopRecognition(); voiceClassroomAsk(finalText.trim()); }
+      };
+      recognition.onerror = event => { voice.status = "paused"; voiceClassroomAddTranscript("assistant","Δεν ενεργοποιήθηκε η φωνητική συνομιλία ("+(event.error || "σφάλμα μικροφώνου")+"). Έλεγξε την άδεια μικροφώνου ή γράψε την ερώτησή σου στο πεδίο."); voiceClassroomRender(); };
+      recognition.onend = () => { if (voiceClassroomRecognition === recognition) { voiceClassroomRecognition = null; if (voice.status === "listening") { voice.status = "paused"; voiceClassroomRender(); } } };
+      try { recognition.start(); } catch (error) { voiceClassroomRecognition = null; voice.status = "paused"; voiceClassroomRender(); toast("Δεν ήταν δυνατή η ενεργοποίηση μικροφώνου: " + error.message); }
     }
     function voiceClassroomNormalize(text) {
       return String(text || "").toLocaleLowerCase("el").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
