@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="aitos-app-version" content="30.41"">
+  <meta name="aitos-app-version" content="30.42">
   <script id="aitos-html-cache-loader">
   (function(){
     var guardKey="aitos.html.cache-loader-active";
@@ -4687,7 +4687,7 @@ function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.style.display = "block";
       clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 4500);
     }
-const APP_VERSION = "30.41";
+const APP_VERSION = "30.42";
 window.addEventListener("load",()=>{refreshHtmlUpdateControls();setTimeout(()=>checkForHtmlUpdates({silent:true}),1800);});
 const RELEASES_LATEST_API = "https://api.github.com/repos/MichaelSpyrou/AI-TOS/releases/latest";
 function compareAppVersions(a, b) {
@@ -5187,6 +5187,13 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       s.masteryHistory = Array.isArray(s.masteryHistory) ? s.masteryHistory : [];
       s.chapters = Array.isArray(s.chapters) ? s.chapters : [];
       s.studyFlow = s.studyFlow && typeof s.studyFlow === "object" ? s.studyFlow : null;
+      if (s.studyFlow?.status === "active") {
+        const legacyPhase = { review: "reading", practice: "reading", summary: "return" };
+        if (legacyPhase[s.studyFlow.phase]) s.studyFlow.phase = legacyPhase[s.studyFlow.phase];
+        s.studyFlow.cycleNumber = Math.max(1, Number(s.studyFlow.cycleNumber) || 1);
+        s.studyFlow.completedPhases = Array.isArray(s.studyFlow.completedPhases) ? s.studyFlow.completedPhases : [];
+        s.studyFlow.skippedPhases = Array.isArray(s.studyFlow.skippedPhases) ? s.studyFlow.skippedPhases : [];
+      }
       s.flashcards.forEach(ensureCardSchedule);
       if (!s.planStart) s.planStart = (s.created || "").slice(0, 10) || ymd(new Date());
     }
@@ -5206,6 +5213,11 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       }
     }
     function cardIsDue(card, now = Date.now()) {
+      const session = activeSession(), chapterIndex = Number(card?.chapterIndex);
+      if (session && Number.isInteger(chapterIndex) && session.chapters?.[chapterIndex]) {
+        const chapter = session.chapters[chapterIndex];
+        if (!chapter.firstStudiedAt && !chapter.completed) return false;
+      }
       ensureCardSchedule(card);
       return !card.srs.dueAt || new Date(card.srs.dueAt).getTime() <= now;
     }
@@ -6542,28 +6554,21 @@ async function gemini(prompt, opts = {}) {
       if (!s.scheduleOverrides || typeof s.scheduleOverrides !== "object") { s.scheduleOverrides = {}; changed = true; }
       const calendarDay = Math.max(1, diffDays(s.planStart || (s.created || "").slice(0, 10) || ymd(new Date()), ymd(new Date())) + 1);
       const pending = s.chapters.map((chapter, index) => ({ chapter, index, day: effectiveChapterDay(s, index) })).filter(item => !item.chapter.completed);
-      const capacity = Math.max(30, Number(s.dailyMinutes) || 60), overdue = pending.filter(item => item.day < calendarDay);
-      const load = day => pending.filter(item => item.day === day && !overdue.includes(item)).reduce((sum, item) => sum + Math.max(10, Number(item.chapter.estimatedMinutes) || 30), 0);
+      const overdue = pending.filter(item => item.day < calendarDay);
       if (overdue.length) {
-        let dailyLoads = {};
         overdue.sort((a, b) => a.day - b.day || a.index - b.index).forEach(item => {
-          let target = calendarDay;
-          while (true) {
-            if (dailyLoads[target] === undefined) dailyLoads[target] = load(target);
-            if (!dailyLoads[target] || dailyLoads[target] + Math.max(10, Number(item.chapter.estimatedMinutes) || 30) <= capacity) break;
-            target++;
-          }
           const previousDay = effectiveChapterDay(s, item.index);
-          if (previousDay !== target) {
-            s.scheduleOverrides[item.index] = target;
-            s.scheduleAdjustments.push({ chapterIndex: item.index, title: item.chapter.title, fromDay: previousDay, toDay: target, reason: "overdue", at: new Date().toISOString() });
+          // Keep all overdue chapters on today's plan, alongside today's scheduled work.
+          // Do not capacity-pack them onto later dates or the final day.
+          if (previousDay !== calendarDay) {
+            s.scheduleOverrides[item.index] = calendarDay;
+            s.scheduleAdjustments.push({ chapterIndex: item.index, title: item.chapter.title, fromDay: previousDay, toDay: calendarDay, reason: "overdue", at: new Date().toISOString() });
             changed = true;
           }
-          dailyLoads[target] = (dailyLoads[target] ?? load(target)) + Math.max(10, Number(item.chapter.estimatedMinutes) || 30);
         });
       } else if (reason === "early-completion") {
         const next = pending.find(item => item.day > calendarDay);
-        if (next && load(calendarDay) + Math.max(10, Number(next.chapter.estimatedMinutes) || 30) <= capacity) {
+        if (next) {
           const previousDay = next.day;
           s.scheduleOverrides[next.index] = calendarDay;
           s.scheduleAdjustments.push({ chapterIndex: next.index, title: next.chapter.title, fromDay: previousDay, toDay: calendarDay, reason, at: new Date().toISOString() });
@@ -6572,6 +6577,7 @@ async function gemini(prompt, opts = {}) {
       }
       return changed;
     }
+    
     function scheduleOf(s) {
       const start = s.planStart || (s.created || "").slice(0, 10) || ymd(new Date());
       const today = ymd(new Date());
@@ -8070,7 +8076,7 @@ function renderFlashcardsTab() {
       $("flashStartBtn").disabled = available === 0;
       $("flashStartBtn").textContent = mode === "unknown" ? `Επανάληψη καρτών που δεν ήξερες (${available})`
         : mode === "new" ? `Έναρξη νέων καρτών (${available})`
-          : mode === "due" ? `Έναρξη ληξιπρόθεσμων καρτών (${available})`
+          : mode === "due" ? `Έναρξη επανάληψης (${available})`
             : mode === "mission" ? `Έναρξη σημερινής αποστολής (${available})` : `Έναρξη επανάληψης (${available})`;
       renderFlashcardManager(s);
     }
