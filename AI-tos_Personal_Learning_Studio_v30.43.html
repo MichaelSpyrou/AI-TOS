@@ -8058,12 +8058,13 @@ function tickGlobalStudyTime() {
   if (!globalStudyLastTick) { globalStudyLastTick = now; return; }
   const start = globalStudyLastTick;
   globalStudyLastTick = now;
-  if (document.hidden || now-globalStudyLastInteraction > 120000) return;
+  const readingContinuously = currentTab === "learn" && !!activeSession()?.chapterStudyTimer?.startedAt;
+  if (document.hidden || (!readingContinuously && now-globalStudyLastInteraction > 120000)) return;
   addActiveStudySeconds(start, now);
   if (currentTab === "academy") renderStudyTimeGraph();
-  if (globalStudyUnsavedSeconds >= 15) {
+  if (globalStudyUnsavedSeconds >= 30) {
     globalStudyUnsavedSeconds = 0;
-    saveState().catch(error => { globalStudyUnsavedSeconds += 15; console.warn("Study time save failed", error); });
+    saveState().catch(error => { globalStudyUnsavedSeconds += 30; console.warn("Study time save failed", error); });
   }
 }
 function noteGlobalStudyInteraction() {
