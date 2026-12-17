@@ -5286,6 +5286,7 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       const record = {
         id: newId(), chapterIndex: Number(item.chapterIndex) || 0,
         cycleNumber: s.studyFlow?.status === "active" && Number(s.studyFlow.chapterIndex) === (Number(item.chapterIndex) || 0) ? Math.max(1, Number(s.studyFlow.cycleNumber) || 1) : null,
+        cycleNumber: s.studyFlow?.status === "active" && Number(s.studyFlow.chapterIndex) === (Number(item.chapterIndex) || 0) ? Math.max(1, Number(s.studyFlow.cycleNumber) || 1) : null,
         chapter: item.chapter || s.chapters?.[Number(item.chapterIndex) || 0]?.title || "Γενική ύλη",
         topic: item.topic || "Γενικά", subtopic: item.subtopic || "",
         question: String(item.question || ""), userAnswer: String(item.userAnswer || "Δεν απαντήθηκε"),
@@ -7336,7 +7337,7 @@ async function createSession() {
         const reviewHTML = c.content.reviewQuestions?.length ? `<h3>Ερωτήσεις επανάληψης</h3><ol>${c.content.reviewQuestions.map(question => `<li>${esc(question)}</li>`).join("")}</ol>` : "";
           $("chapterContent").innerHTML = `<h2>${currentChapter + 1}. ${esc(c.title)}</h2><p class="hint">Ημέρα πλάνου ${effectiveChapterDay(s, currentChapter) || "—"}${c.content.estimatedMinutes ? ` · ${Number(c.content.estimatedMinutes)} λεπτά` : ""}</p>${sourceWarningHTML}${languageWarningHTML}${sourceHTML(c.content.sources || [])}${body}${visualHTML(c.content.visualSuggestions || [])}${summaryHTML}<h3>Κράτα αυτά</h3><ul>${(c.content.keyPoints || []).map(x => "<li>" + esc(x) + "</li>").join("")}</ul>${reviewHTML}<div id="quizArea"></div>`;
         renderQuiz();
-        $("chapterActions").innerHTML = `<button class="btn primary completion-action" type="button" onclick="markComplete()">Ολοκληρώθηκε</button>` +       $("chapterActions").innerHTML = `<div class="study-timer-inline" aria-live="off"><span class="hint">Χρόνος ενεργής μελέτης</span> <strong id="chapterStudyClock">00:00:00</strong></div><button class="btn" onclick="openFlashcardsForChapter(${currentChapter})">Flashcards</button><button class="btn" onclick="openRelatedCase(${currentChapter})">Σχετικό περιστατικό</button><button class="btn" onclick="$('quizArea').scrollIntoView({block:'start'})">Quiz</button>${currentChapter < s.chapters.length - 1 ? '<button class="btn primary" onclick="openChapter(' + (currentChapter + 1) + ')">Επόμενη ενότητα →</button>' : ""}<details class="advanced-actions"><summary>Περισσότερες επιλογές</summary><button class="btn small" onclick="openMistakesForChapter(${currentChapter})">Λάθη κεφαλαίου</button><div class="add-knowledge-panel"><h4>Προσθήκη γνώσης στο κεφάλαιο</h4><label for="addKnowledgePrompt">Τι θέλεις να προστεθεί;</label><textarea id="addKnowledgePrompt" rows="3" placeholder="π.χ. Πρόσθεσε αναλυτική εξήγηση για τα διαγνωστικά κριτήρια και ένα κλινικό παράδειγμα."></textarea><label for="addKnowledgeFiles">Αρχεία αναφοράς (PDF, TXT, DOCX)</label><input id="addKnowledgeFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'add')"><div id="addKnowledgeFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small primary" type="button" onclick="addKnowledgeToChapter()">Προσθήκη νέου κουτιού γνώσης</button></div><label for="chapterRefreshInstructions">Πρόσθετες οδηγίες ανανέωσης (προαιρετικό)</label><textarea id="chapterRefreshInstructions" rows="3" placeholder="π.χ. Δώσε περισσότερα κλινικά παραδείγματα"></textarea><label for="chapterRefreshFiles">Αρχεία για την ανανέωση (PDF, TXT, DOCX)</label><input id="chapterRefreshFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'refresh')"><div id="chapterRefreshFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small" ${pendingGeneration ? "disabled" : ""} onclick="generateChapter(true, $('chapterRefreshInstructions').value)">${pendingGeneration ? "Ανανέωση σε εξέλιξη…" : "Ανανέωση ενότητας"}</button></details>`;
+        $("chapterActions").innerHTML = `<button class="btn primary completion-action" type="button" onclick="markComplete()">${c.completed ? "Ολοκληρώθηκε ✓" : "Ολοκληρώθηκε"}</button>` +       $("chapterActions").innerHTML = `<div class="study-timer-inline" aria-live="off"><span class="hint">Χρόνος ενεργής μελέτης</span> <strong id="chapterStudyClock">00:00:00</strong></div><button class="btn" onclick="openFlashcardsForChapter(${currentChapter})">Flashcards</button><button class="btn" onclick="openRelatedCase(${currentChapter})">Σχετικό περιστατικό</button><button class="btn" onclick="$('quizArea').scrollIntoView({block:'start'})">Quiz</button>${currentChapter < s.chapters.length - 1 ? '<button class="btn primary" onclick="openChapter(' + (currentChapter + 1) + ')">Επόμενη ενότητα →</button>' : ""}<details class="advanced-actions"><summary>Περισσότερες επιλογές</summary><button class="btn small" onclick="openMistakesForChapter(${currentChapter})">Λάθη κεφαλαίου</button><div class="add-knowledge-panel"><h4>Προσθήκη γνώσης στο κεφάλαιο</h4><label for="addKnowledgePrompt">Τι θέλεις να προστεθεί;</label><textarea id="addKnowledgePrompt" rows="3" placeholder="π.χ. Πρόσθεσε αναλυτική εξήγηση για τα διαγνωστικά κριτήρια και ένα κλινικό παράδειγμα."></textarea><label for="addKnowledgeFiles">Αρχεία αναφοράς (PDF, TXT, DOCX)</label><input id="addKnowledgeFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'add')"><div id="addKnowledgeFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small primary" type="button" onclick="addKnowledgeToChapter()">Προσθήκη νέου κουτιού γνώσης</button></div><label for="chapterRefreshInstructions">Πρόσθετες οδηγίες ανανέωσης (προαιρετικό)</label><textarea id="chapterRefreshInstructions" rows="3" placeholder="π.χ. Δώσε περισσότερα κλινικά παραδείγματα"></textarea><label for="chapterRefreshFiles">Αρχεία για την ανανέωση (PDF, TXT, DOCX)</label><input id="chapterRefreshFiles" type="file" multiple accept=".pdf,.txt,.docx" onchange="setChapterActionFiles(this.files,'refresh')"><div id="chapterRefreshFileList" class="hint">Δεν έχουν επιλεγεί αρχεία.</div><button class="btn small" ${pendingGeneration ? "disabled" : ""} onclick="generateChapter(true, $('chapterRefreshInstructions').value)">${pendingGeneration ? "Ανανέωση σε εξέλιξη…" : "Ανανέωση ενότητας"}</button></details>`;
       }
       $("chapterActions").insertAdjacentHTML("beforeend", `<details class="advanced-actions"><summary>Διαχείριση κεφαλαίου</summary><button class="btn small danger" type="button" onclick="removeChapterFromStudy(${currentChapter})">Αφαίρεση κεφαλαίου από τη μελέτη</button></details>`);
       renderCourseSongPanel(s);
@@ -7751,8 +7752,14 @@ Checklist: ${JSON.stringify(targets)}
     async function markComplete() {
       const s = activeSession(), c = s?.chapters?.[currentChapter]; if (!c) return;
       const plannedDay = effectiveChapterDay(s, currentChapter), calendarDay = Math.max(1, diffDays(s.planStart || ymd(new Date()), ymd(new Date())) + 1);
-      c.completed = !c.completed; c.completedAt = c.completed ? new Date().toISOString() : null;
+      const completingCurrentFlow = s.studyFlow?.status === "active" && s.studyFlow.phase === "return" && Number(s.studyFlow.chapterIndex) === Number(currentChapter);
+      c.completed = completingCurrentFlow ? true : !c.completed;
+      c.completedAt = c.completed ? (c.completedAt || new Date().toISOString()) : null;
       if (c.completed) trackStudyActivity(s, "chapter-complete", Math.max(5, Number(c.estimatedMinutes) || 20), { chapterIndex: currentChapter });
+      if (completingCurrentFlow && c.completed) {
+        s.studyFlow.status = "complete";
+        s.studyFlow.completedAt = new Date().toISOString();
+      }
       updateAdaptivePlan(s, c.completed && plannedDay > calendarDay ? "early-completion" : "daily-review");
       await saveState(); renderChapter(); renderChapterList(); renderDashboard(); renderHome();
     }
@@ -8408,8 +8415,8 @@ function renderFlashcardsTab() {
       await saveState();
       showFlashResults(record);
       renderFlashHistory();
-      if (s.studyFlow?.status === "active" && s.studyFlow.phase === "review") {
-        await completeStudyFlowPhase("review");
+      if (s.studyFlow?.status === "active" && s.studyFlow.phase === "flashcards") {
+        await completeStudyFlowPhase("flashcards");
       }
       renderDashboard(); renderHome();
     }
