@@ -8699,6 +8699,8 @@ async function startExam() {
       if (!activeExam) return; clearInterval(examTimer); const ex = activeExam, s = activeSession(); ex.submitted = true;
       let examCompleted = false;
       if (ex.type === "mcq") {
+        try { await ensureMCQFeedback(ex.questions, `${s.title} · συνολική εξεταστέα ύλη`, $("examArea")); }
+        catch (error) { if (error.name !== "AbortError") toast("Δεν συμπληρώθηκαν όλες οι αιτιολογήσεις επιλογών: " + error.message); }
         let correct = 0; ex.questions.forEach((q, i) => { if (Number(ex.answers[i]) === Number(q.answer)) correct++ });
         const score = ex.questions.length ? Math.round(correct / ex.questions.length * 100) : 0;
         const responses = ex.questions.map((q, i) => {
