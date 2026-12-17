@@ -84,8 +84,8 @@ def make_icon(size, target):
             x, y = int(cx + rr*math.cos(a)), int(cy + rr*math.sin(a))
             if 0 <= x < size and 0 <= y < size:
                 put(x, y, (255, 225, 145, 210))
-    raw = b"".join(b"\\x00" + bytes(pixels[y*size*4:(y+1)*size*4]) for y in range(size))
-    data = b"\\x89PNG\\r\\n\\x1a\\n"
+    raw = b"".join(b"\x00" + bytes(pixels[y*size*4:(y+1)*size*4]) for y in range(size))
+    data = b"\x89PNG\r\n\x1a\n"
     data += png_chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
     data += png_chunk(b"IDAT", zlib.compress(raw, 9))
     data += png_chunk(b"IEND", b"")
