@@ -4955,7 +4955,7 @@ function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.style.display = "block";
       clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 4500);
     }
-const APP_VERSION = "30.48";
+const APP_VERSION = "30.49";
 window.addEventListener("load",()=>{refreshHtmlUpdateControls();setTimeout(()=>checkForHtmlUpdates({silent:true}),1800);});
 const RELEASES_LATEST_API = "https://api.github.com/repos/MichaelSpyrou/AI-TOS/releases/latest";
 function compareAppVersions(a, b) {
