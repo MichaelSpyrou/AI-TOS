@@ -6412,7 +6412,6 @@ function renderDashboard() {
             const audio=await voiceClassroomBlobToWav(blob);
             const transcript=await voiceClassroomGenerateContent("Απομαγνητοφώνησε πιστά στα ελληνικά όσα λέει ο ομιλητής. Επέστρεψε μόνο το κείμενο που ακούγεται, χωρίς εισαγωγή ή σχόλια. Αν δεν ακούγεται ομιλία, γράψε [δεν αναγνωρίστηκε ομιλία].",{audio,tokens:500});
             const spoken=String(transcript.text||"").trim();if(!spoken||spoken.includes("[δεν αναγνωρίστηκε ομιλία]"))throw new Error("Δεν αναγνωρίστηκε καθαρή ομιλία. Μίλησε πιο κοντά στο μικρόφωνο.");
-            voiceClassroomAddTranscript("user",spoken);
             await voiceClassroomAsk(spoken);
           }catch(error){voice.status="paused";voiceClassroomAddTranscript("assistant","Η ηχογράφηση έγινε, αλλά απέτυχε η αναγνώριση: "+(error?.message||error));voiceClassroomRender();}
         };
