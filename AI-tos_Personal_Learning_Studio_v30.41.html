@@ -7645,11 +7645,12 @@ Checklist: ${JSON.stringify(targets)}
       }
     }
     async function gradeQuiz() {
-      const s = activeSession(), c = s.chapters[currentChapter], q = c.content.quiz || []; let correct = 0;
-      if (s.studyFlow?.status === "active" && s.studyFlow.phase === "quiz" && q.length < 5) {
+      const s = activeSession(), c = s.chapters[currentChapter];
+      if (s.studyFlow?.status === "active" && s.studyFlow.phase === "quiz" && (c.content.quiz || []).length < 5) {
         try { await ensureFinalQuizMinimum(s, s.studyFlow.chapterIndex); renderQuiz(); }
         catch (error) { toast(error.message); return; }
       }
+      const q = c.content.quiz || []; let correct = 0;
       if (c.quizProgress?.graded) { toast("Αυτό το Quiz έχει ήδη αποθηκευτεί."); return; }
       const answers = {};
       q.forEach((x, i) => { const chosen = document.querySelector(`input[name="q${i}"]:checked`); if (chosen) answers[i] = Number(chosen.value); });
@@ -7690,6 +7691,7 @@ Checklist: ${JSON.stringify(targets)}
     async function markComplete() {
       const s = activeSession(), c = s?.chapters?.[currentChapter]; if (!c) return;
       const plannedDay = effectiveChapterDay(s, currentChapter), calendarDay = Math.max(1, diffDays(s.planStart || ymd(new Date()), ymd(new Date())) + 1);
+      if (s.studyFlow?.status === "active" && s.studyFlow.phase !== "return") { toast("Η ολοκλήρωση της ενότητας είναι διαθέσιμη όταν επιστρέψεις στη μελέτη."); return; }
       const completingCurrentFlow = s.studyFlow?.status === "active" && s.studyFlow.phase === "return" && Number(s.studyFlow.chapterIndex) === Number(currentChapter);
       c.completed = completingCurrentFlow ? true : !c.completed;
       c.completedAt = c.completed ? (c.completedAt || new Date().toISOString()) : null;
@@ -7698,7 +7700,7 @@ Checklist: ${JSON.stringify(targets)}
         s.studyFlow.status = "complete";
         s.studyFlow.completedAt = new Date().toISOString();
       }
-      updateAdaptivePlan(s, c.completed && plannedDay > calendarDay ? "early-completion" : "daily-review");
+      updateAdaptivePlan(s, "daily-review");
       await saveState(); renderChapter(); renderChapterList(); renderDashboard(); renderHome();
     }
     function renderChat() {
