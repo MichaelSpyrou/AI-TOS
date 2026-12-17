@@ -4813,7 +4813,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
 
 ΤΕΛΙΚΟ ΑΠΟΤΕΛΕΣΜΑ
 Επέστρεψε ΜΟΝΟ το τελικό prompt που θα δοθεί στο AI ως μόνιμες προσωπικές οδηγίες μάθησης. Να είναι αυτοτελές, αρκετά αναλυτικό ώστε να εφαρμόζεται χωρίς να χρειάζεται αυτή η αρχική εντολή, αλλά συμπαγές και λειτουργικό. Μην προσθέσεις εισαγωγή, σχόλια, Markdown code fences ή αξιολόγηση του έργου σου.`;
-        const result = await gemini(request, { tokens: 6500, temperature: 0.35, noCache: true, button });
+        const result = await gemini(request, { tokens: 6500, temperature: 0.35, noCache: true, button, system: "Για αυτό το αίτημα εκτελείς εργασία σχεδιασμού εκπαιδευτικού prompt, όχι διδασκαλία του ίδιου του αντικειμένου. Ακολούθησε το δηλωμένο πεδίο του χρήστη. Μην επιβάλεις ιατρικές ενότητες, ορολογία ή πρωτόκολλα εκτός αν το προφίλ αφορά ιατρικό/κλινικό αντικείμενο. Επέστρεψε μόνο το τελικό αυτοτελές prompt." });
         const generated = String(result?.text || "").trim();
         if (generated.length < 500) throw new Error("Το AI επέστρεψε ανεπαρκές prompt. Δοκίμασε ξανά.");
         const field = $("studyInstructions");
