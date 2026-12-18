@@ -4217,7 +4217,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
           </div>
           <div class="voice-classroom-controls" style="align-items:center">
             <select id="voiceClassroomLiveModel" aria-label="Μοντέλο Gemini Live" style="max-width:230px;min-width:150px">
-              <option value="gemini-live-1">Gemini Live 1 · Free Tier</option>
+              <option value="gemini-4-live">Gemini 4 Live · Free Tier</option>
             </select>
             <button class="btn primary" id="voiceClassroomLiveStartButton" type="button" onclick="voiceClassroomLiveStart()">🎙️ Σύνδεση Gemini Live</button>
             <button class="btn" id="voiceClassroomLiveStopButton" type="button" onclick="voiceClassroomLiveStop()" disabled>■ Τερματισμός Live</button>
@@ -6207,7 +6207,7 @@ function renderDashboard() {
         const lessonContext=chunks.map((chunk,i)=>(i+1)+". "+(chunk.title||"")+"\n"+String(chunk.teach||"").slice(0,1400)).join("\n\n").slice(0,8500);
         const recent=voice.transcript.slice(-8).map(item=>(item.role==="user"?"Μαθητής":"Καθηγητής")+": "+item.text).join("\n");
         const instruction="Είσαι ο ζωντανός προφορικός καθηγητής του AI-TOS. Μίλα αποκλειστικά στα ελληνικά, με φυσικό προφορικό ύφος, σαφήνεια και επιστημονική ακρίβεια. Να απαντάς άμεσα στην ερώτηση και να κρατάς τις απαντήσεις σχετικά σύντομες, εκτός αν ζητηθεί εμβάθυνση. Να επιτρέπεις στον μαθητή να σε διακόπτει και να αλλάζει θέμα. Μην επινοείς πηγές ή κλινικά δεδομένα· σε ιατρικά ζητήματα δήλωνε αβεβαιότητα όπου χρειάζεται και διατήρησε εκπαιδευτικό χαρακτήρα. Είσαι καθηγητής του συγκεκριμένου μαθήματος και όχι γενικός βοηθός.\nΜάθημα: "+(session.title||"Μελέτη")+"\nΚεφάλαιο: "+(chapter.title||"")+"\nΥλικό κεφαλαίου:\n"+lessonContext+"\nΟδηγίες μελέτης χρήστη:\n"+getStudyInstructions()+"\nΠρόσφατος διάλογος για συνέχεια:\n"+recent;
-        const model=$("voiceClassroomLiveModel")?.value||"gemini-live-1";
+        const model=$("voiceClassroomLiveModel")?.value||"gemini-4-live";
         // The API key remains in the user's existing local AI-TOS settings.
         // It is used only to mint a one-use, short-lived token; it is never placed in the WebSocket URL.
         const ephemeralToken=await voiceClassroomLiveCreateEphemeralToken(key);
