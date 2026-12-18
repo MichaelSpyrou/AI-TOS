@@ -4217,7 +4217,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
           </div>
           <div class="voice-classroom-controls" style="align-items:center">
             <select id="voiceClassroomLiveModel" aria-label="Μοντέλο Gemini Live" style="max-width:230px;min-width:150px">
-              <option value="gemini-4-live">Gemini 4 Live · δωρεάν Free Tier</option>
+              <option value="gemini-4-live">Gemini 4 Live · Free Tier</option>
             </select>
             <button class="btn primary" id="voiceClassroomLiveStartButton" type="button" onclick="voiceClassroomLiveStart()">🎙️ Σύνδεση Gemini Live</button>
             <button class="btn" id="voiceClassroomLiveStopButton" type="button" onclick="voiceClassroomLiveStop()" disabled>■ Τερματισμός Live</button>
@@ -6210,11 +6210,11 @@ function renderDashboard() {
         voiceClassroomLiveStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
         voiceClassroomLiveContext=new AudioContextClass();
         await voiceClassroomLiveContext.resume();
-        const tokenResponse=await fetch(API_BASE+"/auth_tokens",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({uses:1,expireTime:new Date(Date.now()+30*60*1000).toISOString(),newSessionExpireTime:new Date(Date.now()+60*1000).toISOString()})});
-        const tokenData=await tokenResponse.json().catch(()=>({}));
-        if(!tokenResponse.ok||!tokenData.name)throw new Error("Δεν εκδόθηκε προσωρινό Gemini Live token ("+tokenResponse.status+"): "+(tokenData.error?.message||"Έλεγξε πρόσβαση Live API και quota του project."));
         const model=$("voiceClassroomLiveModel")?.value||"gemini-4-live";
-        const wsUrl="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?access_token="+encodeURIComponent(tokenData.name);
+        // The current static PWA already keeps the Gemini API key in the browser.
+        // WebSocket does not support custom request headers; key auth is therefore passed in the URL.
+        // For public/multi-user deployment, move token minting to a trusted backend before enabling Live.
+        const wsUrl="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key="+encodeURIComponent(key);
         const ws=new WebSocket(wsUrl);voiceClassroomLiveSocket=ws;
         ws.onopen=()=>{
           ws.send(JSON.stringify({setup:{model:"models/"+model,systemInstruction:{parts:[{text:instruction}]},generationConfig:{responseModalities:["AUDIO"],speechConfig:{languageCode:"el-GR",voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}}},inputAudioTranscription:{},outputAudioTranscription:{}}}));
@@ -6285,7 +6285,7 @@ function renderDashboard() {
       const question=String(text||"").trim(),ws=voiceClassroomLiveSocket;
       if(!question||!voiceClassroomLiveReady||!ws||ws.readyState!==WebSocket.OPEN)return false;
       voiceClassroomLiveCommitTurn();voiceClassroomAddTranscript("user",question);
-      ws.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:question}]}],turnComplete:true}}));
+      ws.send(JSON.stringify({realtimeInput:{text:question}}));
       const voice=voiceClassroomSession();if(voice){voice.status="thinking";voiceClassroomRender();}
       voiceClassroomLiveSetStatus("επεξεργάζομαι το μήνυμά σου…");return true;
     }
