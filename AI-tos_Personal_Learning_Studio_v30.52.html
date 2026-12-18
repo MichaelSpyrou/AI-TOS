@@ -6192,21 +6192,9 @@ function renderDashboard() {
         voiceClassroomCancelSpeech();voiceClassroomStopRecognition();
         const chapter=session.chapters[voice.chapterIndex]||{};
         const chunks=await voiceClassroomEnsureLesson(voice.chapterIndex);
-        const lessonContext=chunks.map((chunk,i)=>(i+1)+". "+(chunk.title||"")+"
-"+String(chunk.teach||"").slice(0,1400)).join("
-
-").slice(0,8500);
-        const recent=voice.transcript.slice(-8).map(item=>(item.role==="user"?"Μαθητής":"Καθηγητής")+": "+item.text).join("
-");
-        const instruction="Είσαι ο ζωντανός προφορικός καθηγητής του AI-TOS. Μίλα αποκλειστικά στα ελληνικά, με φυσικό προφορικό ύφος, σαφήνεια και επιστημονική ακρίβεια. Να απαντάς άμεσα στην ερώτηση και να κρατάς τις απαντήσεις σχετικά σύντομες, εκτός αν ζητηθεί εμβάθυνση. Να επιτρέπεις στον μαθητή να σε διακόπτει και να αλλάζει θέμα. Μην επινοείς πηγές ή κλινικά δεδομένα· σε ιατρικά ζητήματα δήλωνε αβεβαιότητα όπου χρειάζεται και διατήρησε εκπαιδευτικό χαρακτήρα. Είσαι καθηγητής του συγκεκριμένου μαθήματος και όχι γενικός βοηθός.
-Μάθημα: "+(session.title||"Μελέτη")+"
-Κεφάλαιο: "+(chapter.title||"")+"
-Υλικό κεφαλαίου:
-"+lessonContext+"
-Οδηγίες μελέτης χρήστη:
-"+getStudyInstructions()+"
-Πρόσφατος διάλογος για συνέχεια:
-"+recent;
+        const lessonContext=chunks.map((chunk,i)=>(i+1)+". "+(chunk.title||"")+"\n"+String(chunk.teach||"").slice(0,1400)).join("\n\n").slice(0,8500);
+        const recent=voice.transcript.slice(-8).map(item=>(item.role==="user"?"Μαθητής":"Καθηγητής")+": "+item.text).join("\n");
+        const instruction="Είσαι ο ζωντανός προφορικός καθηγητής του AI-TOS. Μίλα αποκλειστικά στα ελληνικά, με φυσικό προφορικό ύφος, σαφήνεια και επιστημονική ακρίβεια. Να απαντάς άμεσα στην ερώτηση και να κρατάς τις απαντήσεις σχετικά σύντομες, εκτός αν ζητηθεί εμβάθυνση. Να επιτρέπεις στον μαθητή να σε διακόπτει και να αλλάζει θέμα. Μην επινοείς πηγές ή κλινικά δεδομένα· σε ιατρικά ζητήματα δήλωνε αβεβαιότητα όπου χρειάζεται και διατήρησε εκπαιδευτικό χαρακτήρα. Είσαι καθηγητής του συγκεκριμένου μαθήματος και όχι γενικός βοηθός.\nΜάθημα: "+(session.title||"Μελέτη")+"\nΚεφάλαιο: "+(chapter.title||"")+"\nΥλικό κεφαλαίου:\n"+lessonContext+"\nΟδηγίες μελέτης χρήστη:\n"+getStudyInstructions()+"\nΠρόσφατος διάλογος για συνέχεια:\n"+recent;
         voiceClassroomLiveStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
         voiceClassroomLiveContext=new AudioContextClass();
         await voiceClassroomLiveContext.resume();
@@ -6250,7 +6238,7 @@ function renderDashboard() {
         ws.onclose=event=>{
           if(voiceClassroomLiveSocket===ws){voiceClassroomLiveSocket=null;voiceClassroomLiveReady=false;}
           voiceClassroomLiveCleanup();
-          if(!voiceClassroomLiveStopping){voice.status="paused";voiceClassroomRender();voiceClassroomLiveSetStatus("η σύνδεση έκλεισε ("+event.code+"). "+(event.reason||"Δοκίμασε ξανά ή επίλεξε άλλο δωρεάν Live μοντέλο."));}
+          if(!voiceClassroomLiveStopping){voice.status="paused";voiceClassroomRender();voiceClassroomLiveSetStatus("η σύνδεση έκλεισε ("+event.code+"). "+(event.reason||"Δοκίμασε ξανά ή έλεγξε το quota του Live μοντέλου."));}
           const b=$("voiceClassroomLiveStartButton");if(b){b.disabled=false;b.textContent="🎙️ Επανασύνδεση Gemini Live";}
           const stop=$("voiceClassroomLiveStopButton");if(stop)stop.disabled=true;
         };
