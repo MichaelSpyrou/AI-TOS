@@ -6225,7 +6225,7 @@ function renderDashboard() {
             const mic=$("voiceClassroomLiveStartButton");if(mic)mic.textContent="✓ Gemini Live ενεργό";
           }
           const server=message.serverContent||{};
-          if(server.inputTranscription?.text)voiceClassroomLiveInputText+=server.inputTranscription.text;
+          if(server.inputTranscription?.text)voiceClassroomLiveInputText=server.inputTranscription.text;
           if(server.interimInputTranscription?.text)voiceClassroomLiveInputText=server.interimInputTranscription.text;
           if(server.outputTranscription?.text)voiceClassroomLiveOutputText+=server.outputTranscription.text;
           if(server.interrupted){voiceClassroomLiveFlushPlayback();voice.status="listening";voiceClassroomRender();voiceClassroomLiveSetStatus("σε ακούω — η ομιλία μου διακόπηκε");}
