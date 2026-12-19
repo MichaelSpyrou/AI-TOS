@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build the AI-TOS PWA shell from the HTML selected by updates/stable.json."""
 import hashlib
+import base64
+import io
 import json
 import re
 import struct
