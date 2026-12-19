@@ -7569,7 +7569,64 @@ function renderDashboard() {
         throw new Error("Το Gemini επέστρεψε ελλιπές ή μη έγκυρο JSON (πιθανή αποκοπή απάντησης). Θα γίνει νέα προσπάθεια.");
       throw new Error("Το Gemini δεν επέστρεψε JSON (πιθανή απάντηση σε απλό κείμενο ή άρνηση). Έναρξη απάντησης: «" + excerpt + "». Θα γίνει νέα προσπάθεια.");
     }
-    /* ============================================================
+    
+/* AI-TOS FREE LEARNING TOOLS */
+function aitosToolsChapter(){const s=activeSession();return s&&s.chapters?s.chapters[currentChapter]||null:null;}
+function aitosToolsChapterSource(){
+ const s=activeSession(),c=aitosToolsChapter(),v=c&&c.content?c.content:{};
+ if(!s||!c)return "";
+ const chunks=(v.chunks||[]).map((x,i)=>[(i+1)+". "+(x.title||"Ενότητα"),x.hook||"",x.teach||"",x.remember||"",x.example||"",x.misconception||""].concat(x.bullets||[]).filter(Boolean).join("\n")).join("\n\n");
+ return ("Μάθηση: "+(s.title||"")+"\nΚεφάλαιο: "+(c.title||"")+"\nΣτόχοι: "+(c.objectives||[]).join("; ")+"\nΘεματικές: "+(c.topics||[]).join("; ")+"\nΣύνοψη: "+(v.summary||"")+"\nΘεωρία: "+(v.theory||"")+"\nΣημεία-κλειδιά: "+(v.keyPoints||[]).join("; ")+"\nΕνότητες:\n"+chunks).slice(0,18000);
+}
+function aitosToolsStatus(id,msg,error){const e=$(id);if(e){e.textContent=msg||"";e.style.color=error?"#c0392b":"";}}
+function aitosToolsSplit(text,max){
+ const sentences=String(text||"").match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[String(text||"")],out=[];let cur="";
+ for(const sentence of sentences){const p=sentence.trim();if(!p)continue;if(cur&&cur.length+p.length+1>max){out.push(cur);cur=p;}else cur+=(cur?" ":"")+p;while(cur.length>max){out.push(cur.slice(0,max));cur=cur.slice(max);}}
+ if(cur)out.push(cur);return out;
+}
+function aitosToolsAudioBlob(base64,mime){
+ const binary=atob(base64),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ if(/l16|pcm/i.test(mime||"")){
+  const rate=Number((String(mime).match(/rate=(\d+)/i)||[])[1])||24000,buffer=new ArrayBuffer(44+bytes.length),v=new DataView(buffer);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  w(0,"RIFF");v.setUint32(4,36+bytes.length,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,bytes.length,true);new Uint8Array(buffer,44).set(bytes);return new Blob([buffer],{type:"audio/wav"});
+ }
+ return new Blob([bytes],{type:mime||"audio/wav"});
+}
+function aitosToolsRenderPodcast(record){
+ const host=$("aitosPodcastOutput");if(!host)return;host.replaceChildren();
+ const title=document.createElement("h3");title.textContent=record.title||"Podcast κεφαλαίου";host.appendChild(title);
+ const all=document.createElement("button");all.type="button";all.className="btn small";all.textContent="▶ Αναπαραγωγή όλων των τμημάτων";host.appendChild(all);
+ const list=document.createElement("div"),audios=[];host.appendChild(list);
+ (record.segments||[]).forEach((part,i)=>{const blob=aitosToolsAudioBlob(part.data,part.mimeType),url=URL.createObjectURL(blob),row=document.createElement("div"),label=document.createElement("p"),audio=document.createElement("audio"),link=document.createElement("a");row.style.margin="10px 0";label.className="hint";label.textContent="Τμήμα "+(i+1)+" / "+record.segments.length;audio.controls=true;audio.preload="none";audio.src=url;audio.style.width="100%";link.href=url;link.download="AI-TOS-podcast-"+(i+1)+".wav";link.textContent="Λήψη τμήματος";link.style.display="inline-block";row.appendChild(label);row.appendChild(audio);row.appendChild(link);list.appendChild(row);audios.push(audio);});
+ let pos=0;all.onclick=()=>{audios.forEach(a=>{a.pause();a.currentTime=0;});pos=0;const next=()=>{if(pos>=audios.length)return;const a=audios[pos++];a.onended=next;a.play().catch(()=>toast("Επίτρεψε την αναπαραγωγή ήχου στον browser."));};next();};
+ const details=document.createElement("details"),summary=document.createElement("summary"),pre=document.createElement("pre");summary.textContent="Προβολή κειμένου podcast";pre.style.whiteSpace="pre-wrap";pre.textContent=record.script||"";details.appendChild(summary);details.appendChild(pre);host.appendChild(details);
+}
+async function aitosToolsGeneratePodcast(){
+ const s=activeSession(),c=aitosToolsChapter(),source=aitosToolsChapterSource(),key=getKey();if(!s||!c){toast("Επίλεξε πρώτα κεφάλαιο.");return;}if(!key){toast("Πρόσθεσε πρώτα το Gemini API key στις Ρυθμίσεις.");return;}
+ const duration=Number($("aitosPodcastDuration").value)||5,format=$("aitosPodcastFormat").value,voice=$("aitosPodcastVoice").value,cacheKey="aitos-podcast:"+s.id+":"+currentChapter+":"+duration+":"+format+":"+voice;
+ aitosToolsStatus("aitosPodcastStatus","Έλεγχος αποθηκευμένου podcast…");
+ try{
+  const cached=await getRecord("cache",cacheKey).catch(()=>null);if(cached&&cached.segments&&cached.segments.length){aitosToolsRenderPodcast(cached);aitosToolsStatus("aitosPodcastStatus","Φορτώθηκε το αποθηκευμένο podcast χωρίς νέες κλήσεις AI.");return;}
+  const modes={lecture:"Ένας καθηγητής παρουσιάζει δομημένα την ύλη.",conversation:"Δύο παρουσιαστές συζητούν φυσικά και εναλλάσσουν παραδείγματα.",interview:"Ένας φοιτητής ρωτά και ένας καθηγητής απαντά.",revision:"Επανάληψη εξετάσεων με ερωτήσεις και απαντήσεις."};
+  const words=Math.max(650,Math.round(duration*135));aitosToolsStatus("aitosPodcastStatus","Σύνθεση σεναρίου ("+duration+" λεπτά)…");
+  const result=await gemini("Γράψε ελληνικό εκπαιδευτικό podcast περίπου "+words+" λέξεων. Μορφή: "+(modes[format]||modes.lecture)+" Ξεκίνα με εισαγωγή, κάλυψε σταδιακά τις βασικές έννοιες, πρόσθεσε παραδείγματα, συχνές παρανοήσεις και κλείσε με σύνοψη και 3 ερωτήσεις ανάκλησης. Μην επινοείς κατευθυντήριες οδηγίες, δόσεις ή πηγές. Χωρίς markdown πίνακες.\n\nΥΛΗ:\n"+source,{tokens:Math.min(14000,Math.max(2600,Math.round(words*2.1))),temperature:0.35,noCache:true,system:"Παράγαγε ακριβές, φυσικό ελληνικό εκπαιδευτικό κείμενο. Δήλωσε καθαρά αβεβαιότητα."});
+  const script=String(result.text||"").trim();if(script.length<300)throw new Error("Το σενάριο που επέστρεψε το Gemini είναι υπερβολικά σύντομο.");
+  const parts=aitosToolsSplit(script,1800),segments=[];
+  for(let i=0;i<parts.length;i++){
+   aitosToolsStatus("aitosPodcastStatus","Παραγωγή ήχου "+(i+1)+"/"+parts.length+" με δωρεάν Gemini TTS…");
+   const response=await fetch(API_BASE+"/models/gemini-3.8-flash-tts:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:parts[i]}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
+   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error("Gemini TTS HTTP "+response.status+": "+(data.error&&data.error.message||"Η δωρεάν ποσόστωση δεν είναι διαθέσιμη ή έχει εξαντληθεί."));
+   const audioPart=(data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts||[]).find(p=>(p.inlineData&&p.inlineData.data)||(p.inline_data&&p.inline_data.data));
+   const inline=audioPart&&(audioPart.inlineData||audioPart.inline_data);if(!inline||!inline.data)throw new Error("Το Gemini TTS δεν επέστρεψε ήχο για το τμήμα "+(i+1)+".");
+   segments.push({data:inline.data,mimeType:inline.mimeType||inline.mime_type||"audio/L16;codec=pcm;rate=24000"});
+  }
+  const record={title:(c.title||"Podcast")+" · "+duration+" λεπτά",script:script,segments:segments,createdAt:new Date().toISOString(),model:"gemini-3.8-flash-tts"};
+  await putRecord("cache",cacheKey,record);aitosToolsRenderPodcast(record);aitosToolsStatus("aitosPodcastStatus","Το podcast αποθηκεύτηκε τοπικά. Η επόμενη αναπαραγωγή δεν θα χρειαστεί νέες κλήσεις API.");
+ }catch(e){aitosToolsStatus("aitosPodcastStatus",e.message,true);toast("Podcast: "+e.message);}
+}
+
+/* ============================================================
    GEMINI API AND RESPONSE PROCESSING
    ============================================================ */
 
