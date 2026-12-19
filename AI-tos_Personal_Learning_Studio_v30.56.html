@@ -6320,12 +6320,12 @@ function renderDashboard() {
           voiceClassroomLiveSetTeacherState("listening","Ο καθηγητής είναι μαζί σου","Σε ακούω. Μπορείς να με διακόψεις οποιαδήποτε στιγμή.");
           voiceClassroomLiveSetStatus(isResume?"η συνομιλία επανήλθε — συνεχίζουμε":"συνδεδεμένο — ξεκινάω το μάθημα");
           const start=$("voiceClassroomLiveStartButton");if(start){start.textContent="✓ Συνδεδεμένο";start.disabled=true;}
-          if(!voiceClassroomLiveInitialTurnSent){
-            voiceClassroomLiveInitialTurnSent=true;
+          if(isResume||!voiceClassroomLiveInitialTurnSent){
+            if(!isResume)voiceClassroomLiveInitialTurnSent=true;
             const prompt=isResume?"Η σύνδεση επανήλθε. Συνέχισε φυσικά τη διδασκαλία από το σημείο που είχαμε μείνει. Μην κάνεις περίληψη της σύνδεσης· συνέχισε αμέσως προφορικά.":voiceClassroomLiveInitialPrompt;
             if(prompt&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({realtimeInput:{text:prompt}}));
             const stateVoice=voiceClassroomSession();if(stateVoice){stateVoice.status="thinking";voiceClassroomRender();}
-            voiceClassroomLiveSetTeacherState("thinking","Ετοιμάζω το μάθημα…","Ξεκινάω από το αποθηκευμένο σημείο της μελέτης σου.");
+            voiceClassroomLiveSetTeacherState("thinking",isResume?"Συνεχίζουμε το μάθημα…":"Ετοιμάζω το μάθημα…","Ξεκινάω από το αποθηκευμένο σημείο της μελέτης σου.");
           }
         }
         if(message.toolCall||message.tool_call)await voiceClassroomLiveHandleToolCalls(message,ws);
