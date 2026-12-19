@@ -15,13 +15,13 @@ OUT = ROOT / "dist"
 MANIFEST = ROOT / "updates" / "stable.json"
 RAW_PREFIX = "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/"
 
-def make_icon(size, target):
+def make_icon(size, target, safe_scale=0.84):
     """Fit the supplied artwork inside a padded square canvas to prevent launcher cropping."""
     from PIL import Image
     encoded = (ROOT / "pwa" / "assets" / "eagle-graduate.webp.b64").read_text(encoding="ascii").strip()
     source = Image.open(io.BytesIO(base64.b64decode(encoded))).convert("RGBA")
     # Keep the complete rounded-square artwork visible with a modest 8% safe margin.
-    inner = int(size * 0.84)
+    inner = int(size * safe_scale)
     source.thumbnail((inner, inner), Image.Resampling.LANCZOS)
     canvas = Image.new("RGBA", (size, size), (232, 241, 252, 255))
     x = (size - source.width) // 2
@@ -86,14 +86,16 @@ if ("serviceWorker" in navigator) {
         "orientation": "any",
         "icons": [
             {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-            {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+            {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "./icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
         ]
     }
     (OUT / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (OUT / "sw.js").write_text((ROOT / "pwa" / "sw.js").read_text(encoding="utf-8"), encoding="utf-8")
     make_icon(180, OUT / "icons" / "apple-touch-icon.png")
     make_icon(192, OUT / "icons" / "icon-192.png")
-    make_icon(512, OUT / "icons" / "icon-512.png")
+    make_icon(512, OUT / "icons" / "icon-512.png", 0.84)
+    make_icon(512, OUT / "icons" / "icon-512-maskable.png", 0.68)
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Built AI-TOS PWA v{version}; SHA-256 verified: {actual}")
 
