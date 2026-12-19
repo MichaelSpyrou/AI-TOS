@@ -1,11 +1,14 @@
-const CACHE_NAME = "ai-tos-pwa-shell-v1";
+const CACHE_NAME = "ai-tos-pwa-shell-v2";
 const APP_ROOT = new URL("./", self.location.href);
 
 self.addEventListener("install", event => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll([
     new URL("./", self.location.href).toString(),
-    new URL("./manifest.webmanifest", self.location.href).toString()
+    new URL("./manifest.webmanifest", self.location.href).toString(),
+    new URL("./icons/apple-touch-icon.png", self.location.href).toString(),
+    new URL("./icons/icon-192.png", self.location.href).toString(),
+    new URL("./icons/icon-512.png", self.location.href).toString()
   ])));
 });
 
