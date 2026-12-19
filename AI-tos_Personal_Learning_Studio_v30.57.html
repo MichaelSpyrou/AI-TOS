@@ -3921,13 +3921,14 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
 </style>
 <style id="aitos-v3057-settings-refresh">
 #tab-settings>.card{max-width:900px!important;margin:0 auto 14px!important;padding:12px!important}
+#tab-settings>.settings-groups-wrapper{max-width:900px;margin:0 auto 14px;padding:0;background:transparent;border:0;box-shadow:none}
 #tab-settings .settings-group{display:block;max-width:900px;margin:0 auto 12px;border:1px solid var(--border);border-radius:15px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
-#tab-settings>.settings-group>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px 18px;cursor:pointer;font-size:16px;font-weight:800;color:var(--accent2);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel));}
-#tab-settings>.settings-group>summary::-webkit-details-marker{display:none}
+.settings-group>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px 18px;cursor:pointer;font-size:16px;font-weight:800;color:var(--accent2);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel));}
+.settings-group>summary::-webkit-details-marker{display:none}
 #tab-settings>.settings-group>summary:after{content:"＋";margin-left:auto;color:var(--muted);font-size:18px}
-#tab-settings>.settings-group[open]>summary:after{content:"−"}
+.settings-group[open]>summary:after{content:"−"}
 .settings-group-body{padding:16px;border-top:1px solid var(--border)}
-.settings-group-body>.card{max-width:none!important;margin:0!important;box-shadow:none}
+.settings-group-body>.card{max-width:none!important;margin:0!important;box-shadow:none;background:transparent;border:0;padding:0}
 .settings-group-body>h3:first-child{margin-top:0}
 #tab-settings .settings-group-body>.actions{margin-top:12px}
 #appUpdateModal{z-index:220}
@@ -3936,7 +3937,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
 #appUpdateAssets{display:flex;flex-direction:column;gap:9px;margin:16px 0}
 #appUpdateAssets .update-download-link{display:block;text-decoration:none;text-align:left;white-space:normal}
 #appUpdateNotes{white-space:pre-wrap;max-height:180px;overflow:auto}
-@media(max-width:600px){#tab-settings>.settings-group>summary{padding:14px;font-size:15px}.settings-group-body{padding:12px}#appUpdateModal .modal-panel{padding:22px 16px}}
+@media(max-width:600px){.settings-group>summary{padding:14px;font-size:15px}.settings-group-body{padding:12px}#appUpdateModal .modal-panel{padding:22px 16px}}
 </style>
 </head>
 
@@ -4557,7 +4558,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
 <div class="academy-bottom-grid"><article class="academy-panel"><div class="academy-section-heading compact"><div><span class="academy-eyebrow">🦅 THIS WEEK</span><h2>Αποστολές</h2></div><span class="academy-muted" id="academyQuestSummary">0 / 3</span></div><div id="academyQuests"></div></article><article class="academy-panel academy-trophy-panel"><span class="academy-eyebrow">🦅 YOUR COLLECTION</span><h2>Eagle Trophy Room</h2><div class="academy-trophy-art">🦅🏆</div><strong id="academyTrophyCount">0 achievements earned</strong><p>Τα παράσημα ξεκλειδώνουν από πραγματικά επιτεύγματα. Δεν υπάρχουν δοκιμαστικοί πόντοι ή ψεύτικη πρόοδος.</p><div class="academy-trophy-note" id="academyTrophyNext">Η πρώτη σου αποστολή ξεκινά με την ολοκλήρωση ενός κεφαλαίου.</div></article></div></section>
       <section id="tab-settings" class="hidden">
         <h1>Ρυθμίσεις</h1>
-        <div class="card" style="max-width:850px">
+        <div class="settings-groups-wrapper">
           <details class="settings-group" open><summary>🔑 Σύνδεση AI και μοντέλα</summary><div class="settings-group-body"><h3>Gemini API – Interactions API</h3>
           <div id="apiKeyNotice" class="notice error hidden"><strong>Απαιτείται Gemini API key για τις λειτουργίες
               AI.</strong>
@@ -4584,7 +4585,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
               class="btn" onclick="testConnection()">Έλεγχος σύνδεσης</button></div>
           <div class="actions"><button class="btn" type="button" data-tutorial="settings" onclick="startAppGuide()">▶ Επανεκκίνηση οδηγού εφαρμογής</button></div>
           <div id="apiStatus" class="hint" style="margin-top:12px"></div>
-          </div></details><hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+          </div></details>
           <details class="settings-group"><summary>🎙️ Φωνή καθηγητή και απόρρητο</summary><div class="settings-group-body"><h3>Φωνή AI καθηγητή · Gemini Live</h3>
           <p class="hint">Επίλεξε μία από τις 30 ενσωματωμένες φωνές Gemini. Η επιλογή εφαρμόζεται στην επόμενη σύνδεση Live.</p>
           <label for="voiceClassroomVoiceSetting">Φωνή καθηγητή</label>
@@ -4593,19 +4594,19 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
           </select>
           <p class="hint">Οι φωνές είναι επιλογές του Gemini Live API. Η δωρεάν πρόσβαση, τα quotas και τα όρια χρήσης εξαρτώνται από το project σου· δεν συνεπάγονται απεριόριστη χρήση.</p>
           <p class="hint">Σημείωση απορρήτου: για να συνεχίζεται αυτόματα η συνομιλία μετά από αποσύνδεση, το Gemini αποθηκεύει προσωρινά το πλαίσιο της συνεδρίας για επαναφορά (έως 24 ώρες). Μην χρησιμοποιείς τη λειτουργία Live για ευαίσθητα δεδομένα που δεν θέλεις να αποθηκευτούν προσωρινά.</p>
-          </div></details><hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+          </div></details>
           <details class="settings-group"><summary>🔔 Ειδοποιήσεις</summary><div class="settings-group-body"><h3>Ειδοποιήσεις υλικού</h3>
           <p class="hint">Εμφάνισε ειδοποίηση συστήματος όταν ολοκληρωθεί η δημιουργία μαθήματος, flashcards ή εξέτασης.
           </p>
           <div class="actions"><button class="btn" type="button" onclick="enableNotifications()">Ενεργοποίηση
               ειδοποιήσεων</button><span id="notificationStatus" class="hint"></span></div>
-          </div></details><hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+          </div></details>
           <details class="settings-group"><summary>📖 Εμφάνιση και άνεση ανάγνωσης</summary><div class="settings-group-body"><h3>Ξεκούραστη ανάγνωση</h3>
           <p class="hint">Ρύθμισε μέγεθος γραμματοσειράς και διάστιχο για το περιεχόμενο των κεφαλαίων.</p>
           <label for="readingFontScale">Μέγεθος γραμματοσειράς</label><input id="readingFontScale" type="range" min="90" max="130" step="5" value="100" oninput="applyReadingComfort()" onchange="saveReadingComfort()">
           <label for="readingLineHeight">Διάστιχο</label><input id="readingLineHeight" type="range" min="14" max="22" step="1" value="18" oninput="applyReadingComfort()" onchange="saveReadingComfort()">
           <div class="hint" id="readingComfortPreview">100% · 1,8 διάστιχο</div>
-          </div></details><hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+          </div></details>
           <details class="settings-group"><summary>🧠 Προσωπικό προφίλ και οδηγίες μάθησης</summary><div class="settings-group-body"><h3>Οδηγίες παρουσίασης εκπαιδευτικού υλικού</h3>
           <p class="hint">Οι παρακάτω οδηγίες εφαρμόζονται μόνο στη δημιουργία σημειώσεων/κεφαλαίων και στις επεξηγηματικές απαντήσεις του AI Tutor. Δεν αλλάζουν τη δημιουργία, τη μορφή, τη βαθμολόγηση ή τη λειτουργία των Quiz, των εξετάσεων, των flashcards ή των άλλων εργαλείων.</p>
           <div class="card" style="background:var(--panel2);border:1px solid var(--border);padding:14px;margin:12px 0">
@@ -4630,7 +4631,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
             <button class="btn" type="button" onclick="resetStudyInstructions()">Επαναφορά προεπιλογής</button>
           </div>
           <div id="studyInstructionsStatus" class="hint" aria-live="polite"></div>
-        </div></details></div>
+        </div></details>
         <details class="settings-group"><summary>🌐 Ενημερώσεις περιεχομένου (HTML)</summary><div class="settings-group-body"><div class="card" id="htmlUpdateCard" style="max-width:850px;margin-top:15px">
           <h3>Αυτόματες ενημερώσεις περιεχομένου (HTML)</h3>
           <p class="hint">Η εφαρμογή ελέγχει για νεότερο HTML από το επίσημο κανάλι ενημερώσεων. Το Android APK παραμένει εγκατεστημένο· τα μαθήματα και οι συνεδρίες μένουν στον ίδιο τοπικό χώρο αποθήκευσης.</p>
