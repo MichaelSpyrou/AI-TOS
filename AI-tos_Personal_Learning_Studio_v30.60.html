@@ -5950,7 +5950,7 @@ function renderPalette() {
         if (!line.trim()) { continue } if (/^<(h[1-6]|pre|blockquote|hr|ul|ol|table)/i.test(line.trim())) out.push(line); else out.push("<p>" + line + "</p>");
       }
       if (ul) out.push("</ul>"); if (ol) out.push("</ol>"); if (table) out.push("</tbody></table>");
-      return sanitizeHTML(out.join("\\n"));
+      return sanitizeHTML(out.join("\n"));
     }
     function sanitizeHTML(html) {
       const parser = new DOMParser();
@@ -6855,7 +6855,7 @@ function renderDashboard() {
         throw new Error("Αποτυχία σύνδεσης με Gemini: " + (error?.message || "σφάλμα δικτύου"));
       }
       if (!response.ok) throw new Error("Gemini (" + response.status + "): " + (data.error?.message || data.message || "Αποτυχία επεξεργασίας αιτήματος."));
-      const answer = (data.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("\\n").trim();
+      const answer = (data.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("\n").trim();
       if (!answer) throw new Error("Το Gemini δεν επέστρεψε κείμενο. " + (data.promptFeedback?.blockReason || ""));
       return { text: answer, model };
     }
@@ -6955,7 +6955,7 @@ function renderDashboard() {
         const chapter = session.chapters[voice.chapterIndex], chunks = await voiceClassroomEnsureLesson(voice.chapterIndex);
         const current = chunks[voice.chunkIndex] || {};
         const context = chunks.map((chunk,i)=>(i+1)+". "+chunk.title+"\\n"+String(chunk.teach||"").slice(0,1800)).join("\\n\\n").slice(0,10000);
-        const recent = voice.transcript.slice(-10).map(item=>(item.role==="user"?"Μαθητής":"Καθηγητής")+": "+item.text).join("\\n");
+        const recent = voice.transcript.slice(-10).map(item=>(item.role==="user"?"Μαθητής":"Καθηγητής")+": "+item.text).join("\n");
         const prompt = "Είσαι ο προφορικός καθηγητής του AI-TOS. Απάντησε φυσικά, στα ελληνικά, με ακρίβεια και παιδαγωγική σαφήνεια. Ο μαθητής μπορεί να ζητήσει διευκρίνιση, παράδειγμα, επανάληψη ή αλλαγή πορείας. Μην παρουσιάζεις συμπληρωματικές εξηγήσεις ως μέρος της αποθηκευμένης ύλης. Αν ζητηθεί αλλαγή κεφαλαίου, σεβάσου την εντολή και μην αλλοιώνεις την επίσημη πρόοδο. Κεφάλαιο: "+chapter.title+"\nΤρέχουσα ενότητα: "+(current.title||"")+"\nΥλικό κεφαλαίου/μάθημα: "+context+"\nΟδηγίες χρήστη: "+getStudyInstructions()+"\nΠρόσφατος διάλογος:\n"+recent+"\nΕρώτηση/εντολή μαθητή: "+question;
         const result = await voiceClassroomGenerateContent(prompt,{tokens:1800,system:"Μην επινοείς κλινικά δεδομένα ή βιβλιογραφικές πηγές. Για ιατρικά θέματα δήλωσε αβεβαιότητα όπου απαιτείται και κράτησε την απάντηση εκπαιδευτική."});
         const answer = String(result.text || "").trim();
@@ -6988,7 +6988,7 @@ function renderDashboard() {
       if (chapter.content.quiz.length >= 5) return true;
       const missing = 5 - chapter.content.quiz.length;
       const material = chapter.content.chunks?.map(chunk => String(chunk.title || "") + "\n" + String(chunk.teach || "")).join("\\n\\n") || chapter.content.theory || "";
-      const existing = chapter.content.quiz.map(item => item.question).join("\\n");
+      const existing = chapter.content.quiz.map(item => item.question).join("\n");
       const prompt = "Δημιούργησε ακριβώς " + missing + " νέες ερωτήσεις τελικού MCQ στα ελληνικά, βασισμένες αποκλειστικά στο παρακάτω κεφάλαιο. Κάθε ερώτηση να έχει πεδία question, options (ακριβώς 4 επιλογές), answer (μηδενικός δείκτης 0–3), explanation και topic. Μην επαναλάβεις ή παραλλάξεις τις υπάρχουσες ερωτήσεις. Μην χρησιμοποιήσεις τα ενδιάμεσα checks της θεωρίας. Επέστρεψε μόνο JSON με πεδίο questions.\nΚΕΦΑΛΑΙΟ: " + chapter.title + "\nΥΠΑΡΧΟΥΣΕΣ ΕΡΩΤΗΣΕΙΣ:\n" + existing + "\nΘΕΩΡΙΑ:\n" + material.slice(0, 14000);
       const response = await gemini(prompt, { tokens: 3000, noCache: true });
       const parsed = extractJSON(response.text);
@@ -7455,7 +7455,7 @@ function renderDashboard() {
       if (typeof data.output_text === "string" && data.output_text.trim()) return data.output_text.trim();
       const steps = data.steps || [];
       return steps.filter(s => s.type === "model_output").flatMap(s => s.content || [])
-        .filter(c => (c.type === "text" || c.type === "output_text") && c.text).map(c => c.text).join("\\n").trim();
+        .filter(c => (c.type === "text" || c.type === "output_text") && c.text).map(c => c.text).join("\n").trim();
     }
     function extractInteractionAnnotations(data) {
       return (data.steps || []).filter(step => step.type === "model_output").flatMap(step => step.content || [])
@@ -8559,7 +8559,7 @@ async function createSession() {
       const chapterMaterial = dayChapters.map((item, position) => {
         const c = item.chapter, content = c.content || {};
         const objectives = (c.objectives || []).map(x => String(x)).join("; ");
-        const points = (content.keyPoints || []).map((x, i) => (i + 1) + ". " + String(x)).join("\\n");
+        const points = (content.keyPoints || []).map((x, i) => (i + 1) + ". " + String(x)).join("\n");
         const summary = String(content.summary || "").slice(0, 1500);
         const theory = Array.isArray(content.chunks)
           ? content.chunks.map(chunk => [chunk.title, chunk.content, chunk.text].filter(Boolean).join("\\n\\n")).join("\\n\\n")
@@ -8893,7 +8893,7 @@ Checklist: ${JSON.stringify(targets)}
       await saveState();
       const button = $("quizArea").querySelector(".btn.primary");
       button.disabled = true;
-      try { await ensureMCQFeedback(q, `${s.title} · ${c.title}\n${c.content.chunks?.map(chunk => chunk.teach || "").join("\\n").slice(0, 7000) || c.content.theory || ""}`, button); }
+      try { await ensureMCQFeedback(q, `${s.title} · ${c.title}\n${c.content.chunks?.map(chunk => chunk.teach || "").join("\n").slice(0, 7000) || c.content.theory || ""}`, button); }
       catch (error) { if (error.name !== "AbortError") toast("Δεν ήταν δυνατή η συμπλήρωση αναλυτικού feedback: " + error.message); }
       finally { button.disabled = false; }
       q.forEach((x, i) => {
@@ -8950,8 +8950,8 @@ Checklist: ${JSON.stringify(targets)}
       if (!c && history.length > 40) history.splice(0, history.length - 40);
       input.value = ""; renderChat();
       const button = $("sendChatButton"); button.disabled = true;
-      const recent = history.slice(-10).map(m => (m.role === "user" ? "Χρήστης: " : "Tutor: ") + m.text).join("\\n");
-      const allSummary = s?.chapters?.map((x, i) => `${i + 1}. ${x.title}${x.content ? " [έχει διδαχθεί]" : ""}`).join("\\n") || "Δεν έχει επιλεγεί μελέτη.";
+      const recent = history.slice(-10).map(m => (m.role === "user" ? "Χρήστης: " : "Tutor: ") + m.text).join("\n");
+      const allSummary = s?.chapters?.map((x, i) => `${i + 1}. ${x.title}${x.content ? " [έχει διδαχθεί]" : ""}`).join("\n") || "Δεν έχει επιλεγεί μελέτη.";
       const chapterMaterial = c?.content?.chunks?.map(chunk => `${chunk.title}\n${chunk.teach || ""}\nΠαράδειγμα: ${chunk.example || ""}`).join("\\n\\n") || c?.content?.theory || "";
       const mobileResponse = window.matchMedia("(max-width:600px)").matches;
       const responseLimit = mobileResponse ? "έως 120 λέξεις και 3 σύντομες παραγράφους" : "έως 250 λέξεις, εκτός αν ο χρήστης ζητήσει περισσότερη ανάλυση";
@@ -9456,7 +9456,7 @@ function renderFlashcardsTab() {
       let savedCount = 0;
       try {
         const theory = chapter.content?.chunks?.map(chunk => chunk.title + "\n" + (chunk.teach || "")).join("\\n\\n") || chapter.content?.theory || "";
-        const keyPoints = (chapter.content?.keyPoints || []).join("\\n");
+        const keyPoints = (chapter.content?.keyPoints || []).join("\n");
         const topics = (chapter.topics || []).join(", ");
         const objectives = (chapter.objectives || []).join(", ");
         const normalizeQuestion = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("el").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -9475,8 +9475,8 @@ function renderFlashcardsTab() {
             "\nΜΑΘΗΣΙΑΚΟΙ ΣΤΟΧΟΙ: " + objectives + "\nΘΕΜΑΤΙΚΕΣ: " + topics +
             "\n\nΘΕΩΡΙΑ ΚΕΦΑΛΑΙΟΥ:\n" + (theory.slice(0, 15000) || "Δεν έχει καταχωριστεί ακόμη αναλυτική θεωρία. Βασίσου στον τίτλο, στους στόχους και στις θεματικές.") +
             "\n\nΒΑΣΙΚΑ ΣΗΜΕΙΑ:\n" + keyPoints.slice(0, 5000) +
-            "\n\nΕΡΩΤΗΣΕΙΣ ΠΟΥ ΥΠΑΡΧΟΥΝ ΗΔΗ — ΑΠΑΓΟΡΕΥΕΤΑΙ ΝΑ ΤΙΣ ΕΠΑΝΑΛΑΒΕΙΣ:\n" + ([...seen].slice(0, 100).join("\\n") || "Καμία") +
-            "\n\nΕΡΩΤΗΣΕΙΣ ΠΟΥ ΔΗΜΙΟΥΡΓΗΘΗΚΑΝ ΣΤΗΝ ΤΡΕΧΟΥΣΑ ΔΙΑΔΙΚΑΣΙΑ:\n" + (generatedQuestions.join("\\n") || "Καμία") +
+            "\n\nΕΡΩΤΗΣΕΙΣ ΠΟΥ ΥΠΑΡΧΟΥΝ ΗΔΗ — ΑΠΑΓΟΡΕΥΕΤΑΙ ΝΑ ΤΙΣ ΕΠΑΝΑΛΑΒΕΙΣ:\n" + ([...seen].slice(0, 100).join("\n") || "Καμία") +
+            "\n\nΕΡΩΤΗΣΕΙΣ ΠΟΥ ΔΗΜΙΟΥΡΓΗΘΗΚΑΝ ΣΤΗΝ ΤΡΕΧΟΥΣΑ ΔΙΑΔΙΚΑΣΙΑ:\n" + (generatedQuestions.join("\n") || "Καμία") +
             "\n\nΑΠΑΙΤΗΣΕΙΣ:\n- Ακριβώς " + needed + " κάρτες, όλες διαφορετικές.\n- Ερωτήσεις ουσίας: μηχανισμοί, κλινική σκέψη, διάκριση εννοιών, εφαρμογή και σημαντικά σημεία.\n- Όχι αόριστες, τετριμμένες ή διπλότυπες ερωτήσεις.\n- Απαντήσεις ακριβείς, περιεκτικές και επαρκείς, συνήθως 1–5 προτάσεις.\n- Το πεδίο topic δηλώνει τη σχετική υποενότητα.\n- Μην εφευρίσκεις αριθμητικά όρια ή ιατρικά κριτήρια. Αν κάτι είναι αβέβαιο, διατύπωσέ το με επιφύλαξη.\n- Επέστρεψε μόνο το αντικείμενο JSON με πεδίο cards και ακριβώς τα πεδία question, answer, topic ανά κάρτα.";
           showStatus("🦅 Δημιουργία παρτίδας " + batchNumber + " · " + savedCount + "/" + requestedCount + " κάρτες αποθηκευμένες…");
           let accepted = [], lastError = null;
@@ -9741,7 +9741,7 @@ async function startExam() {
       const prompt = `Δημιούργησε εξέταση στα ελληνικά για τη συνεδρία "${s.title}".
 Στόχος: ${s.goal}
 Καθημερινός διαθέσιμος χρόνος: ${s.studyTime || "Δεν έχει οριστεί"}.
-Κεφάλαια:\n${scope.map(c => c.title + ": " + (c.content?.chunks?.map(chunk => chunk.teach || "").join("\\n") || c.content?.theory || c.topics?.join(", ") || "")).join("\\n").slice(0, 15000)}
+Κεφάλαια:\n${scope.map(c => c.title + ": " + (c.content?.chunks?.map(chunk => chunk.teach || "").join("\n") || c.content?.theory || c.topics?.join(", ") || "")).join("\n").slice(0, 15000)}
 Τύπος: ${type === "mcq" ? "πολλαπλής επιλογής" : "γραπτές ερωτήσεις"}
 Δυσκολία: ${selectedDifficulty}. ${difficultyRule}
 Αριθμός ερωτήσεων: ${count}
