@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="aitos-app-version" content="30.57">
+  <meta name="aitos-app-version" content="30.58">
   <script id="aitos-html-cache-loader">
   (function(){
     var guardKey="aitos.html.cache-loader-active";
@@ -33,7 +33,7 @@
   </script>
   <meta name="theme-color" content="#11131b">
   <meta name="color-scheme" content="dark light">
-  <title>AI-tos 🦅 | Personal Learning Studio v30.57</title>
+  <title>AI-tos 🦅 | Personal Learning Studio v30.58</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g' cx='32%25' cy='24%25' r='78%25'%3E%3Cstop stop-color='%23fff2b5'/%3E%3Cstop offset='.38' stop-color='%23e6b94e'/%3E%3Cstop offset='.78' stop-color='%239b6415'/%3E%3Cstop offset='1' stop-color='%234a2b08'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23fff0b0' stroke-opacity='.75' stroke-width='2'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='64'%3E%F0%9F%A6%85%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4645,7 +4645,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
         </div>
         </div></details><details class="settings-group"><summary>📦 Ενημερώσεις εφαρμογής</summary><div class="settings-group-body"><div class="card" id="updateManagerCard" style="max-width:850px;margin-top:15px">
           <h3>Ενημερώσεις εφαρμογής</h3>
-          <p class="hint">Εγκατεστημένη έκδοση: <strong>v30.57</strong>. Η εφαρμογή ελέγχει τις νεότερες σταθερές εκδόσεις στο επίσημο GitHub Releases.</p>
+          <p class="hint">Εγκατεστημένη έκδοση: <strong>v30.58</strong>. Η εφαρμογή ελέγχει τις νεότερες σταθερές εκδόσεις στο επίσημο GitHub Releases.</p>
           <div class="actions">
             <button class="btn primary" id="checkUpdatesButton" type="button" onclick="checkForAppUpdates()">Έλεγχος ενημερώσεων</button>
             <a class="btn hidden" id="openLatestRelease" href="#" target="_blank" rel="noopener noreferrer">Άνοιγμα έκδοσης</a>
@@ -4741,7 +4741,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
     <button id="appUpdateClose" class="btn" type="button" aria-label="Παράλειψη ενημέρωσης" onclick="closeAppUpdateModal(true)">✕</button>
     <h2 id="appUpdateTitle">🎉 Διαθέσιμη νέα έκδοση AI-TOS</h2>
     <p id="appUpdateVersion" class="hint"></p>
-    <p>Επίλεξε το αρχείο που αντιστοιχεί στη συσκευή σου. Η λήψη ξεκινά μόνο όταν πατήσεις ένα από τα παρακάτω.</p>
+    <p>Επίλεξε τη διαθέσιμη ενημέρωση για τη συσκευή σου. Η λήψη ξεκινά μόνο όταν πατήσεις το αντίστοιχο κουμπί.</p>
     <div id="appUpdateAssets"></div>
     <p id="appUpdateNotes" class="hint"></p>
     <div class="actions">
@@ -5023,7 +5023,7 @@ function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.style.display = "block";
       clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 4500);
     }
-const APP_VERSION = "30.57";
+const APP_VERSION = "30.58";
 window.addEventListener("load",()=>{refreshHtmlUpdateControls();setTimeout(()=>checkForHtmlUpdates({silent:true}),1800);setTimeout(()=>checkForAppUpdates({silent:true}),3200);});
 const RELEASES_LATEST_API = "https://api.github.com/repos/MichaelSpyrou/AI-TOS/releases/latest";
 function compareAppVersions(a, b) {
@@ -5043,6 +5043,23 @@ function closeAppUpdateModal(dismiss=true) {
     try { localStorage.setItem(APP_UPDATE_DISMISSED_KEY,modal.dataset.version); } catch (_) {}
   }
   modal.classList.add("hidden");
+}
+function showHtmlUpdateModal(manifest) {
+  const modal=$("appUpdateModal"),title=$("appUpdateTitle"),version=$("appUpdateVersion"),notes=$("appUpdateNotes"),assets=$("appUpdateAssets"),page=$("appUpdateReleasePage");
+  if(!modal||!assets) return;
+  modal.dataset.version=String(manifest.version);
+  title.textContent="🦅 Νέα έκδοση AI-TOS";
+  version.textContent="Έκδοση HTML "+manifest.version+" · εγκατεστημένο κέλυφος "+APP_VERSION;
+  notes.textContent="Η ενημέρωση θα ληφθεί και θα επαληθευτεί πριν εφαρμοστεί. Τα μαθήματα και τα δεδομένα σου παραμένουν στη συσκευή.";
+  assets.replaceChildren();
+  const button=document.createElement("button");
+  button.type="button";button.className="btn primary update-download-link";
+  button.textContent="⬇️ Λήψη ενημέρωσης HTML v"+manifest.version;
+  button.addEventListener("click",async()=>{closeAppUpdateModal(false);await checkForHtmlUpdates({silent:true,forceDownload:true});});
+  assets.appendChild(button);
+  page.href="https://github.com/MichaelSpyrou/AI-TOS/blob/main/updates/stable.json";
+  page.textContent="Προβολή καναλιού ενημερώσεων";
+  modal.classList.remove("hidden");
 }
 function showAppUpdateModal(release,latest) {
   const modal=$("appUpdateModal"), title=$("appUpdateTitle"), version=$("appUpdateVersion"), notes=$("appUpdateNotes"), assets=$("appUpdateAssets"), page=$("appUpdateReleasePage");
@@ -5126,6 +5143,12 @@ async function checkForHtmlUpdates(options={}) {
     if(compareAppVersions(manifest.minShellVersion,APP_VERSION)>0) throw new Error("Η ενημέρωση απαιτεί νεότερο κέλυφος εφαρμογής. Χρειάζεται νέο APK.");
     const staged=readStagedHtmlUpdate();
     const currentVersion=staged && compareAppVersions(staged.version,APP_VERSION)>0 ? staged.version : APP_VERSION;
+    if(compareAppVersions(manifest.version,currentVersion)>0 && options.silent && !options.forceDownload) {
+      let dismissed="";
+      try { dismissed=localStorage.getItem(APP_UPDATE_DISMISSED_KEY)||""; } catch (_) {}
+      if(dismissed!==manifest.version) showHtmlUpdateModal(manifest);
+      return;
+    }
     if(compareAppVersions(manifest.version,currentVersion)<=0) {
       if(status) status.textContent="Το HTML είναι ενημερωμένο (v"+currentVersion+").";
       refreshHtmlUpdateControls(); return;
