@@ -7650,11 +7650,11 @@ async function aitosToolsGeneratePodcast(){
   const parts=aitosToolsSplit(script,1800),segments=[];
   for(let i=0;i<parts.length;i++){
    aitosToolsStatus("aitosPodcastStatus","Παραγωγή ήχου "+(i+1)+"/"+parts.length+" με δωρεάν Gemini TTS…");
-   const response=await fetch(API_BASE+"/models/gemini-3.8-flash-tts:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:parts[i]}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
+   const response=await fetch(API_BASE+"/models/gemini-3.8-flash-tts:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:parts[i]}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice:voice}}}})});
    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error("Gemini TTS HTTP "+response.status+": "+(data.error&&data.error.message||"Η δωρεάν ποσόστωση δεν είναι διαθέσιμη ή έχει εξαντληθεί."));
    const audioPart=(data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts||[]).find(p=>(p.inlineData&&p.inlineData.data)||(p.inline_data&&p.inline_data.data));
    const inline=audioPart&&(audioPart.inlineData||audioPart.inline_data);if(!inline||!inline.data)throw new Error("Το Gemini TTS δεν επέστρεψε ήχο για το τμήμα "+(i+1)+".");
-   segments.push({data:inline.data,mimeType:inline.mimeType||inline.mime_type||"audio/L16;codec=pcm;rate=24000"});
+   segments.push({data:inline.data,mimeType:inline.mimeType||inline.mime_type||"audio/wav"});
   }
   const record={title:(c.title||"Podcast")+" · "+duration+" λεπτά",script:script,segments:segments,createdAt:new Date().toISOString(),model:"gemini-3.8-flash-tts"};
   await putRecord("cache",cacheKey,record);aitosToolsRenderPodcast(record);aitosToolsStatus("aitosPodcastStatus","Το podcast αποθηκεύτηκε τοπικά. Η επόμενη αναπαραγωγή δεν θα χρειαστεί νέες κλήσεις API.");
