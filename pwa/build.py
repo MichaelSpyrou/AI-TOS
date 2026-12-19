@@ -16,13 +16,19 @@ MANIFEST = ROOT / "updates" / "stable.json"
 RAW_PREFIX = "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/"
 
 def make_icon(size, target):
-    """Render the user-supplied AI-TOS graduate-eagle artwork as a square PWA icon."""
+    """Fit the supplied artwork inside a padded square canvas to prevent launcher cropping."""
     from PIL import Image
     encoded = (ROOT / "pwa" / "assets" / "eagle-graduate.webp.b64").read_text(encoding="ascii").strip()
-    source = Image.open(io.BytesIO(base64.b64decode(encoded))).convert("RGB")
-    icon = source.resize((size, size), Image.Resampling.LANCZOS).convert("RGBA")
+    source = Image.open(io.BytesIO(base64.b64decode(encoded))).convert("RGBA")
+    # Keep the complete rounded-square artwork visible with a modest 8% safe margin.
+    inner = int(size * 0.84)
+    source.thumbnail((inner, inner), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGBA", (size, size), (232, 241, 252, 255))
+    x = (size - source.width) // 2
+    y = (size - source.height) // 2
+    canvas.alpha_composite(source, (x, y))
     target.parent.mkdir(parents=True, exist_ok=True)
-    icon.save(target, format="PNG", optimize=True)
+    canvas.save(target, format="PNG", optimize=True)
 
 def main():
     spec = json.loads(MANIFEST.read_text(encoding="utf-8"))
