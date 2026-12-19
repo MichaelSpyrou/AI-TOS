@@ -16,7 +16,7 @@ MANIFEST = ROOT / "updates" / "stable.json"
 RAW_PREFIX = "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/"
 
 def make_icon(size, target):
-    """Render the supplied AI-TOS graduate-eagle artwork as a square PWA icon."""
+    """Render the user-supplied AI-TOS graduate-eagle artwork as a square PWA icon."""
     from PIL import Image
     encoded = (ROOT / "pwa" / "assets" / "eagle-graduate.webp.b64").read_text(encoding="ascii").strip()
     source = Image.open(io.BytesIO(base64.b64decode(encoded))).convert("RGB")
