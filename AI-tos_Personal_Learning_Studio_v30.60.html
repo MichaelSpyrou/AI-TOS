@@ -7602,6 +7602,41 @@ function aitosToolsRenderPodcast(record){
  let pos=0;all.onclick=()=>{audios.forEach(a=>{a.pause();a.currentTime=0;});pos=0;const next=()=>{if(pos>=audios.length)return;const a=audios[pos++];a.onended=next;a.play().catch(()=>toast("Επίτρεψε την αναπαραγωγή ήχου στον browser."));};next();};
  const details=document.createElement("details"),summary=document.createElement("summary"),pre=document.createElement("pre");summary.textContent="Προβολή κειμένου podcast";pre.style.whiteSpace="pre-wrap";pre.textContent=record.script||"";details.appendChild(summary);details.appendChild(pre);host.appendChild(details);
 }
+
+function aitosToolsGenerateInfographic(){
+ const c=aitosToolsChapter(),s=activeSession(),host=$("aitosInfographicOutput");
+ if(!c||!host){toast("Επίλεξε πρώτα κεφάλαιο.");return;}
+ const v=c.content||{},count=Number($("aitosImageCount").value)||4,style=$("aitosImageStyle").value,chunks=(v.chunks||[]).slice(0,count);
+ const items=chunks.length?chunks.map((x,i)=>({title:x.title||("Έννοια "+(i+1)),body:String(x.remember||x.hook||x.teach||x.example||"").replace(/\s+/g," ").slice(0,120)}):(c.topics||c.objectives||[]).slice(0,count).map((x,i)=>({title:"Σημείο "+(i+1),body:String(x).slice(0,120)}));
+ if(!items.length){toast("Το κεφάλαιο δεν περιέχει θεματικές ή ενότητες για εικονογράφηση.");return;}
+ const themes={scientific:["#f4f8fc","#ffffff","#17324d","#2476a8","#536b80"],minimal:["#ffffff","#f4f5f7","#20242a","#5b6573","#59616c"],notes:["#fffdf1","#fff9d8","#34301f","#bd8a28","#62583d"],dark:["#111827","#1f2937","#f8fafc","#65b8e8","#c4d2e0"],color:["#f7f3ff","#ffffff","#30264a","#8660c8","#665a7b"]};
+ const t=themes[style]||themes.scientific,xml=aitosToolsXml,title=xml(c.title||s.title||"Εκπαιδευτικό infographic");
+ const cards=items.map((item,i)=>{const x=40+(i%2)*460,y=145+Math.floor(i/2)*145,body=xml(item.body),words=body.split(/\s+/),lines=[];words.forEach(w=>{const last=lines.length-1;if(last<0||lines[last].length+w.length+1>43)lines.push(w);else lines[last]+=" "+w;});return '<rect x="'+x+'" y="'+y+'" width="420" height="118" rx="18" fill="'+t[1]+'" stroke="'+t[3]+'" stroke-width="2"/><circle cx="'+(x+32)+'" cy="'+(y+32)+'" r="18" fill="'+t[3]+'"/><text x="'+(x+32)+'" y="'+(y+38)+'" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">'+(i+1)+'</text><text x="'+(x+62)+'" y="'+(y+34)+'" font-size="19" font-weight="700" fill="'+t[2]+'">'+xml(item.title.slice(0,42))+'</text>'+lines.slice(0,2).map((line,j)=>'<text x="'+(x+22)+'" y="'+(y+70+j*20)+'" font-size="14" fill="'+t[4]+'">'+line+'</text>').join("");}).join("");
+ const height=175+Math.ceil(items.length/2)*145,svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="'+height+'" viewBox="0 0 1000 '+height+'"><rect width="100%" height="100%" fill="'+t[0]+'"/><text x="40" y="52" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="'+t[2]+'">'+title.slice(0,70)+'</text><text x="40" y="91" font-family="Arial,sans-serif" font-size="15" fill="'+t[4]+'">AI-TOS · Εκπαιδευτική οπτική σύνοψη</text>'+cards+'</svg>';
+ const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob);host.replaceChildren();
+ const image=document.createElement("img");image.src=url;image.alt="Εκπαιδευτικό infographic: "+c.title;image.style.width="100%";image.style.height="auto";host.appendChild(image);
+ const link=document.createElement("a");link.href=url;link.download="AI-TOS-infographic.svg";link.className="btn small";link.textContent="⬇ Αποθήκευση infographic SVG";link.style.display="inline-block";link.style.marginTop="10px";host.appendChild(link);
+}
+async function aitosToolsEnsureMermaid(){
+ if(window.mermaid)return window.mermaid;
+ await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";script.onload=resolve;script.onerror=()=>reject(new Error("Δεν φορτώθηκε η βιβλιοθήκη διαγραμμάτων. Έλεγξε τη σύνδεση."));document.head.appendChild(script);});
+ if(!window.mermaid)throw new Error("Η βιβλιοθήκη Mermaid δεν είναι διαθέσιμη.");window.mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"default",flowchart:{htmlLabels:false,useMaxWidth:true}});return window.mermaid;
+}
+async function aitosToolsGenerateDiagram(){
+ const c=aitosToolsChapter(),host=$("aitosDiagramOutput"),key=getKey();if(!c||!host){toast("Επίλεξε πρώτα κεφάλαιο.");return;}if(!key){toast("Πρόσθεσε πρώτα το Gemini API key στις Ρυθμίσεις.");return;}
+ const kind=$("aitosDiagramType").value,source=aitosToolsChapterSource(),desc={clinical:"διαγνωστικό ή θεραπευτικό μονοπάτι με σημεία ΝΑΙ/ΟΧΙ",differential:"διαφορική διάγνωση με ευρήματα που διαχωρίζουν πιθανότητες",mechanism:"αιτία → παθοφυσιολογικός μηχανισμός → κλινικές συνέπειες",concept:"εννοιολογικός χάρτης βασικών θεμάτων και σχέσεων"};
+ aitosToolsStatus("aitosDiagramStatus","Σχεδιασμός λογικής ροής με το δωρεάν μοντέλο κειμένου Gemini…");
+ try{
+  const result=await gemini("Δημιούργησε έγκυρο Mermaid flowchart TD για το κεφάλαιο. Τύπος: "+(desc[kind]||desc.clinical)+". Επέστρεψε ΜΟΝΟ Mermaid code χωρίς markdown fences. Μέγιστο 12 κόμβοι. IDs A,B,C... και labels μέσα σε διπλά εισαγωγικά, χωρίς HTML. Ετικέτες ΝΑΙ/ΟΧΙ όπου ταιριάζει. Μην επινοείς cutoffs, δοσολογίες ή θεραπευτικές οδηγίες που δεν αναφέρονται στην ύλη. Αν δεν υπάρχουν επαρκή δεδομένα για θεραπευτικό αλγόριθμο, φτιάξε εκπαιδευτικό διάγραμμα αξιολόγησης και σημείωσε ότι απαιτείται επιβεβαίωση από οδηγίες.\n\nΥΛΗ:\n"+source,{tokens:2600,temperature:0.2,noCache:true,system:"Είσαι ειδικός στην οπτικοποίηση επιστημονικής γνώσης. Παράγαγε μόνο συντακτικά έγκυρο Mermaid flowchart."});
+  const diagram=String(result.text||"").replace(/^\x60{3}(?:mermaid)?\s*/i,"").replace(/\s*\x60{3}$/,"").trim();
+  if(!/^flowchart\s+(TD|TB|LR|RL|BT)/i.test(diagram))throw new Error("Το μοντέλο δεν επέστρεψε έγκυρο flowchart Mermaid.");
+  const mermaid=await aitosToolsEnsureMermaid(),rendered=await mermaid.render("aitosDiagram"+Date.now(),diagram);host.replaceChildren();
+  const wrapper=document.createElement("div");wrapper.style.overflow="auto";wrapper.style.maxWidth="100%";wrapper.innerHTML=rendered.svg;host.appendChild(wrapper);
+  const blob=new Blob([rendered.svg],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="AI-TOS-diagram.svg";link.className="btn small";link.textContent="⬇ Αποθήκευση διαγράμματος SVG";link.style.display="inline-block";link.style.marginTop="10px";host.appendChild(link);
+  const note=document.createElement("p");note.className="hint";note.textContent="Εκπαιδευτικό διάγραμμα βασισμένο στην ύλη του κεφαλαίου — έλεγξε τις κλινικές αποφάσεις με τις ισχύουσες οδηγίες.";host.appendChild(note);aitosToolsStatus("aitosDiagramStatus","Το διάγραμμα δημιουργήθηκε. Η απόδοση έγινε τοπικά.");
+ }catch(e){aitosToolsStatus("aitosDiagramStatus",e.message,true);toast("Διάγραμμα: "+e.message);}
+}
+
 async function aitosToolsGeneratePodcast(){
  const s=activeSession(),c=aitosToolsChapter(),source=aitosToolsChapterSource(),key=getKey();if(!s||!c){toast("Επίλεξε πρώτα κεφάλαιο.");return;}if(!key){toast("Πρόσθεσε πρώτα το Gemini API key στις Ρυθμίσεις.");return;}
  const duration=Number($("aitosPodcastDuration").value)||5,format=$("aitosPodcastFormat").value,voice=$("aitosPodcastVoice").value,cacheKey="aitos-podcast:"+s.id+":"+currentChapter+":"+duration+":"+format+":"+voice;
