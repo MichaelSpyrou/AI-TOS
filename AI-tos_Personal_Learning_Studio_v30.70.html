@@ -3975,6 +3975,9 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
 .aitos69-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin-top:12px}
 .aitos69-shelf>p{margin:0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);overflow-wrap:anywhere}
 .aitos69-shelf .btn{margin-top:7px}
+#aitosFreeLearningTools .chapter-action-group .settings-group-body{padding:12px 14px}
+#aitosFreeLearningTools .chapter-action-group .actions{margin-top:0}
+#aitosFreeLearningTools .chapter-action-group #courseSongPanel{margin-top:12px}
 #chapterActions{align-items:center}
 #chapterActions>.btn,#chapterActions>.study-timer-inline{min-height:40px}
 #chapterActions .advanced-actions{flex-basis:100%;margin-top:6px}
@@ -4367,9 +4370,8 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
 <button class="btn primary" type="button" onclick="aitosToolsGenerateDiagram()">🧭 Δημιουργία διαγράμματος</button><div id="aitosDiagramStatus" class="hint" role="status"></div><div id="aitosDiagramOutput"></div></div></details>
 <details class="settings-group aitos-chapter-tool"><summary>📊 Εκπαιδευτικό infographic</summary><div class="settings-group-body"><label for="aitos69Style">Εστίαση infographic</label><select id="aitos69Style"><option value="overview">Συνολική επισκόπηση</option><option value="mechanism">Μηχανισμός / παθοφυσιολογία</option><option value="diagnostic">Διάγνωση / διαφορική προσέγγιση</option><option value="exam">Επανάληψη εξετάσεων</option></select><button class="btn primary" type="button" onclick="aitos69Generate()">✨ Δημιουργία infographic</button><div id="aitos69InfoStatus" class="hint" role="status" aria-live="polite"></div><div id="aitos69InfoOutput"></div></div></details>
 <details class="settings-group aitos-chapter-tool"><summary>☁️ Αποθηκευμένο υλικό και Dropbox</summary><div class="settings-group-body"><p class="hint">Τα podcasts, τα διαγράμματα και τα infographics αποθηκεύονται πρώτα στη συσκευή. Αν το Dropbox είναι συνδεδεμένο, γίνεται προσπάθεια συγχρονισμού και ανάκτησης για το συγκεκριμένο κεφάλαιο.</p><button class="btn" type="button" onclick="aitos69Sync()">↻ Συγχρονισμός / ανάκτηση Dropbox</button><div id="aitos69SyncStatus" class="hint" role="status" aria-live="polite">Έλεγχος αποθηκευμένου υλικού…</div><div id="aitos69Shelf" class="aitos69-shelf"></div></div></details>
+<details class="settings-group aitos-chapter-tool chapter-action-group" open><summary>⚙️ Ενέργειες και διαχείριση κεφαλαίου</summary><div class="settings-group-body"><div class="actions" id="chapterActions"></div><div id="courseSongPanel"></div></div></details>
 </section>
-<div class="actions" id="chapterActions"></div>
-            <div id="courseSongPanel"></div>
           </article>
           <aside id="chat-side" class="card chat-side">
             <h3>AI Tutor</h3>
