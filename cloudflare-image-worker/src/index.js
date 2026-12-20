@@ -19,7 +19,8 @@ function corsHeaders(origin, allowedOrigin) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    const allowedOrigin = (env.AITOS_ALLOWED_ORIGIN || DEFAULT_ORIGIN).replace(/\\/$/, "");
+    const configuredOrigin = env.AITOS_ALLOWED_ORIGIN || DEFAULT_ORIGIN;
+    const allowedOrigin = configuredOrigin.endsWith("/") ? configuredOrigin.slice(0, -1) : configuredOrigin;
     const cors = corsHeaders(origin, allowedOrigin);
     const respond = (data, status = 200) => new Response(JSON.stringify(data), {
       status,
