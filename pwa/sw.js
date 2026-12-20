@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-tos-pwa-shell-v9";
+const CACHE_NAME = "ai-tos-pwa-shell-v10";
 const APP_ROOT = new URL("./", self.location.href);
 
 self.addEventListener("install", event => {
