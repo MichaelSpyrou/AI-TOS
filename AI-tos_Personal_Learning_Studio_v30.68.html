@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="aitos-app-version" content="30.68">
+  <meta name="aitos-app-version" content="30.69">
   <script id="aitos-html-cache-loader">
   (function(){
     var guardKey="aitos.html.cache-loader-active";
@@ -3945,7 +3945,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
 #appUpdateNotes{white-space:pre-wrap;max-height:180px;overflow:auto}
 @media(max-width:600px){.settings-group>summary{padding:14px;font-size:15px}.settings-group-body{padding:12px}#appUpdateModal .modal-panel{padding:22px 16px}}
 </style>
-</head>
+<style id="aitos69-generated-assets">#aitosFreeLearningTools .a69poster{background:#101b32;color:#f8f4e9;border:1px solid #b89a56;border-radius:14px;padding:16px;margin:12px 0}#aitosFreeLearningTools .a69poster h3{color:#e6c779}#aitosFreeLearningTools .a69grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}#aitosFreeLearningTools .a69tile{background:#1b2b49;border:1px solid #b89a56;border-radius:10px;padding:12px}#aitosFreeLearningTools .a69tile h4{color:#f1d58e;margin-top:0}#aitosFreeLearningTools .a69tile li{margin:5px 0}#aitosFreeLearningTools .a69take{background:#263957;padding:12px;border-left:4px solid #d7b76b;margin-top:12px}#aitosFreeLearningTools .a69img{width:100%;height:auto;max-height:900px;object-fit:contain;background:white;margin-top:10px}</style></head>
 
 <body><div id="holidayMistletoe" aria-hidden="true"><span class="holiday-sprig s1">🌿</span><span class="holiday-sprig s2">🌿</span><span class="holiday-sprig s3">🌿</span><span class="holiday-sprig s4">🌿</span><span class="holiday-sprig s5">🌿</span><span class="holiday-sprig s6">🌿</span></div>
 <a class="skip-link" href="#main-content">Μετάβαση στο κύριο περιεχόμενο</a>
@@ -4050,7 +4050,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
               </div>
             </details>
           </div>
-        </section>
+        <details class="settings-group"><summary>📊 Εκπαιδευτικό infographic</summary><div class="settings-group-body"><label>Εστίαση <select id="aitos69Style"><option value="overview">Συνολική επισκόπηση</option><option value="mechanism">Μηχανισμός / παθοφυσιολογία</option><option value="diagnostic">Διάγνωση / διαφορική προσέγγιση</option><option value="exam">Επανάληψη εξετάσεων</option></select></label><button class="btn primary" type="button" onclick="aitos69Generate()">✨ Δημιουργία infographic</button><div id="aitos69InfoStatus" class="hint" role="status"></div><div id="aitos69InfoOutput"></div></div></details><div class="settings-group-body" style="margin-top:12px"><button class="btn" type="button" onclick="aitos69Sync()">☁️ Συγχρονισμός / ανάκτηση Dropbox</button><div id="aitos69SyncStatus" class="hint" role="status">Αποθήκευση τοπικά και, εφόσον είναι συνδεδεμένο, στο Dropbox.</div><div id="aitos69Shelf"></div></div></section>
         <div class="command-grid">
           <div class="card command-card">
             <div class="command-card-heading"><div><span class="page-eyebrow">Ετοιμότητα</span><h3>Εξέταση</h3></div><span class="command-mark">◎</span></div>
@@ -4679,7 +4679,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
           <p class="hint">Οι μελέτες ανεβαίνουν σε ένα αρχείο στο δικό σου Dropbox. Άλλη συσκευή με το ίδιο αρχείο και την ίδια σύνδεση βλέπει τα τελευταία. Το Gemini API key δεν ανεβαίνει.</p>
           <ol class="hint">
             <li>Άνοιξε το <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noopener noreferrer">Dropbox App Console</a> και φτιάξε εφαρμογή: Scoped access, App folder.</li>
-            <li>Στο Permissions ενεργοποίησε <b>files.content.read</b> και <b>files.content.write</b> και πάτα Submit.</li>
+            <li>Στο Permissions ενεργοποίησε <b>files.content.read</b>, <b>files.content.write</b> και <b>files.metadata.read</b> και πάτα Submit.</li>
             <li>Αντίγραψε το App key, όχι το App secret.</li>
           </ol>
           <label>Dropbox App key</label><input id="dropboxAppKey" autocomplete="off" placeholder="App key">
@@ -5043,7 +5043,7 @@ function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.style.display = "block";
       clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 4500);
     }
-const APP_VERSION = "30.68";
+const APP_VERSION = "30.69";
 window.addEventListener("load",()=>{refreshHtmlUpdateControls();setTimeout(()=>checkForHtmlUpdates({silent:true}),1800);setTimeout(()=>checkForAppUpdates({silent:true}),3200);});
 const RELEASES_LATEST_API = "https://api.github.com/repos/MichaelSpyrou/AI-TOS/releases/latest";
 function compareAppVersions(a, b) {
@@ -9984,7 +9984,7 @@ async function startExam() {
         const challenge = await pkceChallenge(box.verifier);
         const url = "https://www.dropbox.com/oauth2/authorize?client_id=" + encodeURIComponent(appKey)
           + "&response_type=code&token_access_type=offline&code_challenge_method=S256&code_challenge=" + challenge
-          + "&scope=" + encodeURIComponent("files.content.read files.content.write");
+          + "&scope=" + encodeURIComponent("files.content.read files.content.write files.metadata.read");
         if (authWindow && !authWindow.closed) {
           authWindow.location.href = url;
           toast("Πάτα Allow στο Dropbox. Αντίγραψε τον κωδικό και επέστρεψε στην εφαρμογή.");
@@ -10469,6 +10469,25 @@ async function saveSettings() {
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
 })();
 </script>
-</body>
+<script id="aitos69-generated-assets-script">
+(function(){
+if(window.__aitos69)return;window.__aitos69=true;
+const $=id=>document.getElementById(id),safe=x=>String(x||"").replace(/[^a-z0-9_-]/gi,"_").slice(0,80),status=(id,t,b)=>{const e=$(id);if(e){e.textContent=t;e.style.color=b?"#b22":"";}},xml=x=>String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function ctx(){const s=activeSession();if(!s)throw Error("Επίλεξε συνεδρία και κεφάλαιο.");return {s,id:String(s.id),chapter:Number(currentChapter),title:String(s.chapters?.[currentChapter]?.title||"Κεφάλαιο")};}
+function key(c,id){return "aitos69:"+safe(c.id)+":"+c.chapter+":"+safe(id);}
+function makeSvg(d){let z='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200"><rect width="1200" height="1200" fill="#101b32"/><text x="55" y="85" fill="#e6c779" font-size="42" font-family="Arial" font-weight="bold">'+xml(d.title)+'</text><text x="55" y="135" fill="#d7deeb" font-size="23" font-family="Arial">'+xml(d.subtitle)+'</text>';(d.sections||[]).slice(0,6).forEach((v,i)=>{let x=50+(i%2)*560,y=175+Math.floor(i/2)*250;z+='<rect x="'+x+'" y="'+y+'" width="520" height="220" rx="18" fill="#1b2b49" stroke="#b89a56" stroke-width="2"/><text x="'+(x+20)+'" y="'+(y+40)+'" fill="#f1d58e" font-size="25" font-family="Arial">'+xml(v.title)+'</text>';(v.bullets||[]).slice(0,4).forEach((b,j)=>z+='<text x="'+(x+25)+'" y="'+(y+82+j*30)+'" fill="#fff" font-size="18" font-family="Arial">• '+xml(b).slice(0,130)+'</text>');});z+='<rect x="50" y="955" width="1100" height="170" rx="18" fill="#263957" stroke="#d7b76b" stroke-width="3"/><text x="78" y="1005" fill="#e6c779" font-size="24" font-family="Arial">ΚΕΝΤΡΙΚΟ ΜΗΝΥΜΑ</text><text x="78" y="1055" fill="#fff" font-size="20" font-family="Arial">'+xml(d.takeaway)+'</text></svg>';return z;}
+function render(r){if(r.kind==="podcast"&&r.segments&&typeof aitosToolsRenderPodcast==="function"){aitosToolsRenderPodcast(r);return;}let host=r.kind==="infographic"?$("aitos69InfoOutput"):$("aitosDiagramOutput");if(!host)return;host.replaceChildren();if(r.kind==="infographic"){let card=document.createElement("div");card.className="a69poster";let title=document.createElement("h3");title.textContent=r.data.title;card.appendChild(title);let sub=document.createElement("p");sub.textContent=r.data.subtitle||"";card.appendChild(sub);let grid=document.createElement("div");grid.className="a69grid";(r.data.sections||[]).forEach(v=>{let tile=document.createElement("section");tile.className="a69tile";let h=document.createElement("h4");h.textContent=v.title;tile.appendChild(h);let ul=document.createElement("ul");(v.bullets||[]).forEach(x=>{let li=document.createElement("li");li.textContent=x;ul.appendChild(li);});tile.appendChild(ul);grid.appendChild(tile);});card.appendChild(grid);let t=document.createElement("div");t.className="a69take";t.textContent=r.data.takeaway||"";card.appendChild(t);host.appendChild(card);}let svg=r.svg||(r.kind==="infographic"?makeSvg(r.data):"");if(svg){let img=document.createElement("img");img.className="a69img";img.src=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));img.alt=r.title||r.kind;host.appendChild(img);}}
+async function save(r,c){r.assetId=r.assetId||Date.now().toString(36)+Math.random().toString(36).slice(2,7);r.sessionId=c.id;r.chapterIndex=c.chapter;r.createdAt=r.createdAt||new Date().toISOString();r.localKey=key(c,r.assetId);r.syncStatus="local";await putRecord("cache",r.localKey,r);try{if(state.settings?.dropbox?.refreshToken){await push(r);r.syncStatus="synced";await putRecord("cache",r.localKey,r);status("aitos69SyncStatus","Αποθηκεύτηκε τοπικά και συγχρονίστηκε στο Dropbox.");}else status("aitos69SyncStatus","Αποθηκεύτηκε τοπικά. Σύνδεσε Dropbox για δεύτερη συσκευή.");}catch(e){status("aitos69SyncStatus","Τοπικά αποθηκευμένο · Dropbox σε εκκρεμότητα: "+e.message,true);}await shelf(c);}
+async function push(r){const t=await dropboxAccessToken(),auth="&authorization="+encodeURIComponent("Bearer "+t),folder="/AI-TOS-generated";let f=await dropboxFetchWithRetry("https://api.dropboxapi.com/2/files/create_folder_v2?reject_cors_preflight=true"+auth,{method:"POST",headers:{"Content-Type":"text/plain; charset=dropbox-cors-hack"},body:JSON.stringify({path:folder})},"Dropbox folder");if(!f.ok&&f.status!==409)throw Error("Dropbox folder HTTP "+f.status);const path=folder+"/"+safe(r.sessionId)+"__"+r.chapterIndex+"__"+safe(r.assetId)+".json",arg=encodeURIComponent(JSON.stringify({path,mode:"overwrite",mute:true}));const u="https://content.dropboxapi.com/2/files/upload?reject_cors_preflight=true"+auth+"&arg="+arg;const q=await dropboxFetchWithRetry(u,{method:"POST",headers:{"Content-Type":"text/plain; charset=dropbox-cors-hack"},body:JSON.stringify({app:"aitos-generated-asset",version:1,sessionId:r.sessionId,chapterIndex:r.chapterIndex,assetId:r.assetId,kind:r.kind,record:r})},"Dropbox upload");if(!q.ok)throw Error("Dropbox upload HTTP "+q.status);}
+function allKeys(){return new Promise((ok,no)=>{const q=store("cache").getAllKeys();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error);});}
+async function shelf(c){const host=$("aitos69Shelf");if(!host)return;host.replaceChildren();const ks=await allKeys(),rs=[];for(const k of ks)if(typeof k==="string"&&k.startsWith("aitos69:"+safe(c.id)+":"+c.chapter+":")){const r=await getRecord("cache",k).catch(()=>null);if(r)rs.push(r);}rs.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));rs.forEach(r=>{let p=document.createElement("p");p.textContent=(r.kind==="podcast"?"🎧 ":r.kind==="diagram"?"🔀 ":"📊 ")+(r.title||r.kind)+" · "+(r.syncStatus==="synced"?"Dropbox ✓":"Τοπικό");let b=document.createElement("button");b.className="btn small";b.type="button";b.textContent="Άνοιγμα";b.onclick=()=>render(r);p.append(" ",b);host.appendChild(p);});}
+async function pull(c){const t=await dropboxAccessToken(),auth="&authorization="+encodeURIComponent("Bearer "+t),url="https://api.dropboxapi.com/2/files/list_folder?reject_cors_preflight=true"+auth;let q=await dropboxFetchWithRetry(url,{method:"POST",headers:{"Content-Type":"text/plain; charset=dropbox-cors-hack"},body:JSON.stringify({path:"/AI-TOS-generated",recursive:false})},"Dropbox list");if(q.status===409)return 0;if(!q.ok)throw Error("Dropbox list_folder HTTP "+q.status);let d=await q.json(),n=0,prefix=safe(c.id)+"__"+c.chapter+"__";for(const e of d.entries||[]){if(!String(e.name).startsWith(prefix))continue;const a=encodeURIComponent(JSON.stringify({path:e.path_lower||e.path_display})),v=await dropboxFetchWithRetry("https://content.dropboxapi.com/2/files/download?reject_cors_preflight=true"+auth+"&arg="+a,{method:"POST",headers:{"Content-Type":"text/plain; charset=dropbox-cors-hack"}},"Dropbox download");if(!v.ok)continue;const x=await v.json();if(x.app!=="aitos-generated-asset"||!x.record||String(x.sessionId)!==c.id||Number(x.chapterIndex)!==c.chapter)continue;const r=x.record;r.syncStatus="synced";r.localKey=key(c,r.assetId||x.assetId);await putRecord("cache",r.localKey,r);n++;}return n;}
+window.aitos69Sync=async()=>{try{const c=ctx();status("aitos69SyncStatus","Συγχρονισμός / ανάκτηση…");let n=0;if(state.settings?.dropbox?.refreshToken)n=await pull(c);await shelf(c);const ks=await allKeys();for(const k of ks)if(typeof k==="string"&&k.startsWith("aitos69:"+safe(c.id)+":"+c.chapter+":")){const r=await getRecord("cache",k);if(r)render(r);}status("aitos69SyncStatus",state.settings?.dropbox?.refreshToken?"Dropbox: "+n+" αρχεία ανακτήθηκαν.":"Μόνο τοπική αποθήκευση — σύνδεσε Dropbox για συγχρονισμό.");}catch(e){status("aitos69SyncStatus","Σφάλμα συγχρονισμού: "+e.message,true);}};
+window.aitos69Generate=async()=>{try{const c=ctx();if(!getKey())throw Error("Πρόσθεσε πρώτα Gemini API key.");status("aitos69InfoStatus","Δημιουργία δομημένου infographic…");const st=$("aitos69Style").value,lab={overview:"συνολική επισκόπηση",mechanism:"μηχανισμός και παθοφυσιολογία",diagnostic:"διαγνωστική προσέγγιση",exam:"επανάληψη εξετάσεων"};const q=await gemini("Δημιούργησε ελληνικό εκπαιδευτικό infographic με εστίαση: "+lab[st]+". Μόνο JSON {title,subtitle,sections:[{title,bullets:[2-4 σύντομα σημεία]}],takeaway}. 4-6 ενότητες, συγκεκριμένο περιεχόμενο, χωρίς επινόηση αριθμών, thresholds ή θεραπευτικών οδηγιών. ΥΛΗ:\n"+aitosToolsChapterSource(),{tokens:3000,temperature:.25,noCache:true});let raw=String(q.text||"").trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,""),a=raw.indexOf("{"),b=raw.lastIndexOf("}");if(a<0||b<=a)throw Error("Μη έγκυρο JSON από Gemini.");const d=JSON.parse(raw.slice(a,b+1));if(!Array.isArray(d.sections)||d.sections.length<3)throw Error("Ανεπαρκείς ενότητες.");d.sections=d.sections.slice(0,6).map(v=>({title:String(v.title||"Έννοια"),bullets:(v.bullets||[]).slice(0,4).map(String)}));const r={kind:"infographic",title:d.title||c.title,data:d,svg:makeSvg(d)};await save(r,c);render(r);status("aitos69InfoStatus","Το infographic δημιουργήθηκε και αποθηκεύτηκε.");}catch(e){status("aitos69InfoStatus",e.message,true);if(typeof toast==="function")toast(e.message);}};
+const p0=aitosToolsGeneratePodcast;aitosToolsGeneratePodcast=async function(){await p0();try{const c=ctx(),du=Number($("aitosPodcastDuration").value)||5,fo=$("aitosPodcastFormat").value,vo=$("aitosPodcastVoice").value,r=await getRecord("cache","aitos-podcast:"+c.id+":"+c.chapter+":"+du+":"+fo+":"+vo);if(r?.segments?.length)await save(Object.assign({},r,{kind:"podcast"}),c);}catch(e){status("aitos69SyncStatus","Podcast τοπικό · Dropbox εκκρεμεί: "+e.message,true);}};
+const d0=aitosToolsGenerateDiagram;aitosToolsGenerateDiagram=async function(){await d0();try{const c=ctx(),svg=$("aitosDiagramOutput")?.querySelector("svg")?.outerHTML;if(svg)await save({kind:"diagram",title:c.title+" · Διάγραμμα",svg},c);}catch(e){status("aitos69SyncStatus","Διάγραμμα τοπικό · Dropbox εκκρεμεί: "+e.message,true);}};
+const r0=renderChapter;renderChapter=function(){r0();try{const c=ctx();Promise.resolve().then(()=>window.aitos69Sync()).catch(()=>{});}catch(e){}};
+})();
+</script></body>
 
 </html>
