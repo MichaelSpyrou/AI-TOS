@@ -10572,7 +10572,7 @@ window.aitos69GenerateAccessKey=()=>{
 };
 window.aitos69SaveCloudflareConfig=()=>{
  try{
-  const raw=String($("aitos69CloudflareUrl")?.value||"").trim().replace(/\\/+$/,"");
+  let raw=String($("aitos69CloudflareUrl")?.value||"").trim();while(raw.endsWith("/"))raw=raw.slice(0,-1);
   const key=String($("aitos69CloudflareKey")?.value||"").trim();
   if(!raw||!key)throw Error("Συμπλήρωσε το URL του Worker και το προσωπικό κλειδί.");
   const u=new URL(raw);if(u.protocol!=="https:"||u.pathname!=="/"||u.search||u.hash)throw Error("Χρειάζεται το βασικό HTTPS URL του Worker, χωρίς διαδρομή ή παραμέτρους.");
