@@ -10785,7 +10785,7 @@ const originalPlan=window.aitosComicsCreateStoryboard;
 const originalGenerate=window.aitosComicsGenerate;
 function context(){const ch=aitosToolsChapter&&aitosToolsChapter();if(!ch||!activeSession())throw Error("Επίλεξε πρώτα συνεδρία και κεφάλαιο.");return {chapter:ch,title:String(ch.title||"Κεφάλαιο"),source:aitosToolsChapterSource()};}
 function parse(raw){let s=String(raw||"").trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");const a=s.indexOf("{"),b=s.lastIndexOf("}");if(a<0||b<=a)throw Error("Το storyboard δεν είναι έγκυρο JSON.");return JSON.parse(s.slice(a,b+1));}
-function status(id,msg,bad){const e=$(id);if(e){e.textContent=msg;e.style.color=bad?"#c0392b":"";}}
+function status(id,msg,bad){const e=$(id);if(e){e.textContent=msg;e.style.color=bad?"#c0392b":"";}}\nfunction fingerprint(value){const str=typeof value==="string"?value:JSON.stringify(value);let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16);}
 async function verify(c,data){
  const prompt=[
  "Είσαι ανεξάρτητος επιστημονικός επιμελητής. Έλεγξε το storyboard αποκλειστικά έναντι της πλήρους πηγής. Μην χρησιμοποιήσεις εξωτερική γνώση για να συμπληρώσεις κενά. Μην θεωρήσεις ότι μια λέξη σε τίτλο ισοδυναμεί με εξήγηση.",
@@ -10813,7 +10813,7 @@ window.aitosComicsCreateStoryboard=async function(){
    const repaired=await gemini(repairPrompt,{tokens:10000,temperature:0.1,noCache:true,system:"Διόρθωσε το storyboard με επιστημονική ακρίβεια. Μόνο JSON."});
    data=parse(repaired.text);audit=await verify(c,data);
   }
-  data.source_validation={approved:!!audit.approved,critical_errors:audit.critical_errors||[],missing_topics:audit.missing_topics||[],unsupported_claims:audit.unsupported_claims||[],weak_scenes:audit.weak_scenes||[],coverage_assessment:audit.coverage_assessment||""};
+  data.source_validation={approved:!!audit.approved,storyboard_fingerprint:fingerprint(data),source_fingerprint:fingerprint(c.source),chapter_title:c.title,critical_errors:audit.critical_errors||[],missing_topics:audit.missing_topics||[],unsupported_claims:audit.unsupported_claims||[],weak_scenes:audit.weak_scenes||[],coverage_assessment:audit.coverage_assessment||""};
   field.value=JSON.stringify(data,null,2);
   if(!audit.approved){
    status("aitosComicsPlanStatus","ΠΡΟΣΟΧΗ: Το storyboard δεν πέρασε τον δεύτερο έλεγχο. Δεν επιτρέπεται η παραγωγή εικόνων. Δες τις ελλείψεις και ξαναδημιούργησε το storyboard.",true);
@@ -10824,7 +10824,7 @@ window.aitosComicsCreateStoryboard=async function(){
 };
 window.aitosComicsGenerate=async function(){
  const c=context(),data=parse($("aitosComicsStoryboard").value),cfg=JSON.parse(localStorage.getItem("aitos69:cloudflare-config")||"null");
- if(!data.source_validation||data.source_validation.approved!==true)throw Error("Το storyboard δεν έχει περάσει τον επιστημονικό έλεγχο. Δημιούργησε ξανά το storyboard.");
+ if(!data.source_validation||data.source_validation.approved!==true)throw Error("Το storyboard δεν έχει περάσει τον επιστημονικό έλεγχο. Δημιούργησε ξανά το storyboard.");\n const validated=Object.assign({},data);delete validated.source_validation;if(data.source_validation.storyboard_fingerprint!==fingerprint(validated)||data.source_validation.source_fingerprint!==fingerprint(c.source)||data.source_validation.chapter_title!==c.title)throw Error("Το storyboard ή η ύλη άλλαξαν μετά τον έλεγχο. Δημιούργησε ξανά το storyboard για νέο έλεγχο.");
  if(!cfg?.url||!cfg?.key)throw Error("Δεν βρέθηκε η σύνδεση Cloudflare Worker.");
  const cast=(data.character_bible||[]).map(ch=>ch.id+" / "+ch.name+" / "+ch.role+" / "+ch.visual_signature+" / "+(ch.continuity_rules||"ίδιο σχέδιο σε κάθε σκηνή")).join("\n");
  if(!cast)throw Error("Δεν υπάρχει character bible.");
