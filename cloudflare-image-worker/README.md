@@ -1,13 +1,13 @@
 # AI-TOS Cloudflare image generator
 
-This Worker connects the AI-TOS PWA to Cloudflare Workers AI using the hosted
-`@cf/black-forest-labs/flux-1-schnell` text-to-image model.
+This Worker connects the AI-TOS PWA to Cloudflare Workers AI using FLUX.1 Schnell for text-to-image and FLUX 3.1 Image when a character reference sheet is supplied.
 
 ## Privacy and data flow
 
 - The PWA first creates a chapter-grounded visual brief using its existing Gemini workflow.
-- Only the final image prompt (maximum 2,048 characters) is sent to this Worker.
-- The Worker forwards that prompt to Workers AI and returns the generated JPEG as a data URI.
+- Prompts are limited to 2,048 characters before inference.
+- Comics first create a character reference sheet with FLUX.1 Schnell, then send that sheet as a visual reference to each scene using FLUX 3.1 Image. The Worker accepts up to 3 base64 image references per request.
+- The Worker forwards the prompt (and optional image references) to Workers AI and returns the generated JPEG as a data URI.
 - This Worker does not write prompts or images to KV, R2, D1, Durable Objects, logs, or AI Gateway.
 - The Worker does not retain the prompt or image after returning the response.
 - The generated image is then saved by AI-TOS using its existing local/Dropbox asset workflow.
@@ -56,5 +56,4 @@ For a custom origin, add `AITOS_ALLOWED_ORIGIN` as a Worker variable before depl
 
 Workers AI's current Free allocation is 10,000 Neurons per day, shared across Workers AI
 usage on the account. Requests fail after the daily free allocation is exhausted. Check the
-Cloudflare dashboard for current usage and pricing. FLUX.1 Schnell uses the model's native
-output dimensions; this endpoint does not request custom aspect ratios.
+Cloudflare dashboard for current usage and pricing. FLUX 3.1 reference-image inference may use different Workers AI allocation and billing from FLUX.1 Schnell. Check the Cloudflare dashboard before repeated comic runs. This endpoint does not request custom aspect ratios.
