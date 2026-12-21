@@ -4,6 +4,7 @@
  * or other storage is used by this Worker.
  */
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const REFERENCE_MODEL = "black-forest-labs/flux-3.1-image";
 const DEFAULT_ORIGIN = "https://michaelspyrou.github.io";
 
 function corsHeaders(origin, allowedOrigin) {
@@ -43,7 +44,7 @@ export default {
     }
 
     const contentLength = Number(request.headers.get("Content-Length") || 0);
-    if (contentLength > 12000) return respond({ error: "Request too large." }, 413);
+    if (contentLength > 8000000) return respond({ error: "Request too large." }, 413);
 
     let body;
     try { body = await request.json(); }
@@ -54,8 +55,23 @@ export default {
       return respond({ error: "Prompt must contain 1–2048 characters." }, 400);
     }
 
+    const suppliedReferences = Array.isArray(body.referenceImages) ? body.referenceImages : [];
+    if (suppliedReferences.length > 3) return respond({ error: "A maximum of 3 reference images is allowed." }, 400);
+    const referenceImages = [];
+    let totalReferenceLength = 0;
+    for (const item of suppliedReferences) {
+      if (typeof item !== "string" || !item.startsWith("data:image/") || !item.includes(";base64,")) return respond({ error: "Reference images must be base64 image data URIs." }, 400);
+      const encoded = item.slice(item.indexOf(",") + 1);
+      if (!/^[A-Za-z0-9+/=]+$/.test(encoded) || encoded.length > 3000000) return respond({ error: "Invalid or oversized reference image." }, 400);
+      totalReferenceLength += encoded.length;
+      referenceImages.push(encoded);
+    }
+    if (totalReferenceLength > 6500000) return respond({ error: "Reference images exceed the total size limit." }, 413);
+
     try {
-      const result = await env.AI.run(MODEL, { prompt, steps: 4 });
+      const result = referenceImages.length
+        ? await env.AI.run(REFERENCE_MODEL, { prompt, images: referenceImages })
+        : await env.AI.run(MODEL, { prompt, steps: 4 });
       if (!result || typeof result.image !== "string" || !result.image) {
         return respond({ error: "The image model returned no image." }, 502);
       }
