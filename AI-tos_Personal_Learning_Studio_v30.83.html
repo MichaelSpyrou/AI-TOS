@@ -5015,8 +5015,8 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
     function ensureStudyPromptHistory() {
       if (!Array.isArray(state.settings.studyPromptHistory)) state.settings.studyPromptHistory = [];
       if (!Array.isArray(state.settings.studyPromptFuture)) state.settings.studyPromptFuture = [];
-      state.settings.studyPromptHistory = state.settings.studyPromptHistory.filter(x => typeof x === "string").slice(-5);
-      state.settings.studyPromptFuture = state.settings.studyPromptFuture.filter(x => typeof x === "string").slice(-5);
+      state.settings.studyPromptHistory = state.settings.studyPromptHistory.filter(x => typeof x === "string").slice(-4);
+      state.settings.studyPromptFuture = state.settings.studyPromptFuture.filter(x => typeof x === "string").slice(-4);
     }
     function refreshStudyPromptHistoryButtons() {
       ensureStudyPromptHistory();
@@ -5030,7 +5030,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
       const current = getStudyInstructions();
       if (next !== current) {
         if (current) state.settings.studyPromptHistory.push(current);
-        state.settings.studyPromptHistory = state.settings.studyPromptHistory.slice(-5);
+        state.settings.studyPromptHistory = state.settings.studyPromptHistory.slice(-4);
         state.settings.studyPromptFuture = [];
       }
       state.settings.studyInstructions = next;
@@ -5049,7 +5049,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
       if (!state.settings.studyPromptHistory.length) return;
       const current = getStudyInstructions();
       state.settings.studyPromptFuture.push(current);
-      state.settings.studyPromptFuture = state.settings.studyPromptFuture.slice(-5);
+      state.settings.studyPromptFuture = state.settings.studyPromptFuture.slice(-4);
       const previous = state.settings.studyPromptHistory.pop();
       state.settings.studyInstructions = previous;
       if ($("studyInstructions")) $("studyInstructions").value = previous;
@@ -5062,7 +5062,7 @@ body > .app { min-height:100dvh!important; height:auto!important; overflow:visib
       if (!state.settings.studyPromptFuture.length) return;
       const current = getStudyInstructions();
       state.settings.studyPromptHistory.push(current);
-      state.settings.studyPromptHistory = state.settings.studyPromptHistory.slice(-5);
+      state.settings.studyPromptHistory = state.settings.studyPromptHistory.slice(-4);
       const next = state.settings.studyPromptFuture.pop();
       state.settings.studyInstructions = next;
       if ($("studyInstructions")) $("studyInstructions").value = next;
@@ -5924,7 +5924,7 @@ function confirmAction(message, title = "Επιβεβαίωση") {
         return sum + gradeScore * .7 + retentionProbability(card) * 100 * .3;
       }, 0) / rated.length) : null;
       const quizzes = (chapter.quizScores || []).map(Number).filter(Number.isFinite);
-      const quizScore = quizzes.length ? Math.round(quizzes.slice(-5).reduce((a, b) => a + b, 0) / Math.min(5, quizzes.length)) : null;
+      const quizScore = quizzes.length ? Math.round(quizzes.slice(-4).reduce((a, b) => a + b, 0) / Math.min(5, quizzes.length)) : null;
       const signals = [];
       if (quizScore !== null) signals.push({ value: quizScore, weight: .65 });
       if (cardScore !== null) signals.push({ value: cardScore, weight: .35 });
@@ -5971,7 +5971,7 @@ function confirmAction(message, title = "Επιβεβαίωση") {
       const today = ymd(new Date()), since = addDays(today, -6);
       const activeDays = new Set((s.activityLog || []).filter(entry => entry.date >= since && entry.date <= today).map(entry => entry.date)).size;
       const consistency = Math.round(activeDays / 7 * 100);
-      const recent = (s.chapters || []).flatMap(chapter => chapter.quizScores || []).slice(-5);
+      const recent = (s.chapters || []).flatMap(chapter => chapter.quizScores || []).slice(-4);
       const examRecent = (s.examHistory || []).filter(exam => Number.isFinite(exam.score)).slice(0, 3).map(exam => exam.score);
       const recentScores = [...recent, ...examRecent];
       const performance = recentScores.length ? Math.round(recentScores.reduce((a, b) => a + Number(b), 0) / recentScores.length) : 50;
@@ -7477,7 +7477,7 @@ function renderDashboard() {
       const risks = atRiskItems(s, 5), readiness = readinessFor(s);
       const due = (s.flashcards || []).filter(card => cardIsDue(card)).length;
       const openMistakes = (s.mistakes || []).filter(item => item.status === "open");
-      const stats = { readiness, chapters: s.chapters.map(chapter => ({ title: chapter.title, completed: !!chapter.completed, quizScores: (chapter.quizScores || []).slice(-5) })), atRiskTopics: risks, dueCards: due, openMistakes: openMistakes.slice(0, 12).map(item => ({ topic: item.topic, chapter: item.chapter, severity: item.severity })), recentActivity: (s.activityLog || []).slice(-20) };
+      const stats = { readiness, chapters: s.chapters.map(chapter => ({ title: chapter.title, completed: !!chapter.completed, quizScores: (chapter.quizScores || []).slice(-4) })), atRiskTopics: risks, dueCards: due, openMistakes: openMistakes.slice(0, 12).map(item => ({ topic: item.topic, chapter: item.chapter, severity: item.severity })), recentActivity: (s.activityLog || []).slice(-20) };
       try {
         const result = await gemini(`Είσαι ο προσωπικός AI Study Coach για τελειόφοιτο Ιατρικής. Βασίσου αποκλειστικά στα παρακάτω δεδομένα. Δώσε στα ελληνικά: (1) σύντομη ερμηνεία της προόδου, (2) 3 συγκεκριμένες προτεραιότητες για σήμερα με χρόνο, (3) μία στρατηγική για αδύναμο θέμα, (4) ενθαρρυντική αλλά ρεαλιστική σύνοψη. Μην παρουσιάζεις εκπαιδευτικά δεδομένα ως διάγνωση και μην επινοείς στοιχεία.\n${JSON.stringify(stats)}`, { tokens: 1800, noCache: true, button: btn });
         s.coachAdvice = result.text; s.coachAdviceAt = new Date().toISOString();
@@ -7500,7 +7500,7 @@ function renderDashboard() {
       const cards = s.flashcards || [], rated = cards.filter(card => card.srs?.reviews);
       const retention = rated.length ? Math.round(rated.reduce((sum, card) => sum + retentionProbability(card), 0) / rated.length * 100) : 0;
       const quizHistory = (s.chapters || []).flatMap(chapter => chapter.quizScores || []).map(Number).filter(Number.isFinite);
-      const recentAverage = quizHistory.length ? quizHistory.slice(-5).reduce((a, b) => a + b, 0) / Math.min(5, quizHistory.length) : null;
+      const recentAverage = quizHistory.length ? quizHistory.slice(-4).reduce((a, b) => a + b, 0) / Math.min(5, quizHistory.length) : null;
       const earlier = quizHistory.length > 5 ? quizHistory.slice(0, -5) : [];
       const earlierAverage = earlier.length ? earlier.reduce((a, b) => a + b, 0) / earlier.length : null;
       const improvement = recentAverage !== null && earlierAverage !== null ? Math.round(recentAverage - earlierAverage) : null;
