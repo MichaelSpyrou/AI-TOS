@@ -10626,7 +10626,18 @@ async function saveSettings() {
       e.target.value = "";
     }
     init();
-  </script>
+  window.aitosMillionaireGenerateQuestions=async function(){
+ const key=getKey();if(!key)throw new Error("Πρόσθεσε πρώτα το Gemini API key στις Ρυθμίσεις.");
+ const model=getModel()||DEFAULT_MODEL;
+ const prompt="Δημιούργησε ακριβώς 10 πρωτότυπες ιατρικές ερωτήσεις πολλαπλής επιλογής στα ελληνικά. Τυχαία, ανεξάρτητη δυσκολία για κάθε ερώτηση: Βασική, Προχωρημένη ή Κλινικό περιστατικό. Διαφορετικές ειδικότητες, ακριβής ιατρική γνώση, μία σαφώς σωστή απάντηση. Επέστρεψε ΜΟΝΟ JSON array με 10 αντικείμενα: category, question, options (4 strings), correctIndex (0-3), explanation, source, difficulty. Χωρίς markdown. Μην επινοήσεις DOI ή αριθμούς δημοσιεύσεων.";
+ const response=await fetch(API_BASE+"/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.85,maxOutputTokens:6500,responseMimeType:"application/json"}})});
+ const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error("Gemini ("+response.status+"): "+(data.error?.message||"Αποτυχία δημιουργίας."));
+ let raw=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("\n").trim();const first=raw.indexOf("[");const last=raw.lastIndexOf("]");if(first<0||last<first)throw new Error("Το Gemini δεν επέστρεψε έγκυρο JSON.");
+ let parsed;try{parsed=JSON.parse(raw.slice(first,last+1));}catch(e){throw new Error("Μη έγκυρη μορφή ερωτήσεων.");}
+ if(!Array.isArray(parsed)||parsed.length!==10)throw new Error("Δεν δημιουργήθηκαν ακριβώς 10 ερωτήσεις.");
+ return parsed.map(q=>{if(!q||!Array.isArray(q.options)||q.options.length!==4||!Number.isInteger(Number(q.correctIndex))||Number(q.correctIndex)<0||Number(q.correctIndex)>3||!q.question||!q.explanation)throw new Error("Μία ερώτηση δεν πέρασε τον έλεγχο δομής.");return [String(q.category||"Ιατρική"),String(q.question),q.options.map(String),Number(q.correctIndex),String(q.explanation),String(q.source||"Πηγή προς επαλήθευση"),["Βασική","Προχωρημένη","Κλινικό περιστατικό"].includes(q.difficulty)?q.difficulty:"Τυχαία δυσκολία"];});
+};
+</script>
 
 
 <script id="aitos-v3025-fixed-header-height">
@@ -10929,17 +10940,7 @@ window.aitosComicsGenerate=async function(){
   const host=$("aitosComicsOutput");if(host)host.insertBefore(preview,host.firstChild);
  }finally{if(btn)btn.disabled=false;}
 };
-window.aitosMillionaireGenerateQuestions=async function(){
- const key=getKey();if(!key)throw new Error("Πρόσθεσε πρώτα το Gemini API key στις Ρυθμίσεις.");
- const model=getModel()||DEFAULT_MODEL;
- const prompt="Δημιούργησε ακριβώς 10 πρωτότυπες ιατρικές ερωτήσεις πολλαπλής επιλογής στα ελληνικά. Τυχαία, ανεξάρτητη δυσκολία για κάθε ερώτηση: Βασική, Προχωρημένη ή Κλινικό περιστατικό. Διαφορετικές ειδικότητες, ακριβής ιατρική γνώση, μία σαφώς σωστή απάντηση. Επέστρεψε ΜΟΝΟ JSON array με 10 αντικείμενα: category, question, options (4 strings), correctIndex (0-3), explanation, source, difficulty. Χωρίς markdown. Μην επινοήσεις DOI ή αριθμούς δημοσιεύσεων.";
- const response=await fetch(API_BASE+"/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.85,maxOutputTokens:6500,responseMimeType:"application/json"}})});
- const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error("Gemini ("+response.status+"): "+(data.error?.message||"Αποτυχία δημιουργίας."));
- let raw=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("\n").trim();const first=raw.indexOf("[");const last=raw.lastIndexOf("]");if(first<0||last<first)throw new Error("Το Gemini δεν επέστρεψε έγκυρο JSON.");
- let parsed;try{parsed=JSON.parse(raw.slice(first,last+1));}catch(e){throw new Error("Μη έγκυρη μορφή ερωτήσεων.");}
- if(!Array.isArray(parsed)||parsed.length!==10)throw new Error("Δεν δημιουργήθηκαν ακριβώς 10 ερωτήσεις.");
- return parsed.map(q=>{if(!q||!Array.isArray(q.options)||q.options.length!==4||!Number.isInteger(Number(q.correctIndex))||Number(q.correctIndex)<0||Number(q.correctIndex)>3||!q.question||!q.explanation)throw new Error("Μία ερώτηση δεν πέρασε τον έλεγχο δομής.");return [String(q.category||"Ιατρική"),String(q.question),q.options.map(String),Number(q.correctIndex),String(q.explanation),String(q.source||"Πηγή προς επαλήθευση"),["Βασική","Προχωρημένη","Κλινικό περιστατικό"].includes(q.difficulty)?q.difficulty:"Τυχαία δυσκολία"];});
-};
+
 })();
 </script>
 
