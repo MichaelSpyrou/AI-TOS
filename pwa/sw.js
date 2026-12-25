@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-tos-pwa-shell-v13";
+const CACHE_NAME = "ai-tos-pwa-shell-v14";
 const APP_ROOT = new URL("./", self.location.href);
 
 self.addEventListener("install", event => {
@@ -31,7 +31,7 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
-        const response = await fetch(request);
+        const response = await fetch(request, { cache: "no-store" });
         if (response && response.ok) cache.put(new URL("./", self.location.href).toString(), response.clone());
         return response;
       } catch (_) {
