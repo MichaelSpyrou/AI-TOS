@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="aitos-app-version" content="30.85">
+  <meta name="aitos-app-version" content="30.86">
   <script id="aitos-html-cache-loader">
   (function(){
     var guardKey="aitos.html.cache-loader-active";
@@ -5257,7 +5257,7 @@ function toast(msg) {
       const el = $("toast"); el.textContent = msg; el.style.display = "block";
       clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 4500);
     }
-const APP_VERSION = "30.85";
+const APP_VERSION = "30.86";
 window.addEventListener("load",()=>{refreshHtmlUpdateControls();setTimeout(()=>checkForHtmlUpdates({silent:true}),1800);setTimeout(()=>checkForAppUpdates({silent:true}),3200);});
 const RELEASES_LATEST_API = "https://api.github.com/repos/MichaelSpyrou/AI-TOS/releases/latest";
 function compareAppVersions(a, b) {
