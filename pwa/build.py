@@ -97,6 +97,7 @@ if ("serviceWorker" in navigator) {
     assets_out = OUT / "assets"
     assets_out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / "pwa" / "assets" / "three.min.js", assets_out / "three.min.js")
+    shutil.copy2(ROOT / "pwa" / "assets" / "THREE-LICENSE.txt", assets_out / "THREE-LICENSE.txt")
     make_icon(180, OUT / "icons" / "apple-touch-icon.png")
     make_icon(192, OUT / "icons" / "icon-192.png")
     make_icon(512, OUT / "icons" / "icon-512.png", 0.84)
