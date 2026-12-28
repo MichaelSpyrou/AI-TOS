@@ -18,7 +18,7 @@ OUT = ROOT / "dist"
 MANIFEST = ROOT / "updates" / "stable.json"
 RAW_PREFIX = "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/"
 POLYHAVEN_MODELS = ("metal_office_desk", "modern_arm_chair_01", "sofa_02", "potted_plant_04", "tool_cart")
-POLYHAVEN_UA = "AI-TOS/30.93 (https://github.com/MichaelSpyrou/AI-TOS; offline 3D clinic assets)"
+POLYHAVEN_UA = "AI-TOS/30.94 (https://github.com/MichaelSpyrou/AI-TOS; offline 3D clinic assets)"
 
 def fetch_bytes(url, user_agent=POLYHAVEN_UA):
     request = urllib.request.Request(url, headers={"User-Agent": user_agent})
