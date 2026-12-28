@@ -11079,8 +11079,8 @@ if(it.type==="skeleton"){cylinder(g,.04,.04,1.25,white,x,1.15,z);sphere(g,.17,wh
 if(it.type==="ultrasound"){part(g,.72,.85,.55,white,x,1,z);part(g,.62,.45,.04,darkM,x,1.2,z-.29);part(g,.42,.3,.04,blueM,x,1.2,z-.32);cylinder(g,.035,.035,.8,metal,x+.22,.45,z);part(g,.9,.1,.7,metal,x,.1,z)}
 if(it.type==="cabinet"){part(g,1,1.9,.45,white,x,1,z);for(var n=0;n<3;n++)part(g,.9,.45,.025,glassM,x,1.55-n*.58,z-.24);part(g,.04,1.7,.04,goldM,x+.42,1,z-.28)}
 if(it.type==="art"){part(g,1.25,1.1,.08,goldM,x,2.7,z);part(g,1.12,.96,.04,blueM,x,2.7,z-.05);part(g,.06,.8,.04,white,x,2.7,z-.08)}
-if(it.type==="chair"){part(g,.72,.16,.72,blue,x,.55,z);part(g,.72,.8,.14,blue,x,1,z+.28);for(var n of [-.27,.27])for(var m of [-.27,.27])part(g,.06,.5,.06,woodM,x+n,.25,z+m)}
-if(it.type==="monitor"){part(g,.8,.56,.08,darkM,x,1.5,z);part(g,.7,.45,.025,blue,x,1.5,z-.05);cylinder(g,.06,.06,.4,metal,x,.95,z);part(g,.7,.06,.4,metal,x,.72,z)}
+if(it.type==="chair"){part(g,.72,.16,.72,blueM,x,.55,z);part(g,.72,.8,.14,blueM,x,1,z+.28);for(var n of [-.27,.27])for(var m of [-.27,.27])part(g,.06,.5,.06,woodM,x+n,.25,z+m)}
+if(it.type==="monitor"){part(g,.8,.56,.08,darkM,x,1.5,z);part(g,.7,.45,.025,blueM,x,1.5,z-.05);cylinder(g,.06,.06,.4,metal,x,.95,z);part(g,.7,.06,.4,metal,x,.72,z)}
 if(data.positions[it.id]){g.position.x=Number(data.positions[it.id].x)||0;g.position.z=Number(data.positions[it.id].z)||0;}placed.push(g);roomObjects.push(g);if(notify){say(it.name+" τοποθετήθηκε. Πάτησέ το για να το μετακινήσεις.");renderShop()}
 }
 function buy(id){var it=catalog.find(function(x){return x.id===id});if(!it||data.owned.indexOf(id)>=0)return;var spend=window.mmClinicSpend;if(!spend||!spend(it.price)){say("Δεν έχεις αρκετό διαθέσιμο υπόλοιπο.");return;}data.owned.push(id);saveData();addPurchased(it,true);balance()}
