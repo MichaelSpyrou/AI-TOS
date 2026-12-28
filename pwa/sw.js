@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-tos-pwa-shell-v15";
+const CACHE_NAME = "ai-tos-pwa-shell-v16";
 const APP_ROOT = new URL("./", self.location.href);
 
 self.addEventListener("install", event => {
@@ -10,7 +10,9 @@ self.addEventListener("install", event => {
     new URL("./icons/icon-192.png", self.location.href).toString(),
     new URL("./icons/icon-512.png", self.location.href).toString(),
     new URL("./icons/icon-512-maskable.png", self.location.href).toString(),
-    new URL("./assets/three.min.js", self.location.href).toString()
+    new URL("./assets/three.min.js", self.location.href).toString(),
+    new URL("./assets/GLTFLoader.js", self.location.href).toString(),
+    /*__POLYHAVEN_MODEL_CACHE__*/
   ])));
 });
 
