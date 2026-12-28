@@ -11038,7 +11038,7 @@ document.addEventListener("DOMContentLoaded",function(){if($("mm-stage")){intro(
 <style id="aitos-clinic-builder-v30-95">.clinic-room-manager{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #b68b4d55}.clinic-room-current{display:flex;flex-direction:column;gap:3px;min-width:170px;margin-right:auto}.clinic-room-current strong{font-size:16px;color:#f4dfb1}.clinic-room-current small{font-size:10px;color:#a9bbce}.clinic-room-manager select{min-width:130px;max-width:100%;background:#142435;color:#f4dfb1;border:1px solid #b68b4d88;border-radius:9px;padding:10px}.clinic-room-manager button,.clinic-action-pad button{border:1px solid #d5b66c;background:linear-gradient(120deg,#8a632b,#d9b66d);color:#171b20;border-radius:9px;padding:10px 12px;font-weight:850;cursor:pointer}.clinic-room-manager .clinic-danger{background:#42232b;color:#ffd9df;border-color:#a75c66}.clinic-action-pad button:disabled{opacity:.35;cursor:not-allowed}.clinic-selection-status{font-size:11px;color:#f3d58c;min-width:150px}.clinic-owned-count{font-size:10px;color:#a9bbce}.clinic-item-card button{margin-top:4px}@media(max-width:600px){.clinic-room-manager{display:grid;grid-template-columns:1fr 1fr}.clinic-room-current{grid-column:1/-1}.clinic-room-manager select{min-width:0;width:100%;box-sizing:border-box}.clinic-room-manager button{font-size:11px;padding:9px 6px}.clinic-action-pad{flex-wrap:wrap}.clinic-selection-status{width:100%;text-align:center}}</style><script id="aitos-clinic-3d-v2">
 (function(){
 "use strict";
-var active=false,ready=false,loading=null,scene,camera,renderer,raf=0,raycaster,mouse,roomRoot,roomObjects=[],placed=[],selected=null,look={yaw:0,pitch:0},keys={},last=0,quality=localStorage.getItem("aitos.clinic.quality")||"medium",templates={},modelLoading={},migrated=false,data=loadData();
+var active=false,ready=false,loading=null,scene,camera,renderer,raf=0,raycaster,mouse,roomRoot,roomObjects=[],placed=[],selected=null,look={yaw:0,pitch:0},keys={},last=0,quality=localStorage.getItem("aitos.clinic.quality")||"medium",templates={},modelLoading={},migrated=false,data;
 var roomTypes=[
 {id:"consult",name:"Ιατρείο",floor:0xb69b78,wall:0xe8e5dd,accent:0x7895a9},
 {id:"waiting",name:"Χώρος αναμονής",floor:0x9eaa9b,wall:0xe8ece7,accent:0x6f947d},
@@ -11061,6 +11061,7 @@ var catalog=[
 {id:"bed",name:"Εξεταστικό κρεβάτι",icon:"🛏️",price:3900,desc:"Κρεβάτι εξέτασης ασθενών.",type:"bed"},
 {id:"sink",name:"Νιπτήρας κλινικής",icon:"🚰",price:1450,desc:"Σταθμός υγιεινής.",type:"sink"}
 ];
+data=loadData();
 function uid(prefix){return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
 function el(id){return document.getElementById(id)}
 function loadData(){
