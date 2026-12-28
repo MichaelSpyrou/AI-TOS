@@ -59,8 +59,12 @@ def download_polyhaven_model(asset_id, target_root):
     include = main.get("include", {})
     if isinstance(include, dict):
         dependencies.update(include)
-    if isinstance(variant, dict) and isinstance(variant.get("include"), dict):
-        dependencies.update(variant["include"])
+    if isinstance(variant, dict):
+        if isinstance(variant.get("include"), dict):
+            dependencies.update(variant["include"])
+        for key, entry in variant.items():
+            if key != "gltf" and isinstance(entry, dict) and entry.get("url"):
+                dependencies.setdefault(key, entry)
     dependency_data = {}
     by_basename = {}
     for relative_name, entry in dependencies.items():
@@ -70,6 +74,8 @@ def download_polyhaven_model(asset_id, target_root):
         clean_name = relative_name.replace("\\", "/").lstrip("./")
         dependency_data[clean_name] = data
         by_basename[clean_name.rsplit("/", 1)[-1]] = data
+        url_name = urllib.parse.unquote(urllib.parse.urlparse(entry["url"]).path.rsplit("/", 1)[-1])
+        by_basename[url_name] = data
 
     def embedded(uri, kind):
         if uri.startswith("data:"):
