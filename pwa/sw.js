@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-tos-pwa-shell-v14";
+const CACHE_NAME = "ai-tos-pwa-shell-v15";
 const APP_ROOT = new URL("./", self.location.href);
 
 self.addEventListener("install", event => {
@@ -9,7 +9,8 @@ self.addEventListener("install", event => {
     new URL("./icons/apple-touch-icon.png", self.location.href).toString(),
     new URL("./icons/icon-192.png", self.location.href).toString(),
     new URL("./icons/icon-512.png", self.location.href).toString(),
-    new URL("./icons/icon-512-maskable.png", self.location.href).toString()
+    new URL("./icons/icon-512-maskable.png", self.location.href).toString(),
+    new URL("./assets/three.min.js", self.location.href).toString()
   ])));
 });
 
@@ -25,6 +26,16 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  if (new URL(request.url).pathname.endsWith("/assets/three.min.js")) {
+    event.respondWith(caches.open(CACHE_NAME).then(async cache => {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response && response.ok) cache.put(request, response.clone());
+      return response;
+    }));
+    return;
+  }
 
   // App navigations are network-first so published HTML updates are not hidden by an old cache.
   if (request.mode === "navigate") {
