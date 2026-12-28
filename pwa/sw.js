@@ -10,9 +10,6 @@ self.addEventListener("install", event => {
     new URL("./icons/icon-192.png", self.location.href).toString(),
     new URL("./icons/icon-512.png", self.location.href).toString(),
     new URL("./icons/icon-512-maskable.png", self.location.href).toString(),
-    new URL("./assets/three.min.js", self.location.href).toString(),
-    new URL("./assets/GLTFLoader.js", self.location.href).toString(),
-    /*__POLYHAVEN_MODEL_CACHE__*/
   ])));
 });
 
@@ -28,7 +25,8 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  if (new URL(request.url).pathname.endsWith("/assets/three.min.js")) {
+  const assetPath = new URL(request.url).pathname;
+  if (assetPath.endsWith("/assets/three.min.js") || assetPath.endsWith("/assets/GLTFLoader.js") || assetPath.includes("/assets/models/")) {
     event.respondWith(caches.open(CACHE_NAME).then(async cache => {
       const cached = await cache.match(request);
       if (cached) return cached;
