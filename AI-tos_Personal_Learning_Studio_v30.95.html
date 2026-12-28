@@ -11038,7 +11038,7 @@ document.addEventListener("DOMContentLoaded",function(){if($("mm-stage")){intro(
 <style id="aitos-clinic-builder-v30-95">.clinic-room-manager{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #b68b4d55}.clinic-room-current{display:flex;flex-direction:column;gap:3px;min-width:170px;margin-right:auto}.clinic-room-current strong{font-size:16px;color:#f4dfb1}.clinic-room-current small{font-size:10px;color:#a9bbce}.clinic-room-manager select{min-width:130px;max-width:100%;background:#142435;color:#f4dfb1;border:1px solid #b68b4d88;border-radius:9px;padding:10px}.clinic-room-manager button,.clinic-action-pad button{border:1px solid #d5b66c;background:linear-gradient(120deg,#8a632b,#d9b66d);color:#171b20;border-radius:9px;padding:10px 12px;font-weight:850;cursor:pointer}.clinic-room-manager .clinic-danger{background:#42232b;color:#ffd9df;border-color:#a75c66}.clinic-action-pad button:disabled{opacity:.35;cursor:not-allowed}.clinic-selection-status{font-size:11px;color:#f3d58c;min-width:150px}.clinic-owned-count{font-size:10px;color:#a9bbce}.clinic-item-card button{margin-top:4px}@media(max-width:600px){.clinic-room-manager{display:grid;grid-template-columns:1fr 1fr}.clinic-room-current{grid-column:1/-1}.clinic-room-manager select{min-width:0;width:100%;box-sizing:border-box}.clinic-room-manager button{font-size:11px;padding:9px 6px}.clinic-action-pad{flex-wrap:wrap}.clinic-selection-status{width:100%;text-align:center}}</style><script id="aitos-clinic-3d-v2">
 (function(){
 "use strict";
-var active=false,ready=false,loading=null,scene,camera,renderer,raf=0,raycaster,mouse,roomRoot,roomObjects=[],placed=[],selected=null,look={yaw:0,pitch:0},keys={},last=0,quality=localStorage.getItem("aitos.clinic.quality")||"medium",templates={},modelLoading={},data=loadData();
+var active=false,ready=false,loading=null,scene,camera,renderer,raf=0,raycaster,mouse,roomRoot,roomObjects=[],placed=[],selected=null,look={yaw:0,pitch:0},keys={},last=0,quality=localStorage.getItem("aitos.clinic.quality")||"medium",templates={},modelLoading={},migrated=false,data=loadData();
 var roomTypes=[
 {id:"consult",name:"Ιατρείο",floor:0xb69b78,wall:0xe8e5dd,accent:0x7895a9},
 {id:"waiting",name:"Χώρος αναμονής",floor:0x9eaa9b,wall:0xe8ece7,accent:0x6f947d},
@@ -11071,10 +11071,10 @@ function loadData(){
  if(!d.positions||typeof d.positions!=="object")d.positions={};
  if(!d.activeRoomId||!d.rooms.some(function(r){return r.id===d.activeRoomId}))d.activeRoomId=d.rooms[0].id;
  if(!d._v2){
-  var defaults=[["desk",-2,-1.2],["chair",-2,.45],["sofa",3.55,2.1],["plant",-4.75,2.75]];
+  var defaults=[["desk",-2,-1.2],["chair",-2,.45],["sofa",3.55,2.1],["plant",-4.75,2.75],["bed",2,-1.7],["cabinet",-4.8,-2.6],["sink",4.9,-2.5],["art",-4.5,.05]];
   defaults.forEach(function(a){var p=d.positions[a[0]]||{};d.instances.push({id:uid("obj"),itemId:a[0],roomId:d.rooms[0].id,x:Number(p.x)||a[1],z:Number(p.z)||a[2],rotation:0})});
   d.owned.forEach(function(id){var it=catalog.find(function(x){return x.id===id});if(!it||["desk","chair","sofa","plant"].indexOf(id)>=0)return;var p=d.positions[id]||{};d.instances.push({id:uid("obj"),itemId:id,roomId:d.rooms[0].id,x:Number(p.x)||0,z:Number(p.z)||0,rotation:0})});
-  d._v2=true;
+  d._v2=true;migrated=true;
  }
  return d;
 }
@@ -11134,7 +11134,7 @@ function buildProcedural(it,g){
 function defaultPosition(index){var spots=[[-3,-2],[-1.3,-1],[1.3,-1],[3,-2],[-3,1],[0,2],[3,1],[-4,3],[4,3],[0,-3]];return spots[index%spots.length]}
 function createPlacedObject(inst){
  var it=catalog.find(function(x){return x.id===inst.itemId});if(!it)return null;
- var holder=group();holder.userData.clinicItem=it.id;holder.userData.instanceId=inst.id;holder.userData.clinicLabel=it.name;holder.position.set(inst.x||0,0,inst.z||0);holder.rotation.y=Number(inst.rotation)||0;
+ var holder=group();holder.userData.clinicItem=it.id;holder.userData.instanceId=inst.id;holder.userData.modelAsset=!!it.model;holder.userData.clinicLabel=it.name;holder.position.set(inst.x||0,0,inst.z||0);holder.rotation.y=Number(inst.rotation)||0;
  placed.push(holder);roomObjects.push(holder);
  if(it.model){getTemplate(it).then(function(template){if(!holder.parent)return;holder.add(template.clone(true))}).catch(function(err){console.warn("Clinic model load",it.model,err);say("Δεν φορτώθηκε το μοντέλο "+it.name+". Δοκίμασε ξανά με σύνδεση.")})}
  else buildProcedural(it,holder);
@@ -11152,7 +11152,7 @@ function selectAt(ev){var rect=el("clinic-canvas").getBoundingClientRect();mouse
 function renderSelection(){var bar=el("clinic-selection-status");if(bar)bar.textContent=selected?"Επιλεγμένο: "+selected.userData.clinicLabel:"Δεν έχει επιλεγεί αντικείμενο";["clinic-duplicate","clinic-rotate","clinic-delete","clinic-place-left","clinic-place-right","clinic-place-forward"].forEach(function(id){if(el(id))el(id).disabled=!selected})}
 function shiftSelected(dx,dz){if(!selected)return;var step=.25,inst=currentInstance();selected.position.x=Math.max(-5,Math.min(5,Math.round((selected.position.x+dx)/step)*step));selected.position.z=Math.max(-4,Math.min(4,Math.round((selected.position.z+dz)/step)*step));if(inst){inst.x=selected.position.x;inst.z=selected.position.z;saveData()}}
 function rotateSelected(){if(!selected)return;selected.rotation.y+=Math.PI/4;var inst=currentInstance();if(inst){inst.rotation=selected.rotation.y;saveData()}say("Περιστροφή 45°")}
-function duplicateSelected(){if(!selected)return;var src=currentInstance();if(!src)return;var copy={id:uid("obj"),itemId:src.itemId,roomId:src.roomId,x:Math.max(-5,Math.min(5,src.x+1.1)),z:Math.max(-4,Math.min(4,src.z+.65)),rotation:src.rotation};data.instances.push(copy);saveData();createPlacedObject(copy);renderShop();say("Δημιουργήθηκε αντίγραφο. Τα δύο αντικείμενα επεξεργάζονται ανεξάρτητα.")}
+function duplicateSelected(){if(!selected)return;var src=currentInstance();if(!src)return;var it=catalog.find(function(x){return x.id===src.itemId});var spend=window.mmClinicSpend;if(!it||!spend||!spend(it.price)){say("Δεν έχεις αρκετό διαθέσιμο υπόλοιπο για αντίγραφο.");return;}var copy={id:uid("obj"),itemId:src.itemId,roomId:src.roomId,x:Math.max(-5,Math.min(5,src.x+1.1)),z:Math.max(-4,Math.min(4,src.z+.65)),rotation:src.rotation};data.instances.push(copy);saveData();createPlacedObject(copy);renderShop();balance();say("Αγοράστηκε αντίγραφο. Τα δύο αντικείμενα επεξεργάζονται ανεξάρτητα.")}
 function deleteSelected(){if(!selected)return;var inst=currentInstance();if(!inst)return;var name=selected.userData.clinicLabel;roomRoot.remove(selected);placed=placed.filter(function(x){return x!==selected});roomObjects=roomObjects.filter(function(x){return x!==selected});data.instances=data.instances.filter(function(x){return x.id!==inst.id});selected=null;saveData();renderSelection();renderShop();say(name+" αφαιρέθηκε.")}
 function buildRoomShell(){
  var r=room(),theme=roomTypes.find(function(t){return t.id===r.type})||roomTypes[0],floor=mat(theme.floor,.82),wall=mat(theme.wall,.86),trim=mat(0x9c7c53),glass=new THREE.MeshPhysicalMaterial({color:0xa8cde0,roughness:.15,metalness:.1,transparent:true,opacity:.25});
@@ -11172,7 +11172,7 @@ function buildScene(){
 }
 function renderActiveRoom(){
  if(!scene)return;
- if(roomRoot){scene.remove(roomRoot);roomRoot.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material&&Array.isArray(o.material))o.material.forEach(function(m){if(!m.userData||!m.userData.shared)m.dispose()});else if(o.material&&(!o.material.userData||!o.material.userData.shared))o.material.dispose()})}
+ if(roomRoot){scene.remove(roomRoot);roomRoot.traverse(function(o){var p=o;while(p&&p!==roomRoot&&!p.userData.modelAsset)p=p.parent;if(p&&p.userData.modelAsset)return;if(o.geometry)o.geometry.dispose();if(o.material&&Array.isArray(o.material))o.material.forEach(function(m){m.dispose()});else if(o.material)o.material.dispose()})}
  roomRoot=new THREE.Group();scene.add(roomRoot);roomObjects=[];placed=[];selected=null;renderSelection();
  buildRoomShell();
  data.instances.filter(function(o){return o.roomId===data.activeRoomId}).forEach(createPlacedObject);
@@ -11213,7 +11213,7 @@ function bindControls(){
  renderRooms();renderSelection();
 }
 window.aitosClinicTab=function(tab){if(tab==="clinic")activate();else if(active)deactivate()};
-document.addEventListener("DOMContentLoaded",function(){renderRooms();renderShop();balance();if(el("tab-clinic")&&!el("tab-clinic").classList.contains("hidden"))activate()});
+document.addEventListener("DOMContentLoaded",function(){if(migrated)saveData();renderRooms();renderShop();balance();if(el("tab-clinic")&&!el("tab-clinic").classList.contains("hidden"))activate()});
 })();
 </script>
 </body>
