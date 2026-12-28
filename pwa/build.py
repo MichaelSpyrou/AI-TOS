@@ -8,6 +8,8 @@ import re
 import shutil
 import struct
 import urllib.request
+import urllib.parse
+import mimetypes
 import zlib
 from pathlib import Path
 
@@ -15,6 +17,85 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
 MANIFEST = ROOT / "updates" / "stable.json"
 RAW_PREFIX = "https://raw.githubusercontent.com/MichaelSpyrou/AI-TOS/"
+POLYHAVEN_MODELS = ("metal_office_desk", "modern_arm_chair_01", "sofa_02", "potted_plant_04", "tool_cart")
+POLYHAVEN_UA = "AI-TOS/30.93 (https://github.com/MichaelSpyrou/AI-TOS; offline 3D clinic assets)"
+
+def fetch_bytes(url, user_agent=POLYHAVEN_UA):
+    request = urllib.request.Request(url, headers={"User-Agent": user_agent})
+    with urllib.request.urlopen(request, timeout=90) as response:
+        return response.read()
+
+def find_gltf_entry(node):
+    if isinstance(node, dict):
+        url = node.get("url")
+        if isinstance(url, str) and urllib.parse.urlparse(url).path.lower().endswith(".gltf"):
+            return node
+        for value in node.values():
+            found = find_gltf_entry(value)
+            if found:
+                return found
+    elif isinstance(node, list):
+        for value in node:
+            found = find_gltf_entry(value)
+            if found:
+                return found
+    return None
+
+def download_polyhaven_model(asset_id, target_root):
+    """Fetch a 1K Poly Haven glTF model and inline its buffer/images for reliable offline use."""
+    api_url = "https://api.polyhaven.com/files/" + asset_id
+    tree = json.loads(fetch_bytes(api_url).decode("utf-8"))
+    gltf_tree = tree.get("gltf", {})
+    variant = gltf_tree.get("1k") or gltf_tree.get("2k") or gltf_tree
+    main = variant.get("gltf") if isinstance(variant, dict) else None
+    if not isinstance(main, dict) or not main.get("url"):
+        main = find_gltf_entry(variant)
+    if not main or not main.get("url"):
+        raise SystemExit("Poly Haven did not provide a glTF 1K file for " + asset_id)
+    main_url = main["url"]
+    raw_gltf = fetch_bytes(main_url)
+    document = json.loads(raw_gltf.decode("utf-8"))
+    dependencies = {}
+    include = main.get("include", {})
+    if isinstance(include, dict):
+        dependencies.update(include)
+    if isinstance(variant, dict) and isinstance(variant.get("include"), dict):
+        dependencies.update(variant["include"])
+    dependency_data = {}
+    by_basename = {}
+    for relative_name, entry in dependencies.items():
+        if not isinstance(entry, dict) or not entry.get("url"):
+            continue
+        data = fetch_bytes(entry["url"])
+        clean_name = relative_name.replace("\\", "/").lstrip("./")
+        dependency_data[clean_name] = data
+        by_basename[clean_name.rsplit("/", 1)[-1]] = data
+
+    def embedded(uri, kind):
+        if uri.startswith("data:"):
+            return uri
+        clean_uri = urllib.parse.unquote(uri).replace("\\", "/").lstrip("./")
+        payload = dependency_data.get(clean_uri) or by_basename.get(clean_uri.rsplit("/", 1)[-1])
+        if payload is None:
+            payload = fetch_bytes(urllib.parse.urljoin(main_url, uri))
+        mime = mimetypes.guess_type(clean_uri)[0] or ("application/octet-stream" if kind == "buffer" else "image/jpeg")
+        import base64 as _base64
+        return "data:" + mime + ";base64," + _base64.b64encode(payload).decode("ascii")
+
+    for buffer in document.get("buffers", []):
+        if buffer.get("uri"):
+            buffer["uri"] = embedded(buffer["uri"], "buffer")
+    for image in document.get("images", []):
+        if image.get("uri"):
+            image["uri"] = embedded(image["uri"], "image")
+
+    target = target_root / asset_id
+    target.mkdir(parents=True, exist_ok=True)
+    output = target / (asset_id + ".gltf")
+    output.write_text(json.dumps(document, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    print("Downloaded Poly Haven CC0 model:", asset_id, f"({output.stat().st_size / 1024:.0f} KB)")
+    return output
+
 
 def make_icon(size, target, safe_scale=0.84):
     """Fit the supplied artwork inside a padded square canvas to prevent launcher cropping."""
@@ -93,11 +174,18 @@ if ("serviceWorker" in navigator) {
         ]
     }
     (OUT / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (OUT / "sw.js").write_text((ROOT / "pwa" / "sw.js").read_text(encoding="utf-8"), encoding="utf-8")
+    sw_text = (ROOT / "pwa" / "sw.js").read_text(encoding="utf-8")
+    model_cache = ",\n    ".join(json.dumps("./assets/models/" + asset_id + "/" + asset_id + ".gltf") for asset_id in POLYHAVEN_MODELS)
+    sw_text = sw_text.replace("/*__POLYHAVEN_MODEL_CACHE__*/", model_cache)
+    (OUT / "sw.js").write_text(sw_text, encoding="utf-8")
     assets_out = OUT / "assets"
     assets_out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / "pwa" / "assets" / "three.min.js", assets_out / "three.min.js")
+    shutil.copy2(ROOT / "pwa" / "assets" / "GLTFLoader.js", assets_out / "GLTFLoader.js")
     shutil.copy2(ROOT / "pwa" / "assets" / "THREE-LICENSE.txt", assets_out / "THREE-LICENSE.txt")
+    models_out = assets_out / "models"
+    for asset_id in POLYHAVEN_MODELS:
+        download_polyhaven_model(asset_id, models_out)
     make_icon(180, OUT / "icons" / "apple-touch-icon.png")
     make_icon(192, OUT / "icons" / "icon-192.png")
     make_icon(512, OUT / "icons" / "icon-512.png", 0.84)
