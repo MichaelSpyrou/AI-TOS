@@ -5,6 +5,7 @@ import base64
 import io
 import json
 import re
+import shutil
 import struct
 import urllib.request
 import zlib
@@ -93,6 +94,9 @@ if ("serviceWorker" in navigator) {
     }
     (OUT / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (OUT / "sw.js").write_text((ROOT / "pwa" / "sw.js").read_text(encoding="utf-8"), encoding="utf-8")
+    assets_out = OUT / "assets"
+    assets_out.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "pwa" / "assets" / "three.min.js", assets_out / "three.min.js")
     make_icon(180, OUT / "icons" / "apple-touch-icon.png")
     make_icon(192, OUT / "icons" / "icon-192.png")
     make_icon(512, OUT / "icons" / "icon-512.png", 0.84)
