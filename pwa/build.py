@@ -175,7 +175,7 @@ if ("serviceWorker" in navigator) {
     }
     (OUT / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     sw_text = (ROOT / "pwa" / "sw.js").read_text(encoding="utf-8")
-    model_cache = ",\n    ".join(json.dumps("./assets/models/" + asset_id + "/" + asset_id + ".gltf") for asset_id in POLYHAVEN_MODELS)
+    model_cache = ",\n    ".join('new URL("./assets/models/' + asset_id + "/" + asset_id + ".gltf", self.location.href).toString()" for asset_id in POLYHAVEN_MODELS)
     sw_text = sw_text.replace("/*__POLYHAVEN_MODEL_CACHE__*/", model_cache)
     (OUT / "sw.js").write_text(sw_text, encoding="utf-8")
     assets_out = OUT / "assets"
